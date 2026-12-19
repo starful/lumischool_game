@@ -1,0 +1,379 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>안개 속의 새 · 바람 미로</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#13272a;color:#f3f2df;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:16px}header,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{margin:0;font-size:clamp(26px,4vw,40px)}small,a{color:#b8d5c6}button{font:inherit;border:1px solid #719584;border-radius:12px;background:#29473e;color:#f6edce;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{border-color:#ffdc83;background:#526348}button:focus-visible{outline:3px solid #ffdc83}canvas{width:100%;display:block;border:1px solid #688779;border-radius:18px;touch-action:none}.bar{padding:12px 0}.pill{background:#29473e;border-radius:20px;padding:5px 14px}#start,#wind{background:#e2c77e;color:#263326;font-weight:bold}button:disabled{opacity:.5;cursor:default}.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}.pad button{padding:7px;touch-action:none}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}p{margin:6px 0;color:#b4cfc2}#status{color:#ffe0a0;min-height:26px}
+.heroCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px}.heroCards button{padding:0 0 10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:3px}.heroCards img{width:100%;height:110px;object-fit:cover;object-position:center 38%}.heroCards strong{font-size:20px}.heroCards span{font-size:14px;color:#d1e3d5}.heroCards button[aria-pressed=true]{outline:2px solid #ffdc83}.balanceBox{position:fixed;inset:0;background:#142a25f5;z-index:5;display:grid;place-items:center;padding:12px}.balanceBox[hidden]{display:none}.balancePanel{width:min(900px,100%);max-height:95vh;overflow:auto;background:#243d32;padding:22px;border-radius:16px}.balancePanel table{border-collapse:collapse;width:100%;font-size:15px}.balancePanel td,.balancePanel th{padding:8px;border-bottom:1px solid #577365;text-align:right}.balancePanel td:first-child,.balancePanel th:first-child{text-align:left}.good{color:#78baff}.bad{color:#ff8585}.balancePanel small{display:block}
+@media(max-width:550px){.heroCards img{height:70px}}
+[hidden]{display:none!important}.heroCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.heroCards .heroCard{display:block;text-align:left;padding:0;overflow:hidden;border:2px solid #375446;border-radius:16px;background:#20372a;color:#f5eedc;min-height:320px}
+.heroCards .heroCard[aria-pressed=true]{outline:none;border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.heroPic{position:relative;height:130px;background:color-mix(in srgb,var(--c) 25%,#20372a)}
+.heroPic img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.heroPic b{position:absolute;top:8px;left:8px;background:var(--c);color:#18291f;border-radius:20px;padding:2px 12px;font-size:14px}
+.heroBody{padding:12px 14px 18px}.heroBody strong{display:block;font-size:26px;line-height:1.2}.heroRole{display:block;color:var(--c);font-weight:bold;margin:3px 0 14px}
+.heroStat{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;font-size:14px;color:#bcd3c1;margin:5px 0}
+.heroStat i{height:8px;border-radius:8px;background:#354f40;overflow:hidden}.heroStat i:after{content:'';display:block;width:var(--v);height:100%;background:var(--c)}
+.heroSkill{border-top:1px solid #395444;margin-top:12px;padding-top:10px;font-size:15px}.heroSkill b{background:#354f40;padding:2px 5px;border-radius:5px}.heroSkill small{display:block;margin-top:5px;color:#c1d5c5}
+@media(max-width:700px){.heroCards{grid-template-columns:repeat(2,minmax(0,1fr))}.heroPic{height:90px}.heroCards .heroCard{min-height:0}}
+
+body{background:radial-gradient(ellipse at 50% 0%,#294337 0%,#13272a 58%,#101f23 100%);min-height:100vh}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 36px}
+header{padding-bottom:18px;border-bottom:1px solid #355247}
+header small{letter-spacing:.08em;color:#a9c6b4}
+header h1{line-height:1.2;color:#fff1cf;margin-top:4px}
+header a{text-decoration:none;border:1px solid #456455;padding:8px 14px;border-radius:10px;font-size:14px}
+.sectionLabel{display:flex;align-items:center;gap:9px;margin-top:22px;font-size:19px;font-weight:700}
+.sectionLabel span{font-size:12px;color:#ebcb85;background:#344d3c;border-radius:6px;padding:3px 7px}
+.sectionLabel small{font-size:14px;font-weight:400;color:#adc4b5;margin-left:auto}
+.heroCards{margin-top:12px;gap:14px}
+.heroCards .heroCard{transition:border-color .15s,transform .15s;background:linear-gradient(155deg,#263f32,#1c3128);min-height:0}
+.heroCards .heroCard:hover{transform:translateY(-2px);border-color:var(--c)}
+.heroPic{height:clamp(95px,13vw,150px)}
+.heroBody{padding:14px 16px 18px}
+.heroRole{margin-bottom:12px;font-size:14px}
+.heroSkill{min-height:98px;line-height:1.45}
+.selecting .playHud,.selecting #game,.selecting #status,.selecting #wind,.selecting .playHelp,.selecting #skillDesc{display:none!important}
+.actionBar{justify-content:center;margin-top:12px;gap:12px}
+#start,#balance,#wind{min-height:46px;padding:10px 24px}
+#balance{background:#304a3b;color:#e2efdf}
+.selecting .actionBar{border-top:1px solid #355247;padding-top:18px}
+.playHud{margin-top:14px}
+.playHelp{margin-top:14px;padding:14px 18px;border:1px solid #355247;background:#20372c;border-radius:14px}
+/* 상단 정렬 */
+body.selecting{display:block;min-height:100vh}
+body.selecting main{margin:0 auto;padding-top:4px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+body.selecting header{padding:0 0 8px;margin:0;align-items:flex-start}
+body.selecting .sectionLabel{margin-top:8px}
+body.selecting .heroCards{margin:6px 0 0}
+body.selecting .actionBar{margin-top:4px;padding-top:8px;align-items:flex-start}
+/* 선택 화면 가로·세로 중앙 */
+body.selecting{min-height:100vh;display:flex;align-items:center;justify-content:center}
+body.selecting main{width:min(1120px,100%);min-height:0;margin:0;padding:24px;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+</style>
+<body class="selecting"><main><header><div><small>루미나 정령학교 · 이야기 3편</small><h1>안개 속의 새</h1></div><a href="index.html">레이드 선택으로</a></header>
+<div class="sectionLabel"><span>01</span> 정령 선택 <small>정령마다 미로와 스킬이 달라요</small></div><div id="heroes" class="heroCards"><button type="button" class="heroCard" data-hero="kongbul" style="--c:#ff864b"><div class="heroPic"><img src="../img/spirits/kongbul.png" alt=""><b>불</b></div><div class="heroBody"><strong>콩불</strong><span class="heroRole">길을 여는 탐험가</span><div class="heroStat"><span>탐색</span><i style="--v:100%"></i></div><div class="heroStat"><span>기동</span><i style="--v:40%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:60%"></i></div><div class="heroSkill"><b>Space</b> 벽 열기<small>막다른 길에서 벽 하나를 열어 탈출해요. 미로당 1회.</small><small>미로당 1회 · 노을 유적</small></div></div></button><button type="button" class="heroCard" data-hero="hwiri" style="--c:#5fd08a"><div class="heroPic"><img src="../img/spirits/hwiri.png" alt=""><b>자연</b></div><div class="heroBody"><strong>휘리</strong><span class="heroRole">빠른 길잡이</span><div class="heroStat"><span>탐색</span><i style="--v:40%"></i></div><div class="heroStat"><span>기동</span><i style="--v:100%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:40%"></i></div><div class="heroSkill"><b>Space</b> 바람 질주<small>꺾인 통로를 따라 최대 6칸 질주하며 주변 안개를 걷어요. 갈림길에서 멈춰요.</small><small>재사용 5초 · 바람 계곡</small></div></div></button><button type="button" class="heroCard" data-hero="pong" style="--c:#d4c46a"><div class="heroPic"><img src="../img/spirits/pong.png" alt=""><b>자연</b></div><div class="heroBody"><strong>퐁</strong><span class="heroRole">안개 탐색가</span><div class="heroStat"><span>탐색</span><i style="--v:60%"></i></div><div class="heroStat"><span>기동</span><i style="--v:80%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:80%"></i></div><div class="heroSkill"><b>Space</b> 안개 파동<small>넓은 범위의 안개를 걷어 갈림길을 확인해요.</small><small>재사용 6초 · 이끼 숲</small></div></div></button><button type="button" class="heroCard" data-hero="mungge" style="--c:#6fb6ff"><div class="heroPic"><img src="../img/spirits/mungge.png" alt=""><b>물</b></div><div class="heroBody"><strong>뭉게</strong><span class="heroRole">경로 안내자</span><div class="heroStat"><span>탐색</span><i style="--v:40%"></i></div><div class="heroStat"><span>기동</span><i style="--v:60%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:100%"></i></div><div class="heroSkill"><b>Space</b> 길 안내<small>목표까지의 최단 경로를 5초간 표시해요.</small><small>재사용 10초 · 구름 정원</small></div></div></button></div><p id="skillDesc" hidden></p>
+<div class="bar playHud"><span id="phase" class="pill">바람 미로</span><span id="clock" class="pill">00:00</span><span id="steps" class="pill">이동 0</span><span id="energy" class="pill">바람 준비</span></div>
+<canvas id="game" width="960" height="560" aria-label="안개 미로"></canvas>
+<div class="bar actionBar"><div id="status" aria-live="polite">어린 새를 먼저 구한 뒤 골인점에 도착하세요.</div><button id="start">미로 시작</button><button id="balance">밸런스 확인</button><button id="wind" disabled>스킬 · Space</button></div>
+<footer class="playHelp"><div><b>길을 고르는 탐험</b><p>방향키 / WASD 이동 · Space로 선택 정령의 스킬 사용<br>새를 먼저 구출한 뒤 새와 함께 골인 깃발로 이동하세요.</p></div><div class="pad"><button data-d="0">↑</button><button data-d="3">←</button><button data-d="2">↓</button><button data-d="1">→</button></div></footer></main>
+<div id="balanceBox" class="balanceBox" hidden><section class="balancePanel"><h2>미로 밸런스 확인</h2><p>같은 미로 100개에서 정령별 자동 탐색 결과를 비교해요.</p><div id="balanceTable"></div><p>항목별 유리한 최고값은 파랑, 불리한 최저값은 빨강이에요. 스킬 사용은 적을수록, 탐색 칸은 많을수록 유리하게 표시해요. 나머지는 중립색이에요. 아래 숫자는 평균과의 차이예요. 자동 탐색은 봇의 근사 결과입니다.</p><button id="rerun">다시 돌리기</button> <button id="closeBal">닫기</button></section></div>
+<script>
+const c=document.querySelector('#game'),g=c.getContext('2d'),$=s=>document.querySelector(s);
+const N=19,M=11,S=44,X=62,Y=38,dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+let hero='pong',heading=1,startCell=0;
+const themes={
+ pong:{start:0,base:'#18332b',lit:'#81a779',fog:'#526e62',wall:'#243c32',name:'이끼 숲'},
+ hwiri:{start:N-1,base:'#163943',lit:'#79b9bd',fog:'#466d79',wall:'#183c48',name:'바람 계곡'},
+ mungge:{start:N*M-1,base:'#1e2948',lit:'#91a9d9',fog:'#526483',wall:'#273650',name:'구름 정원'},
+ kongbul:{start:N*(M-1),base:'#442b27',lit:'#d59b70',fog:'#805e50',wall:'#4b3029',name:'노을 유적'}
+};
+const portraits={};
+for(const k of Object.keys(themes)){let im=new Image();im.src='sprites/'+k+'.png';portraits[k]=im}
+
+const skills={
+ pong:{name:'안개 파동',desc:'넓은 범위의 안개를 걷어 주변 갈림길을 확인해요.',cool:6},
+ hwiri:{name:'바람 질주',desc:'바라보는 방향의 열린 길로 최대 4칸 빠르게 이동해요.',cool:5},
+ mungge:{name:'길 안내',desc:'현재 목표까지 이어지는 최단 경로를 잠시 표시해요.',cool:10},
+ kongbul:{name:'벽 열기',desc:'바라보는 방향의 벽 하나를 열어 새로운 길을 만들어요.',cool:9}
+};
+let visual=null,segments=[],dashing=false,face=1,walkPhase=0,wallUsed=false;
+const backdrops={};
+for(const k of Object.keys(themes)){let layer=document.createElement("canvas");layer.width=960;layer.height=560;backdrops[k]=layer;portraits[k].addEventListener("load",()=>{let b=layer.getContext("2d"),im=portraits[k],scale=390/im.naturalHeight,w=im.naturalWidth*scale;b.globalAlpha=.075;b.drawImage(im,850-w,85,w,390)});}
+let grid=[],pos=0,bird=0,goal=0,goalZone=new Set(),rescued=false,dist=[],state='ready',seen=new Set(),reveal=0,cd=0,elapsed=0,steps=0,last=0,held=-1,repeat=0,trail=[],route=[],routeTime=0,message='';
+function neighbors(i){let x=i%N,y=Math.floor(i/N);return dirs.map(([dx,dy],d)=>{let a=x+dx,b=y+dy;return a>=0&&a<N&&b>=0&&b<M?[b*N+a,d]:null}).filter(Boolean)}
+function connect(i,j,d){grid[i]|=1<<d;grid[j]|=1<<((d+2)%4)}
+function generate(){
+ grid=Array(N*M).fill(0);let visited=new Set([startCell]),stack=[startCell];
+ while(stack.length){let i=stack.at(-1),opts=neighbors(i).filter(([j])=>!visited.has(j));if(!opts.length){stack.pop();continue}
+ let [j,d]=opts[Math.floor(Math.random()*opts.length)];connect(i,j,d);visited.add(j);stack.push(j)}
+ // A few loops provide alternative routes.
+ for(let k=0;k<13;k++){let i=Math.floor(Math.random()*N*M),opts=neighbors(i);let [j,d]=opts[Math.floor(Math.random()*opts.length)];connect(i,j,d)}
+ dist=Array(N*M).fill(Infinity);dist[startCell]=0;let q=[startCell];
+ for(let h=0;h<q.length;h++){let i=q[h];neighbors(i).forEach(([j,d])=>{if((grid[i]>>d&1)&&dist[j]===Infinity){dist[j]=dist[i]+1;q.push(j)}})}
+ bird=dist.indexOf(Math.max(...dist));
+ let fromBird=Array(N*M).fill(Infinity);fromBird[bird]=0;let qb=[bird];
+ for(let h=0;h<qb.length;h++)for(let [j,d] of neighbors(qb[h]))if((grid[qb[h]]>>d&1)&&fromBird[j]===Infinity){fromBird[j]=fromBird[qb[h]]+1;qb.push(j)}
+ goal=dist.map((v,i)=>i).filter(i=>i!==startCell&&i!==bird&&dist[i]>=dist[bird]*.4).sort((a,b)=>fromBird[b]-fromBird[a])[0];
+ goalZone=new Set([goal]);let frontier=[goal];
+ for(let depth=0;depth<2;depth++){let next=[];for(let i of frontier)for(let [j,d] of neighbors(i)){
+  if(((grid[i]>>d)&1)&&j!==startCell&&j!==bird&&!goalZone.has(j)){goalZone.add(j);next.push(j)}
+ }frontier=next}
+ rescued=false;pos=startCell;visual=xy(startCell);segments=[];face=1;walkPhase=0;wallUsed=false;seen=new Set();trail=[startCell];route=[];routeTime=0;heading=1;reveal=cd=elapsed=steps=0;visit(2);state='ready';held=-1;
+}
+function visit(r){let x=pos%N,y=Math.floor(pos/N);for(let b=0;b<M;b++)for(let a=0;a<N;a++)if(Math.hypot(a-x,b-y)<=r)seen.add(b*N+a)}
+function step(d){heading=d;if(state!=='search'&&state!=='return')return;if(!(grid[pos]>>d&1))return;
+ let x=pos%N,y=Math.floor(pos/N);pos=(y+dirs[d][1])*N+x+dirs[d][0];
+ segments.push({to:xy(pos),duration:dashing ? .075 : .15});steps++;trail.push(pos);visit(1.5);
+ if(pos===bird&&!rescued){
+  rescued=true;message='어린 새를 구했어요! 이제 새와 함께 골인점으로 가세요.';route=[];routeTime=0;visit(2);
+ }
+ if(goalZone.has(pos)){
+  if(!rescued){message='아직 새를 구하지 못했어요. 새를 먼저 찾아주세요.';return}
+  state='done';reportRaidWin();document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);
+  message='구출 성공! 어린 새와 함께 골인했어요.';held=-1;$('#start').textContent='새 미로 시작';
+ }
+}
+function findRoute(goal){
+ let q=[pos],prev=new Map([[pos,-1]]);
+ for(let h=0;h<q.length;h++){let i=q[h];if(i===goal)break;
+ for(let [j,d] of neighbors(i))if((grid[i]>>d&1)&&!prev.has(j)){prev.set(j,i);q.push(j)}}
+ if(!prev.has(goal))return [];
+ let path=[];for(let i=goal;i!==-1;i=prev.get(i))path.push(i);return path.reverse();
+}
+function wind(){
+ if(!['search','return'].includes(state)||cd>0)return;
+ if(hero==='pong'){visit(5);reveal=1.5;message='퐁의 안개 파동으로 넓은 길을 발견했어요.'}
+ if(hero==='hwiri'){
+  let d=heading;
+  if(!((grid[pos]>>d)&1)){
+   let options=neighbors(pos).filter(([j,v])=>(grid[pos]>>v)&1);
+   if(!options.length)return;
+   d=options[0][1];
+  }
+  let moved=0,previous=-1;dashing=true;
+  for(let k=0;k<6;k++){
+   let old=pos;step(d);if(old===pos)break;
+   previous=old;moved++;visit(2.5);
+   if(state==='done')break;
+   let onward=neighbors(pos).filter(([j,v])=>j!==previous&&((grid[pos]>>v)&1));
+   if(onward.length!==1)break;
+   d=onward[0][1];
+  }
+  dashing=false;reveal=1.5;
+  if(!moved){message='앞이 막혔어요. 이동 방향을 골라요.';return}
+  message='휘리가 통로를 따라 질주하며 '+moved+'칸의 길을 열어 봤어요.';
+ }
+ if(hero==='mungge'){route=findRoute(rescued?goal:bird);routeTime=5;message='뭉게가 목표까지의 길을 5초간 표시해요.'}
+ if(hero==='kongbul'){
+  if(wallUsed){message='벽 열기는 미로당 한 번만 사용할 수 있어요.';return}
+  let exits=neighbors(pos).filter(([j,d])=>(grid[pos]>>d)&1);
+  if(exits.length!==1){message='벽 열기는 막다른 길에서 사용할 수 있어요.';return}
+  let edge=neighbors(pos).find(([j,d])=>d===heading);
+  if(!edge||((grid[pos]>>heading)&1)){message='벽을 향해 이동 방향을 정한 뒤 사용하세요.';return}
+  connect(pos,edge[0],heading);wallUsed=true;visit(2);message='콩불이 벽 하나를 열었어요.';
+ }
+ cd=skills[hero].cool;
+}
+function start(){if(state!=='ready')generate();state='search';document.body.classList.remove('selecting');$('#heroes').hidden=true;$('#skillDesc').hidden=true;c.hidden=false;$('#clock').hidden=false;$('#steps').hidden=false;message='안개 너머의 새를 찾아보세요.';$('#start').textContent='새 미로';document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);}
+function xy(i){return [X+(i%N+.5)*S,Y+(Math.floor(i/N)+.5)*S]}
+function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function draw(){
+ const theme=themes[hero];g.fillStyle=theme.base;g.fillRect(0,0,960,560);
+ for(let i=0;i<N*M;i++){
+  let x=X+i%N*S,y=Y+Math.floor(i/N)*S,lit=seen.has(i);
+  g.fillStyle=lit?theme.lit:theme.fog;g.fillRect(x,y,S,S);
+  g.drawImage(backdrops[hero],x,y,S,S,x,y,S,S);
+  if(goalZone.has(i)){
+   g.fillStyle='rgba(111,236,164,.24)';g.fillRect(x+5,y+5,S-10,S-10);
+   g.strokeStyle='rgba(174,255,196,.8)';g.lineWidth=1.5;g.strokeRect(x+7,y+7,S-14,S-14);
+  }
+  if(lit){g.fillStyle='#647a51';g.beginPath();g.ellipse(x+14+(i*7%22),y+13+(i*11%25),3,1.5,-.5,0,Math.PI*2);g.fill()}
+  g.strokeStyle=lit?theme.wall:theme.base;g.lineWidth=lit?7:5;g.lineCap='round';g.beginPath();
+  if(!(grid[i]&1)){g.moveTo(x,y);g.lineTo(x+S,y)}
+  if(!(grid[i]&2)){g.moveTo(x+S,y);g.lineTo(x+S,y+S)}
+  if(!(grid[i]&4)){g.moveTo(x,y+S);g.lineTo(x+S,y+S)}
+  if(!(grid[i]&8)){g.moveTo(x,y);g.lineTo(x,y+S)}
+  g.stroke();
+  if(!lit){g.fillStyle='rgba(140,176,165,.27)';g.fillRect(x+4,y+4,S-8,S-8)}
+ }
+ let [nx,ny]=xy(startCell);
+ g.fillStyle='#e8bc72';g.fillRect(nx-12,ny-12,3,25);
+ g.beginPath();g.moveTo(nx-9,ny-12);g.lineTo(nx+11,ny-7);g.lineTo(nx-9,ny-1);g.fill();
+ g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle='#fff1c6';g.fillText('START',nx,ny+21);g.textAlign='start';
+ let [gx,gy]=xy(goal);
+ g.fillStyle='#8edbb4';g.fillRect(gx-10,gy-13,3,26);
+ g.beginPath();g.moveTo(gx-7,gy-13);g.lineTo(gx+13,gy-7);g.lineTo(gx-7,gy-1);g.fill();
+ g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle='#bff5d2';g.fillText('GOAL',gx,gy+23);g.textAlign='start';
+ // 골인점의 어린 새와 둥지를 안개 너머의 빛으로 표시한다.
+ let [bx,by]=rescued?(visual||xy(pos)):xy(bird);bx+=rescued?20:0;let bob=Math.sin(last/250)*2;
+ let halo=g.createRadialGradient(bx,by,3,bx,by,32);
+ halo.addColorStop(0,'rgba(255,227,143,.9)');halo.addColorStop(1,'rgba(255,227,143,0)');
+ g.fillStyle=halo;g.fillRect(bx-32,by-32,64,64);
+ g.fillStyle='#976636';g.beginPath();g.ellipse(bx,by+12,18,6,0,0,Math.PI*2);g.fill();
+ g.strokeStyle='#e4b872';g.lineWidth=2;
+ for(let j=0;j<3;j++){g.beginPath();g.ellipse(bx,by+9+j*3,17-j*2,4,0,0,Math.PI);g.stroke()}
+ g.save();g.translate(bx,by+bob);
+ circle(-2,0,10,'#f4cf70');circle(5,-6,8,'#ffe496');
+ g.fillStyle='#c59143';g.beginPath();g.ellipse(-7,0,7,4,Math.sin(last/180)*.3,0,Math.PI*2);g.fill();
+ circle(8,-8,2,'#352d25');g.fillStyle='#ed9d46';g.beginPath();g.moveTo(12,-6);g.lineTo(18,-3);g.lineTo(12,-1);g.fill();g.restore();
+ g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle='#fff1c6';g.fillText(rescued?'동행':'새 구출',bx,by+26);g.textAlign='start';
+ let [x,y]=visual||xy(pos);
+ if(routeTime>0&&route.length){
+  g.strokeStyle='#f9d67d';g.lineWidth=5;g.beginPath();
+  route.forEach((i,k)=>{let [a,b]=xy(i);k?g.lineTo(a,b):g.moveTo(a,b)});g.stroke();
+ }
+ if(reveal>0){g.strokeStyle='rgba(201,255,216,'+reveal/1.5+')';g.lineWidth=4;g.beginPath();g.arc(x,y,(1-reveal/1.5)*200+20,0,Math.PI*2);g.stroke()}
+ let im=portraits[hero];
+ // 캐릭터 전신의 투명 배경을 그대로 사용한다.
+ g.save();g.fillStyle='rgba(10,23,18,.34)';g.beginPath();g.ellipse(x,y+17,15,5,0,0,Math.PI*2);g.fill();g.restore();
+ if(im.complete&&im.naturalWidth){
+  let scale=Math.min(42/im.naturalWidth,47/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+  g.save();g.translate(x,y+18);
+  let moving=segments.length>0, stride=moving?Math.sin(walkPhase):0;
+  g.translate(0,-Math.abs(stride)*2.6+Math.sin(last/420)*.65);
+  g.rotate(stride*.065);
+  g.scale(face*(1+Math.abs(stride)*.018),1-Math.abs(stride)*.025);
+  g.drawImage(im,-w/2,-h,w,h);g.restore();
+ }else circle(x,y,15,'#a58d7d');
+ if(state==='done'){g.fillStyle='rgba(15,34,28,.92)';g.fillRect(180,175,600,190);g.textAlign='center';g.fillStyle='#ffe4a0';g.font='bold 32px system-ui';g.fillText(state==='ready'?'안개 미로':'새 구출 성공!',480,237);g.font='19px system-ui';g.fillStyle='#d8ebdc';g.fillText(state==='ready'?'시작 버튼을 눌러 길을 탐색하세요.':Math.round(elapsed)+'초 · '+steps+'걸음 · 다시 도전해 보세요.',480,285);g.textAlign='start'}
+ $('#phase').textContent=({ready:themes[hero].name,search:rescued?'골인점으로 이동':'어린 새 찾기',return:'골인점 찾기',done:'골인 완료'})[state];
+ $('#clock').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
+ $('#steps').textContent='이동 '+steps;$('#energy').textContent=hero==='kongbul'&&wallUsed?'벽 열기 사용 완료':cd>0?'스킬 '+cd.toFixed(1)+'초':'스킬 준비';$('#wind').disabled=!['search','return'].includes(state)||cd>0||(hero==='kongbul'&&wallUsed);$('#status').textContent=message||'어린 새를 먼저 구한 뒤 골인점에 도착하세요.';
+}
+function loop(ms){let dt=Math.min(.05,(ms-last)/1000||0);last=ms;
+ if(!visual)visual=xy(pos);
+ let remaining=dt;
+ while(segments.length&&remaining>0){
+  let seg=segments[0],dx=seg.to[0]-visual[0],dy=seg.to[1]-visual[1],distance=Math.hypot(dx,dy);
+  if(!distance){segments.shift();continue}
+  if(Math.abs(dx)>0.1)face=dx<0?-1:1;
+  let speed=S/seg.duration,travel=speed*remaining;
+  walkPhase+=Math.min(travel,distance)*.20;
+  if(travel>=distance){visual=seg.to.slice();segments.shift();remaining-=distance/speed}
+  else{visual=[visual[0]+dx/distance*travel,visual[1]+dy/distance*travel];remaining=0}
+ }if(['search','return'].includes(state)){elapsed+=dt;cd=Math.max(0,cd-dt);reveal=Math.max(0,reveal-dt);routeTime=Math.max(0,routeTime-dt);if(held>=0){repeat-=dt;if(repeat<=0){step(held);repeat=.16}}}draw();requestAnimationFrame(loop)}
+const map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};
+addEventListener('keydown',e=>{let d=map[e.key]??map[e.key.toLowerCase()];if(d!==undefined){e.preventDefault();if(!e.repeat){step(d);held=d;repeat=.22}}if(e.code==='Space'&&['search','return'].includes(state)){e.preventDefault();if(!e.repeat)wind()}});
+addEventListener('keyup',e=>{if(map[e.key]===held||map[e.key.toLowerCase()]===held)held=-1});addEventListener('blur',()=>held=-1);
+document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held=+b.dataset.d;step(held);repeat=.22};b.onpointerup=b.onpointercancel=()=>held=-1});
+function selectHero(id){
+ if(!skills[id])return;
+ hero=id;startCell=themes[id].start;cd=0;route=[];routeTime=0;
+ generate();document.body.classList.add('selecting');$('#heroes').hidden=false;$('#skillDesc').hidden=false;c.hidden=true;$('#clock').hidden=true;$('#steps').hidden=true;$('#phase').textContent=themes[id].name;
+ $('#status').textContent='정령을 선택하고 미로 시작을 누르세요.';
+ 
+ document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hero===id)));
+ $('#skillDesc').textContent=skills[id].name+' · '+skills[id].desc+' 재사용 '+skills[id].cool+'초';
+ $('#wind').textContent=skills[id].name+' · Space';
+}
+document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{
+ if(['search','return'].includes(state)){message='정령을 바꾸려면 새 미로를 시작한 뒤 선택하세요.';return}
+ selectHero(b.dataset.hero);
+});
+// 독립된 시뮬레이션용 미로. 실제 플레이 상태는 변경하지 않는다.
+function makeSim(seed){
+ let z=seed;const rnd=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};
+ let walls=Array(N*M).fill(0),seen=new Set([0]),stack=[0];
+ const link=(i,j,d)=>{walls[i]|=1<<d;walls[j]|=1<<((d+2)%4)};
+ while(stack.length){let i=stack.at(-1),a=neighbors(i).filter(([j])=>!seen.has(j));if(!a.length){stack.pop();continue}
+ let [j,d]=a[Math.floor(rnd()*a.length)];link(i,j,d);seen.add(j);stack.push(j)}
+ for(let k=0;k<13;k++){let i=Math.floor(rnd()*N*M),a=neighbors(i),[j,d]=a[Math.floor(rnd()*a.length)];link(i,j,d)}
+ return walls;
+}
+function simMaze(original,who){
+ let walls=original.slice(),known=new Set(),at=0,goal=0,returning=false,clock=0,next=0,moves=0,uses=0;
+ function reveal(r){let x=at%N,y=Math.floor(at/N);for(let i=0;i<N*M;i++)if(Math.hypot(i%N-x,Math.floor(i/N)-y)<=r)known.add(i)}
+ function path(test){
+  let q=[at],prev=new Map([[at,null]]);
+  for(let h=0;h<q.length;h++){let i=q[h];if(test(i)){let a=[];for(let j=i;j!==null;j=prev.get(j))a.push(j);return a.reverse()}
+   for(let [j,d] of neighbors(i))if((walls[i]>>d&1)&&!prev.has(j)){prev.set(j,i);q.push(j)}
+  }return [];
+ }
+ // 목표는 발견한 칸만 사용하고, 미발견 영역은 가까운 탐색 경계로 이동한다.
+ reveal(2);
+ let all=Array(N*M).fill(Infinity);all[0]=0;let q=[0];
+ for(let h=0;h<q.length;h++)for(let [j,d] of neighbors(q[h]))if((walls[q[h]]>>d&1)&&all[j]===Infinity){all[j]=all[q[h]]+1;q.push(j)}
+ const bird=all.indexOf(Math.max(...all));let guideUntil=-1;
+ let fb=Array(N*M).fill(Infinity);fb[bird]=0;let qq=[bird];
+ for(let h=0;h<qq.length;h++)for(let [j,d] of neighbors(qq[h]))if((walls[qq[h]]>>d&1)&&fb[j]===Infinity){fb[j]=fb[qq[h]]+1;qq.push(j)}
+ const finish=all.map((v,i)=>i).filter(i=>i!==0&&i!==bird&&all[i]>=all[bird]*.4).sort((a,b)=>fb[b]-fb[a])[0];
+ let finishZone=new Set([finish]),fq=[finish];
+ for(let depth=0;depth<2;depth++){let nq=[];for(let i of fq)for(let [j,d] of neighbors(i))
+  if((walls[i]>>d&1)&&j!==0&&j!==bird&&!finishZone.has(j)){finishZone.add(j);nq.push(j)}fq=nq}
+ for(let turn=0;turn<15000;turn++){
+  if(at===bird&&!returning){returning=true;guideUntil=-1;}
+  if(returning&&finishZone.has(at))return {ok:true,moves,seconds:clock,uses,seen:known.size};
+  let target=returning?finish:bird;
+  let p=known.has(target)?path(i=>i===target):path(i=>!known.has(i));
+  if(!p.length)p=path(i=>i===target);
+  let dest=p[1];if(dest===undefined)return {ok:false,moves,seconds:clock,uses,seen:known.size};
+  if(clock>=next){
+   if(who==='pong'){reveal(5);uses++;next=clock+6}
+   if(who==='mungge'){guideUntil=clock+5;uses++;next=clock+10}
+   if(who==='hwiri'){
+    let d=neighbors(at).find(([j])=>j===dest)?.[1],previous=-1;
+    if(d!==undefined){
+     for(let k=0;k<6;k++){
+      let edge=neighbors(at).find(([j,v])=>v===d&&((walls[at]>>d)&1));if(!edge)break;
+      previous=at;at=edge[0];moves++;reveal(2.5);if(at===bird||returning&&finishZone.has(at))break;
+      let onward=neighbors(at).filter(([j,v])=>j!==previous&&(walls[at]>>v&1));
+      if(onward.length!==1)break;d=onward[0][1];
+     }
+     uses++;next=clock+5;clock+=.16;continue
+    }
+   }
+   if(who==='kongbul'&&uses===0&&known.has(target)&&neighbors(at).filter(([j,d])=>(walls[at]>>d)&1).length===1){
+    let x=at%N,y=Math.floor(at/N),tx=target%N,ty=Math.floor(target/N);
+    let edge=neighbors(at).filter(([j,d])=>!(walls[at]>>d&1)&&Math.abs(j%N-tx)+Math.abs(Math.floor(j/N)-ty)<Math.abs(x-tx)+Math.abs(y-ty))[0];
+    if(edge){let [j,d]=edge;walls[at]|=1<<d;walls[j]|=1<<((d+2)%4);uses++;next=clock+9;continue}
+   }
+  }
+  if(who==='mungge'&&clock<guideUntil){
+   let guided=path(i=>i===target);if(guided.length>1)dest=guided[1];
+  }
+  at=dest;moves++;clock+=.16;reveal(1.5);
+ }
+ return {ok:false,moves,seconds:clock,uses,seen:known.size};
+}
+let simJob=0;
+function balanceRun(){
+ const job=++simJob,ids=Object.keys(skills),results=Object.fromEntries(ids.map(k=>[k,[]]));let n=0;
+ const draw=()=>{
+  const avg=(a,k)=>a.reduce((s,r)=>s+r[k],0)/(a.length||1);
+  const rows=ids.map(k=>({k,win:results[k].filter(r=>r.ok).length/(n||1)*100,moves:avg(results[k],'moves'),time:avg(results[k],'seconds'),uses:avg(results[k],'uses'),seen:avg(results[k],'seen')}));
+  const cols=[['win','완료율 %',1],['moves','이동 횟수',-1],['time','시간(초)',-1],['uses','스킬 사용',-1],['seen','탐색 칸',1]];
+  const cell=(r,k,dir)=>{
+   let mean=rows.reduce((a,b)=>a+b[k],0)/rows.length,delta=r[k]-mean;
+   let relative=mean?delta/Math.abs(mean):0,advantage=relative*dir;
+   // 방향이 있는 항목에서 최고·최저만 표시한다. 모두 같으면 중립색이다.
+   let values=rows.map(v=>v[k]),lo=Math.min(...values),hi=Math.max(...values);
+   let color='#d5e2d4';
+   if(n===100&&dir&&hi-lo>1e-8){
+    let rank=(r[k]-(lo+hi)/2)*dir;
+    if(Math.abs(r[k]-(dir>0?hi:lo))<1e-8)color='#70b7ff';
+    else if(Math.abs(r[k]-(dir>0?lo:hi))<1e-8)color='#ff7777';
+   }
+   let sign=v=>v>0?'+':'';
+   let detail=sign(delta)+delta.toFixed(1)+' ('+sign(relative*100)+(relative*100).toFixed(1)+'%)';
+   return '<td style="color:'+color+';font-weight:700">'+r[k].toFixed(1)+'<small style="color:'+color+';font-weight:400">'+(n===100?detail:'')+'</small></td>';
+  };
+  $('#balanceTable').innerHTML='<p>'+n+'/100개 미로</p><table><thead><tr><th>정령</th>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+({pong:'퐁',hwiri:'휘리',mungge:'뭉게',kongbul:'콩불'})[r.k]+'</td>'+cols.map(([k,l,d])=>cell(r,k,d)).join('')+'</tr>').join('')+'</tbody></table>';
+ };
+ function batch(){if(job!==simJob)return;for(let k=0;k<3&&n<100;k++){let maze=makeSim(1900+n);for(let id of ids)results[id].push(simMaze(maze,id));n++}draw();if(n<100)setTimeout(batch,0)}
+ batch();
+}
+$('#balance').onclick=()=>{$('#balanceBox').hidden=false;balanceRun()};
+$('#rerun').onclick=balanceRun;
+$('#closeBal').onclick=()=>{simJob++;$('#balanceBox').hidden=true};
+selectHero('pong');
+$('#start').onclick=()=>{
+ if(['search','return','done'].includes(state)){
+  generate();document.body.classList.add('selecting');$('#heroes').hidden=false;$('#skillDesc').hidden=false;c.hidden=true;$('#clock').hidden=true;$('#steps').hidden=true;$('#start').textContent='미로 시작';message='정령을 선택한 뒤 시작하세요.';
+  document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);return;
+ }
+ start();document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=true);
+};$('#wind').onclick=wind;generate();document.body.classList.add('selecting');$('#heroes').hidden=false;$('#skillDesc').hidden=false;c.hidden=true;$('#clock').hidden=true;$('#steps').hidden=true;requestAnimationFrame(loop);
+
+function reportRaidWin() {
+  if (window.parent === window) return;
+  const q = new URLSearchParams(location.search);
+  if (!q.get('session')) return;
+  window.parent.postMessage({type:'lumina-raid-result',win:true,session:q.get('session'),chapter:Number(q.get('chapter'))}, '*');
+}
+
+(function markSchoolSupport() {
+  const q = new URLSearchParams(location.search);
+  if (!q.get('session')) return;
+  const owned = new Set((q.get('owned') || '').split(','));
+  const style = document.createElement('style');
+  style.textContent = '[data-collection-label]{position:relative} [data-collection-label]::after{content:attr(data-collection-label);position:absolute;right:5px;top:5px;z-index:3;background:#223a32;color:#fff3c7;border:1px solid #aec29e;border-radius:6px;padding:3px 6px;font:700 11px system-ui;pointer-events:none}';
+  document.head.appendChild(style);
+  const mark = () => document.querySelectorAll('[data-hero], button.pick[data-id], button.card[data-k]').forEach(el => {
+    const id = el.dataset.hero || el.dataset.id || el.dataset.k;
+    const label = owned.has(id) ? '보유 정령' : '학교 지원';
+    if (el.getAttribute('data-collection-label') !== label) el.setAttribute('data-collection-label', label);
+  });
+  document.querySelectorAll('header a').forEach(a => { a.hidden = true; });
+  mark();
+  new MutationObserver(mark).observe(document.body, {childList:true, subtree:true});
+})();
+</script></html>

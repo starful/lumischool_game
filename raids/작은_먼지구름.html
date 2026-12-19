@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>작은 먼지구름 · 정령 사냥</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#172b30;color:#f9efd9;font:15px/1.5 system-ui,-apple-system,sans-serif}button,a{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.45}button:focus-visible,a:focus-visible{outline:3px solid #ffe39d;outline-offset:3px}a{color:#bfdccd}main{width:min(1100px,100%);margin:auto;padding:18px 20px 24px}header,.bar,.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:14px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,42px);color:#ffe4a2;line-height:1.2}small,.muted{color:#bdd2c8}.pill{display:inline-block;border:1px solid #527368;background:#253e3d;border-radius:20px;padding:5px 12px;font-size:13px}.panel{background:#223a3b;border:1px solid #48635d;border-radius:17px;padding:14px}.primary{background:#f5cf79!important;color:#25322d!important;border-color:#f5cf79!important;font-weight:800}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.pick{background:#2a4341;border:2px solid #4a655e;border-radius:15px;overflow:hidden;padding:0;text-align:left}.pick[aria-pressed=true]{border-color:#f5cf79;box-shadow:0 0 0 1px #f5cf79}.pick img{display:block;width:100%;height:140px;object-fit:contain;background:radial-gradient(ellipse,#56756a,#293f3c)}.pick div{padding:10px}.pick b{font-size:21px}.button{border:1px solid #58766a;background:#304a43;border-radius:12px;padding:10px 16px;font-weight:700}.setupfoot{text-align:center;margin-top:14px}[hidden]{display:none!important}
+.arena{position:relative;isolation:isolate;overflow:hidden;border:2px solid #68816b;border-radius:20px;min-height:340px;height:clamp(340px,45vw,490px);background:linear-gradient(#80afbd 0%,#c8d6b7 52%,#88a77d 53%,#607f61 100%)}
+.land{position:absolute;inset:0;z-index:-1;width:100%;height:100%}.bar{margin-bottom:9px}.turns{display:flex;gap:6px;overflow:auto;padding:3px 0 10px;scrollbar-width:thin}.turn{flex:0 0 auto;border:1px solid #4f6861;border-radius:9px;padding:4px 9px;background:#253d3c;font-size:12px}.turn.now{background:#f4cf7d;color:#26332b;font-weight:800}.turn.foe{border-color:#ac7969}.battleLabel{position:absolute;top:10px;left:12px;background:#253a38d9;border-radius:15px;padding:4px 10px;font-size:12px;color:#fff1d6;z-index:2}
+.stage{position:absolute;inset:13% 2% 5%;display:grid;grid-template-columns:1fr 1fr;gap:3%}.party,.enemies{position:relative;min-width:0}.fighter{position:absolute;width:40%;height:58%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transform:translate(-50%,-50%);transition:filter .2s;z-index:2}.fighter:nth-child(1){left:27%;top:33%}.fighter:nth-child(2){left:64%;top:48%}.fighter:nth-child(3){left:32%;top:77%}.enemies .fighter:nth-child(1){left:65%;top:31%}.enemies .fighter:nth-child(2){left:30%;top:49%}.enemies .fighter:nth-child(3){left:67%;top:78%}
+.figure{position:relative;width:100%;height:70%;display:grid;place-items:center;filter:drop-shadow(0 5px 3px #25372c66)}.figure:after{content:"";position:absolute;bottom:-2px;width:78%;height:13%;border-radius:50%;background:#344c3c65;z-index:-1}.figure img,.figure svg{width:100%;height:100%;object-fit:contain;position:relative;z-index:1}.enemies .fighter{border:0;background:none;padding:0;color:#fff}.enemies .figure svg{max-width:125px}.fighter.active .figure:before,.fighter.target .figure:before{content:"";position:absolute;bottom:0;width:85%;height:21%;border-radius:50%;border:3px solid #ffe18b;background:#ffdc7755;z-index:0}.fighter.target .figure:before{border-color:#ff9d72;background:#ff765a55}.fighter.dead{opacity:.18;filter:grayscale(1);pointer-events:none}.nameplate{position:relative;width:100%;max-width:145px;background:#243633e8;border:1px solid #607467;border-radius:8px;padding:3px 5px;text-align:center;font-size:clamp(10px,1.5vw,14px);font-weight:700;z-index:2}.hp{height:6px;border-radius:6px;background:#142925;overflow:hidden;margin-top:2px}.hp i{display:block;height:100%;background:#85db99;transition:width .35s}.enemies .hp i{background:#f19375}.badge{font-size:10px;color:#ffe09b}.float{position:absolute;z-index:8;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(18px,3vw,32px);font-weight:900;color:#fff2bb;text-shadow:0 2px 3px #60352b,1px 0 3px #60352b;pointer-events:none;animation:rise .9s ease both}.float.heal{color:#a8ffc0}.fighter.strike .figure{animation:lunge .5s ease}.enemies .fighter.strike .figure{animation:lungeBack .5s ease}.fighter.hurt .figure{animation:shake .35s ease;filter:brightness(1.45) drop-shadow(0 0 7px #ffbb72)}.fighter.ward .figure{filter:drop-shadow(0 0 9px #8ee6ff)}.banner{position:absolute;z-index:5;left:50%;top:8%;transform:translateX(-50%);background:#243b38ed;border:1px solid #dfc17b;color:#ffe8ac;border-radius:20px;padding:5px 14px;white-space:nowrap;font-weight:800;opacity:0;pointer-events:none}.banner.show{animation:announce 1s ease both}
+@keyframes lunge{40%{transform:translateX(20%) scale(1.08)}}@keyframes lungeBack{40%{transform:translateX(-20%) scale(1.08)}}@keyframes shake{25%{transform:translateX(5px)}65%{transform:translateX(-5px)}}@keyframes rise{0%{opacity:0;transform:translate(-50%,8px)}20%,70%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}@keyframes announce{0%,100%{opacity:0}15%,75%{opacity:1}}
+.commands{margin-top:12px;display:grid;grid-template-columns:1fr 1.55fr;gap:12px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.actions button{min-height:58px;border:1px solid #638073;background:#304c43;border-radius:12px;font-weight:800;padding:8px}.actions button small{display:block;font-size:11px;font-weight:500}.actions #skill{background:#efd080;color:#26372d;border-color:#efd080}.actions #skill small{color:#364936}.log{max-height:145px;overflow:auto;font-size:13px;color:#c7d9ce}.log p{border-bottom:1px solid #39534c;padding:3px 0}.targetHint{color:#ffdf9b;font-size:13px}.result{position:absolute;inset:0;z-index:9;background:#1b302de8;display:grid;place-items:center;text-align:center;padding:18px}.result h2{font-size:32px;color:#ffe0a0}.result button{margin-top:10px}.targetable{cursor:pointer}.targetable:hover .figure{filter:drop-shadow(0 0 7px #ffd889)}
+@media(max-width:700px){main{padding:10px}.cards{grid-template-columns:repeat(2,1fr)}.pick img{height:95px}.arena{height:330px;min-height:330px}.commands{grid-template-columns:1fr}.stage{inset:15% 1% 5%;gap:1%}.fighter{width:45%}.panel{padding:10px}.actions button{min-height:54px}.logPanel{display:none}header a{font-size:12px}.nameplate{padding:2px 3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Battle HUD */
+body{background:radial-gradient(ellipse at 50% 0,#344b48,#142529 65%);min-height:100vh}
+main{width:min(1160px,100%);padding:18px 22px 24px}
+header{padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid #435a54}
+header h1{font-size:clamp(25px,3vw,38px)}
+header small{letter-spacing:.12em;text-transform:uppercase;font-size:11px;font-weight:800;color:#a9c6b8}
+header a{font-size:13px;text-decoration:none;border:1px solid #50665c;border-radius:9px;padding:7px 10px}
+#battle{display:grid;gap:10px}
+#battle>.bar{margin:0;gap:8px}
+#battle>.bar .split{gap:6px}
+#battle>.bar .button{font-size:12px;padding:7px 10px;border-radius:9px}
+#wave{color:#ffe3a0;border-color:#7f7858;font-weight:800;background:#354237}
+.turns{padding:4px 2px 5px;gap:7px;align-items:stretch}
+.turn{display:flex;align-items:center;gap:5px;padding:4px 8px 4px 4px;border-radius:10px;background:#263d3d;min-height:39px}
+.turn img,.turn .mini{width:29px;height:29px;object-fit:contain;border-radius:6px;background:#39544c}
+.turn .mini{display:grid;place-items:center;color:#dfb998;font-size:18px}
+.turn.now{border:2px solid #f5cf79;background:#443f2e;color:#ffdf92;padding:3px 8px 3px 3px}
+.turn.foe{border-color:#8f6959}
+.arena{height:clamp(345px,39vw,460px);min-height:345px;border:1px solid #789080;border-radius:19px;box-shadow:0 12px 28px #0c1b1d66,inset 0 0 0 3px #d8e6bd25}
+.battleLabel{top:12px;left:14px;background:#233c37ed;border:1px solid #adc3a5;color:#ffedc5;font-size:12px;letter-spacing:.04em}
+.arena:after{content:"";position:absolute;inset:auto 0 0;height:12%;background:linear-gradient(transparent,#263e3938);pointer-events:none;z-index:1}
+.stage{inset:19% 3% 10%;display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.party,.enemies{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:5px;min-width:0}
+.fighter,.fighter:nth-child(n),.enemies .fighter:nth-child(n){position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;z-index:2}
+.fighter:nth-child(2){margin-bottom:27px}.fighter:nth-child(3){margin-bottom:9px}
+.enemies .fighter:nth-child(1){margin-bottom:25px}.enemies .fighter:nth-child(2){margin-bottom:7px}.enemies .fighter:nth-child(3){margin-bottom:25px}
+.figure{height:clamp(95px,15vw,170px);width:100%;max-width:170px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 5px 3px #28392d55)}
+.figure img,.figure svg{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
+.figure:after{width:75%;height:12%;bottom:0;background:#263e3b66}
+.fighter.active .figure:before,.fighter.target .figure:before{bottom:0;height:16%;width:90%;border-width:2px}
+.enemies .figure svg{max-width:155px}
+.nameplate{width:100%;max-width:155px;background:#213735f2;border:1px solid #769186;border-radius:9px;padding:5px 6px;color:#f8f1df;font-size:clamp(11px,1.25vw,14px);line-height:1.2;box-shadow:0 2px 6px #25372e44}
+.nameplate small{font-size:11px;font-variant-numeric:tabular-nums;color:#dfebd5}
+.hp{height:7px;margin:4px 0 2px;border:1px solid #152b26}
+.enemies .nameplate{border-color:#a17463}.fighter.target .nameplate{border-color:#ffb17f;box-shadow:0 0 0 1px #ffad79}
+.fighter.active .nameplate{border-color:#f5d582;box-shadow:0 0 0 1px #f5d582}
+.targetable{cursor:pointer;outline:none}.fighter.target .nameplate:before{content:"▼ 대상";position:absolute;top:-21px;left:50%;transform:translateX(-50%);background:#784b35;color:#ffe2b1;border-radius:5px;padding:1px 5px;font-size:10px;white-space:nowrap;z-index:4}.targetable:focus-visible .nameplate{outline:2px solid #ffe195}
+.banner{top:7%;z-index:5;font-size:14px}
+.commands{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px}
+.commandDeck{display:grid;grid-template-columns:minmax(175px,.8fr) minmax(0,2fr);align-items:center;gap:14px;background:linear-gradient(115deg,#304941,#233b3a);border-color:#667b68;padding:12px}
+.actorCard{display:flex;align-items:center;gap:10px;min-width:0}
+.actorPortrait{width:57px;height:57px;flex:none;border:1px solid #c7a969;border-radius:12px;background:radial-gradient(#647859,#35483a);display:grid;place-items:center;overflow:hidden}
+.actorPortrait img{width:100%;height:100%;object-fit:contain}
+.actorText{min-width:0}.actorText h2{font-size:19px;color:#ffe09b;line-height:1.2}.actorText small{font-size:11px}
+.commandMain{min-width:0}.commandTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.commandTop #target{background:#443b30;color:#ffcf9c;border:1px solid #86694e;border-radius:12px;padding:2px 8px;font-size:11px}
+#help{font-size:12px;margin-top:3px;color:#bdd2c4}
+.actions{margin-top:7px;gap:7px}
+.actions button{position:relative;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;border-radius:11px;border:1px solid #678579;background:linear-gradient(#38554b,#2b423b);line-height:1.2}
+.actions button .actionIcon{font-size:19px;line-height:1.05}
+.actions button small{font-size:10px;margin-top:2px;max-width:100%;overflow-wrap:anywhere}
+.actions #skill{background:linear-gradient(#f6d887,#d9ad54);border-color:#ffe3a0;box-shadow:0 2px 0 #997840}
+.actions #skill small{color:#3e4a32}
+.logPanel{padding:0;border:0;background:none;align-self:start}
+.logPanel details{border:1px solid #48635d;border-radius:10px;background:#253d3b;padding:8px 12px}
+.logPanel summary{cursor:pointer;font-size:13px;color:#cfdecf;font-weight:700;white-space:nowrap}
+.logPanel .log{max-height:180px;min-width:190px;margin-top:6px}
+.setupfoot .button{min-width:150px}
+@media(max-width:760px){
+ main{padding:9px}header{padding-bottom:8px;margin-bottom:8px}
+ #battle{gap:7px}.arena{height:340px;min-height:340px;border-radius:14px}
+ .stage{inset:18% 2% 5%;gap:5%}
+ .party,.enemies{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-items:end;gap:3px}
+ .fighter:nth-child(n),.enemies .fighter:nth-child(n){margin:0;height:100%;justify-content:flex-end}
+ .fighter:nth-child(3),.enemies .fighter:nth-child(3){grid-column:1 / 3;width:48%;justify-self:center}
+ .figure{height:clamp(52px,16vw,85px);max-width:90px}.nameplate{padding:3px 2px;font-size:10px;border-radius:6px}.nameplate small{font-size:9px}.hp{height:5px;margin:2px 0 1px}
+ .commands{grid-template-columns:1fr}.commandDeck{grid-template-columns:1fr;gap:7px;padding:9px}
+ .actorPortrait{width:36px;height:36px;border-radius:8px}.actorText h2{font-size:16px}
+ .actions button{min-height:46px}.actions button .actionIcon{font-size:16px}
+ .logPanel .log{min-width:0}.turn{min-height:31px}.turn img,.turn .mini{width:23px;height:23px}
+}
+
+
+.figure img.pongBattle{width:100%;height:100%;object-fit:contain;transform:translateX(11%);}
+
+.posePreview{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;margin:14px 0;padding:10px;border:1px solid #72836b;background:#304941;border-radius:14px}
+.posePreview img{width:100%;height:140px;object-fit:contain;background:radial-gradient(ellipse,#63775d,#30483f);border-radius:10px}
+.poseTabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.poseTabs button{background:#344f45;border:1px solid #6d8977;border-radius:8px;padding:6px 10px}.poseTabs button[aria-pressed=true]{background:#f1ce7c;color:#26352b;font-weight:800}
+@media(max-width:500px){.posePreview{grid-template-columns:90px 1fr;gap:8px}.posePreview img{height:90px}.poseTabs button{font-size:12px;padding:4px 7px}}
+
+/* RPG command slots */
+#actionSlots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.rpgSlot{--glow:#f5b36c;--deep:#563a31;position:relative;min-width:0;min-height:92px;border:1px solid var(--glow);border-radius:12px;background:linear-gradient(155deg,var(--deep),#263b38 85%);padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 2px #182b2b88;color:#fff2d9}
+.rpgSlot.magic{--glow:#bd9cff;--deep:#49365f}.rpgSlot.ranged{--glow:#7be0b2;--deep:#24574a}.rpgSlot.skill{--glow:#f4d074;--deep:#60512b}
+.rpgSlot .slotArt{width:40px;height:40px;display:grid;place-items:center;color:var(--glow);border:1px solid var(--glow);border-radius:10px;background:radial-gradient(circle,var(--deep),#253735);box-shadow:0 0 10px color-mix(in srgb,var(--glow),transparent 68%)}
+.slotArt svg{width:31px;height:29px;filter:drop-shadow(0 0 3px var(--glow))}
+.rpgSlot .slotName{font-weight:850;font-size:14px;line-height:1.2}.rpgSlot small{font-size:10px;color:#e2dfc8;line-height:1.25;text-align:center}
+.rpgSlot:not(:disabled):hover{filter:brightness(1.22);transform:translateY(-1px)}.rpgSlot:disabled{opacity:.42}
+.statusList{display:flex;justify-content:center;gap:3px;flex-wrap:wrap;margin-top:2px}.statusList:empty{display:none}
+.statusList span{font-size:9px;border:1px solid #8acfa5;border-radius:5px;padding:1px 3px;background:#284c3b;color:#bcf3d0}
+.statusList .debuff{border-color:#ed9d7c;background:#613b33;color:#ffd4b8}
+.commandDeck{grid-template-columns:minmax(155px,.7fr) minmax(0,2.3fr)}
+@media(max-width:760px){.commandDeck{grid-template-columns:1fr}#actionSlots{gap:4px}.rpgSlot{min-height:72px;padding:4px 2px;gap:2px}.rpgSlot .slotArt{width:30px;height:30px}.slotArt svg{width:23px;height:23px}.rpgSlot .slotName{font-size:11px}.rpgSlot small{font-size:9px}}
+
+
+.fighter.castMagic .figure img,.fighter.castMagic .figure svg{animation:magicCast .6s ease;filter:drop-shadow(0 0 9px #c499ff)}
+.fighter.castRanged .figure img,.fighter.castRanged .figure svg{animation:rangedCast .5s ease;filter:drop-shadow(0 0 7px #72efba)}
+.fighter.castPhysical .figure img,.fighter.castPhysical .figure svg{animation:physicalCast .45s ease}
+@keyframes magicCast{35%{filter:brightness(1.35) drop-shadow(0 0 16px #c499ff);transform:scale(1.05)}}
+@keyframes rangedCast{40%{filter:brightness(1.3) drop-shadow(-10px 0 9px #75efbd);transform:translateX(8%)}}
+@keyframes physicalCast{40%{transform:translateX(10%) scale(1.05)}}
+
+
+.figure img.battleSprite{width:100%;height:100%;object-fit:contain;transform:none}
+
+body:has(#battle:not([hidden])){overflow:hidden;background:#172b30}
+body:has(#battle:not([hidden])) main{width:100%;max-width:none;margin:0;padding:0}
+body:has(#battle:not([hidden])) main>header{display:none}
+#battle{display:block}
+#battle .arena{height:100vh;height:100dvh;min-height:0;width:100%;border:0;border-radius:0;box-shadow:none}
+.sceneShade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#182c32bb,transparent 29%,transparent 57%,#122b25ad 83%,#142725 100%)}
+.gameTop{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:clamp(12px,2.2vw,28px) clamp(14px,3vw,42px) 0}
+.gameTitle h1{font-size:clamp(23px,3.4vw,43px);text-shadow:0 2px 5px #263b35}
+.gameTitle small{font-weight:800;letter-spacing:.09em;font-size:11px;color:#e2ecd8}
+#wave{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:5px;background:#233a35dc;border:1px solid #d0b679;color:#ffe3a0;font-size:13px;font-weight:800}
+.gameTools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hudButton{border:1px solid #a0b29b88;background:#243c36e8;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:750;color:#f9edcf}
+.hudButton[aria-pressed=true]{border-color:#f5cf79;color:#ffe29b}
+#battle .turns{position:absolute;z-index:4;top:clamp(90px,13vh,125px);left:clamp(14px,3vw,42px);right:clamp(14px,3vw,42px);padding:0;gap:5px}
+#battle .turn{background:#203932df;border-color:#9ab29b77;min-height:31px;font-size:11px;color:#f1e7d0}
+#battle .turn.now{background:#f5cf79;color:#26332b;border-color:#ffe8a4}
+#battle .turn.foe{border-color:#d19a7e}
+#battle .turn img,#battle .turn .mini{width:23px;height:23px}
+#battle .stage{inset:clamp(135px,21vh,220px) 4% clamp(174px,27vh,285px);gap:5%;z-index:2;align-items:stretch}
+#battle .party,#battle .enemies{align-items:end;gap:clamp(4px,1vw,16px)}
+#battle .fighter{height:auto;margin:0;gap:4px}
+#battle .fighter:nth-child(2){margin-bottom:8%}
+#battle .fighter:nth-child(3){margin-bottom:2%}
+#battle .enemies .fighter:nth-child(1),#battle .enemies .fighter:nth-child(3){margin-bottom:6%}
+#battle .enemies .fighter:nth-child(2){margin-bottom:1%}
+#battle .enemies .fighter:first-child:nth-last-child(2){grid-column:2}
+#battle .enemies .fighter:nth-child(2):last-child{grid-column:3;margin-bottom:1%}
+#battle .figure{height:clamp(70px,24vh,260px);width:100%;max-width:260px}
+#battle .figure img,#battle .figure svg{max-width:100%;max-height:100%}
+#battle .enemies .figure svg{max-width:220px}
+#battle .nameplate{max-width:190px;background:#21352eee;border-color:#90a68b;padding:4px 7px;font-size:clamp(10px,1.2vw,15px)}
+#battle .enemies .nameplate{border-color:#bb8c71}
+#battle .fighter.target .nameplate{border-color:#ffd29e;box-shadow:0 0 10px #ffae6866}
+#battle .banner{top:25%;z-index:7}
+.battleDock{position:absolute;z-index:5;bottom:max(10px,env(safe-area-inset-bottom));left:clamp(10px,2.5vw,36px);right:clamp(10px,2.5vw,36px);display:grid;grid-template-columns:minmax(165px,.75fr) minmax(0,2.25fr);gap:clamp(8px,1.5vw,22px);align-items:center;padding:clamp(9px,1.3vw,18px);background:linear-gradient(120deg,#263e35f5,#1c302cef);border:1px solid #a28f62;border-radius:16px;box-shadow:0 5px 0 #14241f,0 0 24px #14241f88,inset 0 0 0 3px #a8a17b24}
+.battleDock .actorCard{align-items:center}
+.battleDock .actorPortrait{width:clamp(43px,6vw,80px);height:clamp(43px,6vw,80px);border:2px solid #c9ab6b}
+.battleDock .actorText{flex:1}.battleDock .actorText h2{font-size:clamp(16px,2vw,25px)}
+.battleDock #actorStats{display:block;line-height:1.3}
+.mpMeter{height:7px;background:#182b32;border:1px solid #5c7486;border-radius:5px;overflow:hidden;margin-top:5px}
+.mpMeter i,.mpBar i{display:block;height:100%;background:linear-gradient(90deg,#4d82ce,#95d9f5);transition:width .25s}
+#mpText{color:#adddf6;font-weight:800}
+#battle #help{font-size:11px;color:#d0dcc8;line-height:1.25}
+#battle #actionSlots{margin-top:4px}
+#battle .rpgSlot{min-height:clamp(64px,10vh,115px);border-radius:11px;background:linear-gradient(150deg,var(--deep),#263b38);box-shadow:inset 0 0 0 2px #192925aa,0 3px 0 #172a23}
+#battle .rpgSlot:disabled{opacity:.48}
+#battle .rpgSlot .slotArt{width:clamp(27px,4.2vh,49px);height:clamp(27px,4.2vh,49px)}
+#battle .rpgSlot .slotArt svg{width:75%;height:75%}
+#battle .rpgSlot .slotName{font-size:clamp(10px,1.15vw,15px)}
+#battle .rpgSlot small{font-size:clamp(9px,.85vw,11px)}
+.mpBar{height:3px;border-radius:3px;background:#142b31;overflow:hidden;margin:2px 0 0}
+.fxLayer{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.fxCast,.fxShot,.fxRing,.fxSpark{position:absolute;pointer-events:none;will-change:transform,opacity}
+.fxCast,.fxRing{border:3px solid var(--fx);border-radius:50%;box-shadow:0 0 18px var(--fx),inset 0 0 12px var(--fx)}
+.fxShot{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle,#fff 8%,var(--fx) 48%,transparent 72%);box-shadow:-12px 0 15px var(--fx),0 0 15px var(--fx)}
+.fxShot.slash{width:43px;height:12px;border-radius:80%;background:linear-gradient(90deg,transparent,#fff,var(--fx))}
+.fxSpark{width:7px;height:7px;background:var(--fx);border-radius:2px;box-shadow:0 0 8px var(--fx)}
+#battle .float{z-index:9}
+@media(max-width:760px){
+ #battle .gameTop{padding:10px 12px 0;gap:5px}
+ .gameTitle small{font-size:9px}.gameTitle h1{font-size:22px}.gameTools{gap:3px}.hudButton{font-size:10px;padding:4px 6px}
+ #battle .turns{top:90px;left:10px;right:10px}
+ #battle .stage{inset:130px 3% 190px;gap:5%}
+ #battle .party,#battle .enemies{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1px}
+ #battle .fighter:nth-child(n),#battle .enemies .fighter:nth-child(n){height:100%;margin:0;justify-content:flex-end}
+ #battle .fighter:nth-child(3){grid-column:1 / 3;width:48%;justify-self:center}
+ #battle .enemies .fighter:nth-child(2):last-child{grid-column:2}
+ #battle .figure{height:clamp(30px,10vh,85px)}
+ #battle .nameplate{font-size:9px;padding:2px}
+ #battle .nameplate small{font-size:8px}
+ .battleDock{grid-template-columns:1fr;gap:4px;padding:7px;bottom:max(6px,env(safe-area-inset-bottom))}
+ .battleDock .actorPortrait{width:34px;height:34px}
+ .battleDock .actorCard{gap:7px}.battleDock .actorText h2{font-size:14px}
+ .battleDock .actorText small{font-size:9px}
+ #battle .rpgSlot{min-height:54px;padding:3px 2px}
+ #battle .rpgSlot .slotArt{width:24px;height:24px}
+ #battle #help{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:600px) and (min-width:761px){
+ #battle .gameTop{padding:7px 20px 0}.gameTitle h1{font-size:24px}
+ #battle .turns{top:65px}#battle .stage{inset:105px 5% 130px}
+ .battleDock{padding:6px;bottom:6px}#battle .rpgSlot{min-height:52px}
+ #battle .rpgSlot .slotArt{width:24px;height:24px}
+}
+
+
+/* Formation and combat HUD */
+#battle .land{width:100%;height:100%;object-fit:cover;object-position:50% 55%;z-index:-1}
+#battle .sceneShade{background:linear-gradient(180deg,#172d32a8,transparent 24%,transparent 64%,#142923b0 88%,#142725 100%)}
+#battle .gameTop{padding:16px clamp(16px,3vw,42px) 0}
+#battle .gameTitle{display:grid;grid-template-columns:auto auto;align-items:end;gap:0 12px}
+#battle .gameTitle small{grid-column:1 / -1}
+#battle .gameTitle h1{font-size:clamp(23px,3vw,40px)}
+#battle #wave{margin:0 0 4px;font-size:12px;white-space:nowrap}
+#battle .turns{top:clamp(84px,12vh,120px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:94%;padding:4px 7px;border:1px solid #a8b69a55;background:#233b35b8;border-radius:12px;justify-content:center}
+#battle .turn{border-radius:8px;white-space:nowrap}
+#battle .stage{position:absolute;inset:auto;top:20%;bottom:27%;left:50%;transform:translateX(-50%);width:min(94%,1400px);display:grid;grid-template-columns:57% 43%;gap:0;align-items:stretch}
+#battle .party,#battle .enemies{display:block;position:relative;min-width:0}
+#battle .party .fighter:nth-child(n),#battle .enemies .fighter:nth-child(n){position:absolute;top:auto;right:auto;bottom:0;left:50%;width:35%;height:auto;margin:0;transform:translateX(-50%);display:flex;gap:3px}
+#battle .party .fighter:nth-child(1){left:17%;bottom:12%}
+#battle .party .fighter:nth-child(2){left:50%;bottom:0;z-index:3}
+#battle .party .fighter:nth-child(3){left:83%;bottom:9%}
+#battle .enemies .fighter:nth-child(1){left:20%;bottom:12%}
+#battle .enemies .fighter:nth-child(2){left:51%;bottom:0;z-index:3}
+#battle .enemies .fighter:nth-child(3){left:82%;bottom:10%}
+#battle .enemies .fighter:first-child:nth-last-child(2){left:36%;bottom:13%;width:45%}
+#battle .enemies .fighter:nth-child(2):last-child{left:75%;bottom:0;width:45%}
+#battle .figure{position:relative;width:100%;height:auto;max-width:none;aspect-ratio:1 / .87;overflow:visible;display:block}
+#battle .figure img,#battle .figure img.battleSprite,#battle .figure img.pongBattle{position:absolute;left:-22.5%;bottom:0;width:145%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;transform:none}
+#battle .figure img.pongBattle{transform:translateX(11%)}
+#battle .enemies .figure svg{position:absolute;left:0;bottom:0;width:100%;height:auto;max-width:none;max-height:none}
+#battle .figure:after{width:75%;height:13%;left:12.5%;bottom:0}
+#battle .fighter.active .figure:before,#battle .fighter.target .figure:before{left:10%;bottom:0;width:80%;height:17%}
+#battle .nameplate{width:min(100%,165px);font-size:clamp(11px,1.1vw,15px);padding:4px 7px;background:#20362fe8}
+#battle .nameplate small{font-size:11px}
+#battle .fighter.target .nameplate:before{top:-19px}
+#battle .battleDock{left:50%;right:auto;transform:translateX(-50%);width:min(970px,94%);bottom:max(14px,env(safe-area-inset-bottom));grid-template-columns:minmax(165px,210px) minmax(0,1fr);padding:12px 15px;gap:15px}
+#battle .battleDock .actorPortrait{width:53px;height:53px}
+#battle .battleDock .actorText h2{font-size:19px}
+#battle .battleDock #actorStats{font-size:10px}
+#battle .commandMain #help{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#battle #actionSlots{gap:7px}
+#battle .rpgSlot{min-height:76px;padding:5px 4px;gap:2px}
+#battle .rpgSlot .slotArt{width:34px;height:34px}
+#battle .rpgSlot .slotName{font-size:clamp(11px,1.1vw,14px)}
+#battle .banner{top:25%}
+@media(max-width:760px){
+ #battle .gameTop{padding:9px 10px 0}
+ #battle .gameTitle{display:block}
+ #battle .gameTitle h1{font-size:21px}
+ #battle .gameTitle small{font-size:9px}
+ #battle #wave{font-size:10px;margin:2px 0 0;padding:2px 5px}
+ #battle .turns{top:86px;max-width:96%;gap:3px;padding:3px}
+ #battle .turn{font-size:9px;min-height:23px;padding:2px 4px}
+ #battle .turn img,#battle .turn .mini{width:18px;height:18px}
+ #battle .stage{top:20%;bottom:28%;width:96%;grid-template-columns:57% 43%}
+ #battle .party .fighter:nth-child(n){width:53%;bottom:auto}
+ #battle .party .fighter:nth-child(1){left:26%;bottom:64%}
+ #battle .party .fighter:nth-child(2){left:74%;bottom:32%}
+ #battle .party .fighter:nth-child(3){left:26%;bottom:0}
+ #battle .enemies .fighter:nth-child(n){width:68%}
+ #battle .enemies .fighter:nth-child(1){left:63%;bottom:49%}
+ #battle .enemies .fighter:nth-child(2){left:37%;bottom:0}
+ #battle .enemies .fighter:nth-child(3){left:75%;bottom:0;width:48%}
+ #battle .enemies .fighter:first-child:nth-last-child(2){left:65%;bottom:48%;width:66%}
+ #battle .enemies .fighter:nth-child(2):last-child{left:37%;bottom:0;width:66%}
+ #battle .nameplate{font-size:9px;padding:2px 3px}
+ #battle .nameplate small{font-size:8px}
+ #battle .battleDock{width:96%;bottom:max(5px,env(safe-area-inset-bottom));grid-template-columns:1fr;gap:5px;padding:7px}
+ #battle .battleDock .actorPortrait{width:32px;height:32px}
+ #battle .battleDock .actorText h2{font-size:14px}
+ #battle .battleDock .actorText small{font-size:9px}
+ #battle .rpgSlot{min-height:51px}
+ #battle .rpgSlot .slotArt{width:24px;height:24px}
+}
+@media(max-height:600px) and (min-width:761px){
+ #battle .gameTop{padding-top:6px}
+ #battle .gameTitle h1{font-size:23px}
+ #battle .turns{top:60px}
+ #battle .stage{top:95px;bottom:110px}
+ #battle .party .fighter:nth-child(n),#battle .enemies .fighter:nth-child(n){width:25%}
+ #battle .enemies .fighter:first-child:nth-last-child(2),#battle .enemies .fighter:nth-child(2):last-child{width:35%}
+ #battle .battleDock{bottom:5px;padding:5px 9px}
+ #battle .rpgSlot{min-height:48px}
+ #battle .rpgSlot .slotArt{width:22px;height:22px}
+}
+
+
+/* Illustrated battle scene */
+#battle .land{object-position:56% 50%;object-fit:cover}
+#battle .sceneShade{background:linear-gradient(180deg,#13272e75 0%,transparent 22%,transparent 63%,#182b26a0 87%,#142725 100%)}
+#battle .gameTop{padding:clamp(12px,2vw,26px) clamp(16px,3vw,44px) 0}
+#battle .gameTitle h1{font-size:clamp(23px,2.7vw,38px);color:#ffedbd;text-shadow:0 2px 5px #1c302d,0 0 15px #1c302d77}
+#battle .gameTitle small{color:#f1e5c2;text-shadow:0 1px 3px #233a33}
+#battle .hudButton{background:#203b35e8;border-color:#c2ad77;color:#ffebbd;box-shadow:inset 0 0 0 2px #1a302a}
+#battle .turns{background:#1b302be8;border-color:#baaa795e;box-shadow:0 3px 10px #1a282655}
+#battle .stage{top:21%;bottom:29%;width:min(94%,1460px);grid-template-columns:58% 42%}
+#battle .party .fighter:nth-child(n){width:38%}
+#battle .party .fighter:nth-child(1){left:16%;bottom:13%}
+#battle .party .fighter:nth-child(2){left:49%;bottom:0}
+#battle .party .fighter:nth-child(3){left:82%;bottom:10%}
+#battle .enemies .fighter:first-child:nth-last-child(2){left:33%;bottom:13%;width:49%}
+#battle .enemies .fighter:nth-child(2):last-child{left:76%;bottom:0;width:49%}
+#battle .enemies .fighter:nth-child(1):nth-last-child(3){left:17%;width:35%}
+#battle .enemies .fighter:nth-child(2):nth-last-child(2){left:50%;width:35%}
+#battle .enemies .fighter:nth-child(3):last-child{left:83%;width:35%}
+#battle .figure:after{background:#263d2a80;filter:blur(2px)}
+#battle .fighter.active .figure:before{border-color:#ffeaa1;background:#ffe39740;box-shadow:0 0 12px #ffdd83}
+#battle .fighter.target .figure:before{border-color:#ffad78;background:#ff77503b;box-shadow:0 0 10px #ff9669}
+#battle .nameplate{border-radius:6px;border-color:#b6b585;background:linear-gradient(#294339f5,#182d26f5);box-shadow:0 3px 7px #1a2b2588}
+#battle .enemies .nameplate{background:linear-gradient(#553d30f5,#35281ff5);border-color:#d7a275}
+#battle .battleDock{width:min(930px,94%);bottom:max(16px,env(safe-area-inset-bottom));padding:12px 16px;grid-template-columns:minmax(160px,205px) minmax(0,1fr);background:linear-gradient(135deg,#263d36fa,#172d28fa);border:1px solid #c4a974;border-radius:12px;box-shadow:0 5px 0 #182921,0 10px 30px #13241d99,inset 0 0 0 3px #b8a57b26}
+#battle .battleDock:before,#battle .battleDock:after{content:"";position:absolute;top:5px;bottom:5px;width:3px;background:linear-gradient(transparent,#d5b77e,transparent);pointer-events:none}
+#battle .battleDock:before{left:4px}#battle .battleDock:after{right:4px}
+#battle .actorPortrait{border-radius:9px;background:radial-gradient(#6a805b,#263d34)}
+#battle .rpgSlot{min-height:82px;border-color:var(--glow);background:linear-gradient(150deg,var(--deep),#22342e 85%)}
+#battle .rpgSlot .slotArt{width:39px;height:39px;border-radius:8px;box-shadow:0 0 12px color-mix(in srgb,var(--glow),transparent 70%)}
+#battle .rpgSlot .slotName{font-size:13px}
+#battle .commandTop b{color:#f9d994;font-size:13px}
+#battle #help{font-size:11px}
+#battle .banner{background:#1e342dee;border:1px solid #e6c580;color:#ffe6a9;box-shadow:0 3px 15px #1c2c2b88}
+.fxSigil{position:absolute;color:var(--fx);width:75px;height:75px;display:grid;place-items:center;filter:drop-shadow(0 0 9px var(--fx));pointer-events:none}
+.fxSigil svg{width:80%;height:80%}
+.fxStatus{position:absolute;z-index:12;top:7%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#223a33ed;border:1px solid #e4c780;border-radius:8px;color:#ffe5a4;padding:3px 8px;font-size:12px;font-weight:800;pointer-events:none;animation:statusRise 1s ease both}
+@keyframes statusRise{0%{opacity:0;transform:translate(-50%,7px)}20%,75%{opacity:1}100%{opacity:0;transform:translate(-50%,-12px)}}
+.skillInfo{position:absolute;bottom:calc(100% + 9px);right:0;width:min(385px,100%);padding:13px 15px;background:linear-gradient(135deg,#263c32fa,#142820fa);border:1px solid #d9b778;border-radius:11px;box-shadow:0 6px 22px #182720aa;color:#f5ead2;z-index:15}
+.skillInfo h3{margin:0;color:#ffe09a;font-size:17px}.skillInfo p{font-size:13px;margin:5px 0 9px;color:#e1dfc9}
+.skillInfo .split{gap:6px}.skillInfo button{border-radius:7px;border:1px solid #ad9769;padding:5px 10px;background:#34493a;font-weight:700}
+.skillInfo #confirmSkill{background:#efd184;color:#29362a}
+@media(max-width:760px){
+ #battle .stage{top:22%;bottom:29%;width:96%;grid-template-columns:57% 43%}
+ #battle .party .fighter:nth-child(n){width:55%}
+ #battle .party .fighter:nth-child(1){left:27%;bottom:65%}
+ #battle .party .fighter:nth-child(2){left:74%;bottom:32%}
+ #battle .party .fighter:nth-child(3){left:27%;bottom:0}
+ #battle .enemies .fighter:first-child:nth-last-child(2){left:65%;bottom:49%;width:69%}
+ #battle .enemies .fighter:nth-child(2):last-child{left:37%;bottom:0;width:69%}
+ #battle .enemies .fighter:nth-child(1):nth-last-child(3){left:63%;bottom:64%;width:49%}
+ #battle .enemies .fighter:nth-child(2):nth-last-child(2){left:28%;bottom:32%;width:49%}
+ #battle .enemies .fighter:nth-child(3):last-child{left:68%;bottom:0;width:49%}
+ #battle .battleDock{width:96%;grid-template-columns:1fr;padding:7px 9px;gap:4px;bottom:max(5px,env(safe-area-inset-bottom))}
+ #battle .rpgSlot .slotArt{width:25px;height:25px}
+ #battle .rpgSlot{min-height:53px}
+ #battle .rpgSlot .slotName{font-size:10px}
+ #battle .land{object-position:58% center}
+}
+
+
+#battle .fighter.advanceStep .figure{animation:runStep .16s ease-in-out infinite alternate}
+@keyframes runStep{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
+#battle .fxSigil{width:clamp(100px,15vw,230px);height:clamp(100px,15vw,230px);filter:drop-shadow(0 0 16px var(--fx)) drop-shadow(0 0 28px var(--fx))}
+#battle .fxSigil svg{stroke-width:2}
+#battle #confirmSkill:disabled{opacity:.6;cursor:default}
+#battle .skillInfo{border-width:2px;box-shadow:0 6px 26px #14251caa,inset 0 0 0 3px #e0c78826}
+@media(prefers-reduced-motion:reduce){#battle .fighter.advanceStep .figure{animation:none}}
+
+
+#battle .fxAreaWave{position:absolute;width:clamp(150px,32vw,570px);height:clamp(80px,15vw,250px);border:4px solid var(--fx);border-radius:50%;box-shadow:0 0 22px var(--fx),inset 0 0 18px var(--fx);pointer-events:none}
+#battle .areaPreview .enemies .fighter .nameplate{outline:2px solid #ffdf9a;box-shadow:0 0 13px #ffce7c88}
+#battle .areaPreview .enemies .fighter .nameplate:after{content:"광역 대상";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff0be;background:#694829;border-radius:5px;padding:1px 5px;white-space:nowrap}
+#battle .areaPreview .enemies .fighter.target .nameplate:after{content:"주 대상"}
+#battle .areaPreview .enemies .fighter.target .nameplate:before{display:none}
+
+body:has(#battle[hidden]) main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:18px 20px}
+body:has(#battle[hidden]) main>header{margin:0}
+#setup .setupHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#setup .setupActions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+#setup .motionDetails{margin:12px 0;border:1px solid #536b5d;border-radius:10px;padding:8px 12px;background:#29403a}
+.motionDetails summary{cursor:pointer;color:#d5dfc9;font-weight:700}
+.motionDetails .posePreview{margin:8px 0 0;border:0;padding:0}
+#balanceDialog{width:min(960px,94vw);max-height:90dvh;overflow:auto;background:#20362f;color:#f4ead4;border:1px solid #c9ad73;border-radius:16px;padding:18px;box-shadow:0 12px 50px #10211ccc}
+#balanceDialog::backdrop{background:#12231dbb}
+#balanceDialog h2,#balanceDialog h3{color:#ffe0a0}
+.balanceControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.balanceControls select{font:inherit;background:#314b40;color:#f4ead4;border:1px solid #819176;border-radius:7px;padding:6px}
+.balanceScroll{overflow-x:auto;margin:7px 0 16px}
+.balanceTable{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.balanceTable th,.balanceTable td{padding:7px 9px;border-bottom:1px solid #496151;text-align:right}
+.balanceTable th:first-child{text-align:left}
+.balanceTable tr.selected{background:#a2945530}
+.balanceTable .high{color:#83c8ff;font-weight:800}.balanceTable .low{color:#ff9583;font-weight:800}
+.balanceNote,#balanceProgress{font-size:12px;color:#c6d6c5}
+@media(max-width:600px){body:has(#battle[hidden]) main{padding:9px;gap:8px}#balanceDialog{padding:10px}.balanceTable th,.balanceTable td{padding:5px}}
+
+</style></head><body><main>
+<header><div><small>루미나 정령학교 · 이야기 8편</small><h1>작은 먼지구름</h1></div><a href="index.html">레이드 선택으로</a></header>
+<section id="setup" class="panel"><div class="setupHeading"><h2>정령 사냥대</h2><button id="balanceOpen" class="button">밸런스 확인</button></div><p class="muted">정령 3명을 골라 먼지 무리를 정화하세요. 속도순으로 행동하며 마지막 무리에는 대장 먼지구름이 등장해요.</p><div id="cards" class="cards"></div>
+<details class="motionDetails"><summary>전투 모션 미리보기</summary><div class="posePreview"><img id="poseImage" src="sprites/pong-battle-idle.png?v=2" alt="퐁 전투 대기 자세"><div><h2>퐁 전투 모션</h2><p class="muted">버튼을 눌러 새 전투 자세를 확인하세요.</p><div class="poseTabs" id="poseTabs"><button data-pose="idle" aria-pressed="true">대기</button><button data-pose="attack" aria-pressed="false">공격</button><button data-pose="skill" aria-pressed="false">스킬</button></div></div></div></details><div class="setupfoot"><p id="pickHint" class="muted"></p><div class="setupActions"><button id="start" class="button primary">사냥 시작</button></div></div></section>
+<section id="battle" hidden>
+<div class="arena" id="arena">
+<img class="land" src="sprites/forest-battle-scene.png?v=2" alt="" aria-hidden="true">
+<div class="sceneShade" aria-hidden="true"></div>
+<div class="gameTop"><div class="gameTitle"><small>루미나 정령학교 · 정화 사냥</small><h1>작은 먼지구름</h1><span id="wave"></span></div>
+<div class="gameTools"><button id="auto" class="hudButton" aria-pressed="false">자동 전투 OFF</button><button id="speed" class="hudButton">속도 ×1</button><button id="exit" class="hudButton">팀 선택</button></div></div>
+<div id="order" class="turns" aria-label="행동 순서"></div>
+<div class="stage"><div id="party" class="party"></div><div id="enemies" class="enemies"></div></div>
+<div id="fxLayer" class="fxLayer" aria-hidden="true"></div>
+<div id="banner" class="banner" aria-live="polite"></div>
+<div class="battleDock">
+<div class="actorCard"><div id="actorPortrait" class="actorPortrait"></div><div class="actorText"><small>현재 행동 정령</small><h2 id="actor">차례</h2><small id="actorStats"></small><div class="mpMeter"><i id="mpFill"></i></div><small id="mpText"></small></div></div>
+<div class="commandMain"><div class="commandTop"><b>전투 기술</b><span id="target" class="targetHint"></span></div><p id="help"></p><div id="actionSlots" aria-label="공격과 고유 스킬"></div></div><div id="skillInfo" class="skillInfo" hidden><h3 id="skillInfoTitle"></h3><p id="skillInfoText"></p><div class="split"><button id="closeSkill">닫기</button><button id="confirmSkill">스킬 사용</button></div></div>
+</div>
+<div id="result" class="result" hidden><div><h2 id="resultTitle"></h2><p id="resultText"></p><button id="continue" class="button primary"></button></div></div>
+</div></section></main>
+<dialog id="balanceDialog" aria-labelledby="balanceTitle">
+<div class="split"><h2 id="balanceTitle">밸런스 확인</h2><button id="balanceClose" class="hudButton">닫기</button></div>
+<p class="muted">4개 팀 조합을 여러 행동 전략으로 자동 진행해 비교해요. 파랑은 해당 열의 유리한 최댓값 또는 최솟값, 빨강은 반대예요.</p>
+<div class="balanceControls"><label for="balanceCount">팀당 전투 수</label><select id="balanceCount"><option value="100">100판</option><option value="300">300판</option><option value="1000">1,000판</option></select><button id="balanceRun" class="hudButton">다시 계산</button><span id="balanceProgress" aria-live="polite"></span></div>
+<div id="balanceResults"></div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s);
+const heroes={
+ pong:{name:'퐁',hp:100,atk:23,mag:27,def:10,res:12,spd:12,skill:'바람 소용돌이',desc:'전체 마법 공격 · 주 대상 추가 피해 · 적 공격력 감소',cost:25,cd:3,color:'#e6cb71'},
+ hwiri:{name:'휘리',hp:82,atk:22,mag:17,def:7,res:10,spd:18,skill:'회오리 연격',desc:'원거리 2연타 · 빠른 선공',cost:20,cd:3,color:'#72d4a6'},
+ mungge:{name:'뭉게',hp:112,atk:13,mag:22,def:18,res:16,spd:9,skill:'구름 치유',desc:'위급한 아군 회복 · 보호막 18 · 아군 마력 +5',cost:22,cd:3,color:'#8dbdff'},
+ kongbul:{name:'콩불',hp:106,atk:21,mag:26,def:12,res:9,spd:11,skill:'온기 폭발',desc:'전체 마법 공격 · 화상 2턴',cost:26,cd:3,color:'#ff9b65'}
+};
+const names=['pong','hwiri','mungge','kongbul'];
+let chosen=['pong','hwiri','mungge'],all=[],foes=[],queue=[],cursor=0,round=1,wave=1,target=0,actor=null,locked=false,session=0,records=[],auto=false,speed=1;
+const icons={
+ physical:'<path d="M18 38V24q0-5 5-5h3v-7q0-4 4-4t4 4v7h3v-9q0-4 4-4t4 4v9h3v-6q0-4 4-4t4 4v15q0 9-9 15H29q-7-1-11-5Z"/><path d="M18 27q4-5 9-1l8 7m-9-14v7m11-7v6m8-6v6"/>',
+ magic:'<path d="m32 4 5 17 17 6-17 6-5 17-6-17-17-6 17-6Z"/><path d="m49 5 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>',
+ ranged:'<path d="M7 18q16-10 30 1l-8 1 9 6q-16 8-31-1m4 11q15 7 29-1l-5-3 13-8-13-8 5-3Q28 4 12 11"/><path d="m44 16 13 8-13 8"/>',
+ pong:'<path d="M7 29q9-17 28-15 16 2 15 13-1 11-15 13-13 2-17-6-3-8 8-12 9-3 14 3 3 5-4 8-7 2-9-3"/><path d="M5 37q9 13 26 12 16 0 25-13"/>',
+ hwiri:'<path d="M8 19q16-10 32-5l-7 7 20-1-13 12-17-1 8-6q-15-2-23 5m1 9q14-6 28-3l-6 7 19-2"/>',
+ mungge:'<path d="M13 29q-3-10 8-14 4-11 16-7 8 2 10 10 12 1 12 12-1 9-13 10H22q-10-1-9-11Z"/><path d="M36 19v15m-8-7h16"/>',
+ kongbul:'<path d="M33 4q2 14 12 20 11 8 8 17-4 11-20 12Q15 53 11 40q-3-9 6-19 0 11 7 12-2-17 9-29Z"/><path d="M32 27q0 9 7 14 3 8-7 10-11-2-10-10 1-5 10-14Z"/>'
+};
+function icon(id){return '<svg viewBox="0 0 64 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+(icons[id]||icons.magic)+'</svg>'}
+function unit(id,side,stats){let c=stats||heroes[id];return {id,side,name:c.name,max:c.hp,hp:c.hp,atk:c.atk,mag:c.mag??c.atk,def:c.def,res:c.res??c.def,spd:c.spd,mp:36,cd:0,status:{},turns:0}}
+function pick(){
+ $('#cards').innerHTML=names.map(id=>{let h=heroes[id];return '<button class="pick" data-id="'+id+'" aria-pressed="'+chosen.includes(id)+'"><img src="'+(id==='pong'?'sprites/pong-battle-idle.png?v=3':'sprites/'+id+'.png')+'" alt=""><div><b style="color:'+h.color+'">'+h.name+'</b><p>HP '+h.hp+' · 물리 '+h.atk+' · 마법 '+h.mag+'</p><p>방어 '+h.def+' · 속도 '+h.spd+'</p><small>'+h.skill+' · '+h.desc+'</small></div></button>'}).join('');
+ $('#pickHint').textContent=chosen.length+'/3명 선택';$('#start').disabled=chosen.length!==3;
+}
+function log(s){}
+let artSerial=0;
+function cloud(boss=false){
+ let g='dustArt'+(++artSerial),edge=boss?'#695044':'#8b705c',mid=boss?'#a68b73':'#c3a58a',light=boss?'#d2b79b':'#ecd1ad';
+ return '<svg viewBox="0 0 150 125" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="'+light+'"/><stop offset=".58" stop-color="'+mid+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient></defs>'+
+ '<path d="M36 88Q20 84 16 95T38 103L49 93M111 88q23-5 26 7t-24 8l-13-10" fill="'+mid+'" stroke="'+edge+'" stroke-width="3" stroke-linejoin="round"/>'+
+ '<path d="M26 78Q9 71 13 54 16 39 33 39 30 21 49 16 62 12 73 23 88 5 105 19 116 26 116 38 138 38 140 57 143 72 126 80 122 99 102 100 88 110 74 101 55 110 43 98 28 99 26 78Z" fill="url(#'+g+')" stroke="'+edge+'" stroke-width="3" stroke-linejoin="round"/>'+
+ '<path d="M20 61q-2-12 13-15m5-13q3-12 16-12m27 4q11-12 24-2" fill="none" stroke="'+light+'" stroke-width="4" stroke-linecap="round" opacity=".8"/>'+
+ '<path d="M37 83q8 10 18 8m48 1q12 0 17-11" fill="none" stroke="'+edge+'" stroke-width="2" opacity=".75"/>'+
+ '<path d="M43 49l18 5m29 0 17-6" stroke="#60483c" stroke-width="4" stroke-linecap="round"/>'+
+ '<ellipse cx="54" cy="61" rx="5" ry="8" fill="#493a32"/><ellipse cx="96" cy="61" rx="5" ry="8" fill="#493a32"/>'+
+ '<ellipse cx="42" cy="74" rx="7" ry="3" fill="#b97765" opacity=".65"/><ellipse cx="108" cy="74" rx="7" ry="3" fill="#b97765" opacity=".65"/>'+
+ '<path d="M65 77q10-8 20 0" fill="none" stroke="#60483c" stroke-width="3" stroke-linecap="round"/>'+
+ (boss?'<path d="M53 15l-3-11 13 6 11-9 10 9 13-6-4 13z" fill="#e9c36f" stroke="#876a39" stroke-width="2"/>':'')+'</svg>'
+}
+function alive(a){return a.filter(u=>u.hp>0)}
+function makeFoes(w){
+ const mob=n=>({name:'먼지 정령 '+(n+1),hp:52+w*10,atk:12+w*2,mag:13+w*2,def:5+w,res:5+w,spd:9+n*2});
+ return w===3?[unit('boss',1,{name:'대장 먼지구름',hp:155,atk:24,mag:26,def:12,res:10,spd:10}),unit('dust',1,mob(0))]:Array.from({length:w+1},(_,i)=>unit('dust',1,mob(i)));
+}
+function spawn(){foes=makeFoes(wave);target=0;round=1;newRound();log('제 '+wave+' 무리 출현')}
+function newRound(){queue=[...alive(all),...alive(foes)].sort((a,b)=>b.spd-a.spd);cursor=0}
+const statusNames={atkUp:'공격↑',magUp:'마력↑',defUp:'방어↑',atkDown:'공격↓',burn:'화상',shield:'보호막'};
+function apply(u,id,v,t){u.status[id]={v:Math.max(v,u.status[id]?.v||0),t:Math.max(t,u.status[id]?.t||0)}}
+function stat(u,k){
+ let s=u.status,v=u[k];if(k==='atk')v=(v+(s.atkUp?.v||0))*(1-(s.atkDown?.v||0)/100);
+ if(k==='mag')v+=s.magUp?.v||0;if(k==='def')v+=s.defUp?.v||0;return Math.round(v);
+}
+function key(u){return u.side?'e'+foes.indexOf(u):'h'+all.indexOf(u)}
+function node(u){return document.querySelector('[data-key="'+key(u)+'"]')}
+function banner(s){let b=$('#banner');b.textContent=s;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
+function effect(u,kind,text){let n=node(u);if(!n)return;n.classList.add(kind);if(text){let f=document.createElement('span');f.className='float '+(kind==='ward'?'heal':'');f.textContent=text;n.appendChild(f)}}
+function plate(u,i){
+ let sel=u.side&&i===target,cls='fighter '+(u===actor?'active ':'')+(sel?'target ':'')+(u.side&&u.hp>0?'targetable ':'')+(u.hp<=0?'dead ':'')+(u.status.shield?'ward ':'');
+ let art=u.side?cloud(u.id==='boss'):'<img class="'+(u.id==='pong'?'pongBattle':['hwiri','mungge'].includes(u.id)?'battleSprite':'')+'" src="sprites/'+(['pong','hwiri','mungge'].includes(u.id)?u.id+'-battle-idle':u.id)+'.png?v=4" alt="">';
+ let buffs=Object.entries(u.status).map(([k,v])=>'<span class="'+(k==='burn'||k==='atkDown'?'debuff':'buff')+'">'+statusNames[k]+' '+v.t+'T</span>').join('');
+ return '<div class="'+cls+'" data-key="'+(u.side?'e':'h')+i+'" '+(u.side&&u.hp>0?'role="button" tabindex="0" aria-label="'+u.name+' 대상 선택"':'')+'><div class="figure">'+art+'</div><div class="nameplate">'+u.name+'<div class="hp"><i style="width:'+Math.max(0,u.hp/u.max*100)+'%"></i></div><small>'+u.hp+'/'+u.max+'</small>'+(!u.side?'<div class="mpBar"><i style="width:'+u.mp/48*100+'%"></i></div>':'')+'<div class="statusList">'+buffs+'</div></div></div>';
+}
+if(typeof Image!=='undefined')for(let id of ['pong','hwiri','mungge'])for(let pose of ['idle','attack','skill']){
+ let img=new Image();img.src='sprites/'+id+'-battle-'+pose+'.png?v=4';
+}
+function poseHero(u,pose){if(u.side||!['pong','hwiri','mungge'].includes(u.id))return;
+ let n=node(u),img=n&&n.querySelector('img');if(img)img.src='sprites/'+u.id+'-battle-'+pose+'.png?v=4'
+}
+const styles={
+ pong:{physical:'바람 밀치기',magic:'바람 파동',ranged:'바람 탄환'},
+ hwiri:{physical:'회오리 발차기',magic:'질풍 마법',ranged:'질풍 연사'},
+ mungge:{physical:'구름 밀기',magic:'구름 마법',ranged:'구름 방울'},
+ kongbul:{physical:'온기 타격',magic:'불꽃 마법',ranged:'불씨 날리기'}
+};
+const scales={pong:{physical:1,magic:1.1,ranged:1},hwiri:{physical:.9,magic:.85,ranged:1.1},mungge:{physical:.75,magic:1.12,ranged:.9},kongbul:{physical:1.1,magic:1.05,ranged:.85}};
+const actions=[
+ {id:'physical',name:'물리 공격',desc:'공격력 기반',cost:0},
+ {id:'magic',name:'마법 공격',desc:'마력 기반',cost:13},
+ {id:'ranged',name:'원거리 공격',desc:'방어 일부 무시',cost:7}
+];
+function actionDeck(h){
+ let list=[...actions,{id:'skill',name:h?h.skill:'고유 스킬',desc:h?'MP '+h.cost:'',cost:h?.cost||0}];
+ $('#actionSlots').innerHTML=list.map(a=>{
+  let disabled=locked||!h||!actor||actor.side||(a.id!=='skill'&&actor.mp<a.cost);
+  let art=a.id==='skill'?(actor&&actor.id in icons?actor.id:'magic'):a.id;
+  let sub=a.id==='skill'&&actor?.cd?'대기 '+actor.cd+'T · 효과 보기':a.id==='skill'&&actor?.mp<a.cost?'MP 부족 · 효과 보기':a.id==='skill'?'MP '+a.cost+' · 효과 보기':a.desc;
+  let label=a.id==='skill'?a.name:(actor&&styles[actor.id]?.[a.id]||a.name);
+  let area=a.id==='skill'&&actor&&['pong','kongbul'].includes(actor.id);
+  return '<button class="rpgSlot '+a.id+'" data-action="'+a.id+'" '+(disabled?'disabled':'')+'><span class="slotArt">'+icon(art)+'</span><span class="slotName">'+label+'</span><small>'+(area?'전체 · ':'')+sub+(a.id!=='skill'&&a.cost?' · '+a.cost+' MP':'')+'</small></button>'
+ }).join('');
+}
+function render(){
+ if(foes[target]?.hp<=0)target=Math.max(0,foes.findIndex(u=>u.hp>0));
+ $('#wave').textContent='무리 '+wave+' / 3 · '+round+'라운드';
+ $('#party').innerHTML=all.map(plate).join('');$('#enemies').innerHTML=foes.map(plate).join('');
+ $('#order').innerHTML=queue.slice(cursor).filter(u=>u.hp>0).map((u,i)=>'<span class="turn '+(u.side?'foe ':'')+(u===actor?'now':'')+'">'+(u.side?'<span class="mini">☁</span>':'<img src="sprites/'+u.id+'.png" alt="">')+(i+1)+' · '+u.name+'</span>').join('');
+ let h=actor&&!actor.side?heroes[actor.id]:null;
+ $('#actorPortrait').innerHTML=h?'<img src="sprites/'+actor.id+'.png" alt="">':'<span>☁</span>';
+ $('#actor').textContent=actor?actor.name+' 차례':'전투 준비';
+ $('#actorStats').textContent=h?'HP '+actor.hp+'/'+actor.max+' · MP '+actor.mp+' · 물리 '+stat(actor,'atk')+' · 마법 '+stat(actor,'mag'):'적 행동 중';
+ $('#mpFill').style.width=(h?actor.mp/48*100:0)+'%';
+ $('#mpText').textContent=h?'MP '+actor.mp+' / 48':'';
+ $('#target').textContent=alive(foes).length?'대상 · '+foes[target]?.name:'';
+ $('#help').textContent=h?'고유 스킬을 눌러 효과를 확인하세요. 턴당 MP 3 회복 · '+h.desc:'적의 행동을 확인하세요.';
+ actionDeck(h);updateSkillInfo();
+}
+const delay=ms=>new Promise(r=>setTimeout(r,ms/speed));
+let skillPreview=false;
+let currentFx={kind:'physical',id:'pong'};
+function fxColor(kind,id){
+ if(kind==='physical')return '#ffd393';
+ if(kind==='ranged')return '#79f2b9';
+ if(kind==='magic')return '#c7a0ff';
+ return ({pong:'#ffe195',hwiri:'#7cf1bb',mungge:'#8cddff',kongbul:'#ff9361'})[id]||'#d6a98b';
+}
+function point(u){
+ let a=$('#arena').getBoundingClientRect(),n=node(u),f=n&&n.querySelector('.figure');
+ if(!f)return null;
+ let r=f.getBoundingClientRect();return {x:r.left+r.width/2-a.left,y:r.top+r.height*.48-a.top};
+}
+function fxElement(cls,p,color){
+ let el=document.createElement('span');el.className=cls;el.style.setProperty('--fx',color);
+ el.style.left=p.x+'px';el.style.top=p.y+'px';$('#fxLayer').appendChild(el);return el;
+}
+function animateFx(el,frames,ms,delayMs=0){
+ let a=el.animate(frames,{duration:ms/speed,delay:delayMs/speed,easing:'ease-out',fill:'both'});
+ a.finished.then(()=>el.remove()).catch(()=>el.remove());return a;
+}
+async function approach(a,b){
+ let src=node(a),dst=node(b),sf=src&&src.querySelector('.figure'),df=dst&&dst.querySelector('.figure');
+ if(!src||!sf||!df)return null;
+ let r=sf.getBoundingClientRect(),t=df.getBoundingClientRect();
+ let dx=t.left+t.width/2-(r.left+r.width/2)+(a.side?1:-1)*t.width*.52;
+ let dy=t.bottom-r.bottom;
+ let end='translateX(-50%) translate('+dx+'px,'+dy+'px) scale(1.04)';
+ src.classList.add('advanceStep');src.style.zIndex='8';
+ let anim=src.animate([{transform:'translateX(-50%)'},{transform:end}],{duration:340/speed,easing:'ease-out',fill:'forwards'});
+ await anim.finished.catch(()=>{});src.classList.remove('advanceStep');return {src,anim,end};
+}
+async function retreat(move){
+ if(!move)return;
+ move.src.classList.add('advanceStep');
+ let a=move.src.animate([{transform:move.end},{transform:'translateX(-50%)'}],{duration:320/speed,easing:'ease-in-out',fill:'forwards'});
+ await a.finished.catch(()=>{});a.cancel();move.anim.cancel();move.src.classList.remove('advanceStep');move.src.style.zIndex='';
+}
+function sigil(u,id){
+ let p=point(u);if(!p)return;
+ let el=fxElement('fxSigil',p,fxColor('skill',id));el.innerHTML=icon(id);
+ animateFx(el,[{transform:'translate(-50%,-50%) scale(.35) rotate(-25deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1,offset:.38},{transform:'translate(-50%,-50%) scale(1.45) rotate(25deg)',opacity:0}],650);
+}
+function areaWave(id){
+ let arena=$('#arena').getBoundingClientRect(),p={x:arena.width*.71,y:arena.height*.57};
+ for(let i=0;i<2;i++){
+  let el=fxElement('fxAreaWave',p,fxColor('skill',id));
+  animateFx(el,[{transform:'translate(-50%,-50%) scale(.15)',opacity:.9},{transform:'translate(-50%,-50%) scale(1)',opacity:.65,offset:.55},{transform:'translate(-50%,-50%) scale(1.4)',opacity:0}],620,i*110);
+ }
+}
+function statusPop(u,text){
+ let n=node(u);if(!n)return;
+ let el=document.createElement('span');el.className='fxStatus';el.textContent=text;n.appendChild(el);setTimeout(()=>el.remove(),1050/speed);
+}
+const skillDetails={
+ pong:'모든 적에게 마법 피해 65%, 선택한 대상에게는 110%를 줘요. 살아남은 적의 공격력이 15% 감소해요(2턴). 자신의 공격력 +4가 2턴 유지돼요.',
+ hwiri:'대상에게 원거리 피해 75%씩 2회. 빠른 속도로 먼저 행동하기 좋아요.',
+ mungge:'체력 비율이 가장 낮은 아군의 HP 30 회복. 보호막 18과 아군 전체 마력 +5를 부여해요.',
+ kongbul:'모든 적에게 마법 피해 85%. 화상으로 적 차례 시작 시 8 피해를 2턴 동안 줘요.'
+};
+function updateSkillInfo(){
+ let box=$('#skillInfo'),h=actor&&!actor.side?heroes[actor.id]:null;
+ let area=!!(skillPreview&&h&&!locked&&['pong','kongbul'].includes(actor.id));
+ $('#arena').classList.toggle('areaPreview',area);
+ if(!skillPreview||!h||locked){box.hidden=true;return}
+ box.hidden=false;$('#skillInfoTitle').textContent=h.skill+(['pong','kongbul'].includes(actor.id)?' · 전체 공격':'')+' · MP '+h.cost;
+ let unavailable=actor.cd>0||actor.mp<h.cost;$('#confirmSkill').disabled=unavailable;
+ $('#confirmSkill').textContent=actor.cd>0?'재사용 대기 '+actor.cd+'턴':actor.mp<h.cost?'MP 부족':'스킬 사용';
+ $('#skillInfoText').textContent=skillDetails[actor.id]+' 재사용 '+h.cd+'턴.';
+}
+function castEffect(u,kind){
+ let p=point(u);if(!p)return;
+ let color=fxColor(kind,u.id),el=fxElement('fxCast',p,color),size=kind==='skill'?95:60;
+ el.style.width=size+'px';el.style.height=size+'px';
+ animateFx(el,[{transform:'translate(-50%,-50%) scale(.35) rotate(0deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(35deg)',opacity:1,offset:.38},{transform:'translate(-50%,-50%) scale(1.4) rotate(70deg)',opacity:0}],420);
+}
+async function launchEffect(a,targets,kind){
+ let from=point(a);if(!from)return;
+ let color=fxColor(kind,a.id),duration=kind==='physical'?260:kind==='skill'?480:380;
+ for(let [i,b] of targets.entries()){
+  let to=point(b);if(!to)continue;
+  let el=fxElement('fxShot'+(kind==='physical'?' slash':''),from,color);
+  let dx=to.x-from.x,dy=to.y-from.y;
+  animateFx(el,[{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.15},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(1.4)',opacity:1}],duration,i*65);
+ }
+ await delay(duration+Math.max(0,targets.length-1)*65);
+}
+function impactEffect(u,healing=false){
+ let p=point(u);if(!p)return;
+ let color=healing?'#94e8ff':fxColor(currentFx.kind,currentFx.id);
+ let ring=fxElement('fxRing',p,color);ring.style.width='65px';ring.style.height='65px';
+ animateFx(ring,[{transform:'translate(-50%,-50%) scale(.25)',opacity:1},{transform:'translate(-50%,-50%) scale(1.65)',opacity:0}],460);
+ for(let i=0;i<9;i++){
+  let el=fxElement('fxSpark',p,color),angle=i*Math.PI*2/9,dist=25+(i%3)*13;
+  let dx=Math.cos(angle)*dist,dy=Math.sin(angle)*dist;
+  animateFx(el,[{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.15) rotate(110deg)',opacity:0}],380+i%3*45);
+ }
+}
+function damageCore(a,b,type,mul=1){
+ if(!b||b.hp<=0)return {amount:0,blocked:0};
+ let raw=type==='magic'?stat(a,'mag')-b.res:type==='ranged'?stat(a,'atk')-stat(b,'def')*.45:stat(a,'atk')-stat(b,'def');
+ let affinity=!a.side&&mul===1?(scales[a.id]?.[type]||1):1;
+ let amount=Math.max(1,Math.round(raw*mul*affinity*(type==='ranged'?.82:1))),blocked=0;
+ if(b.status.shield){let s=b.status.shield;blocked=Math.min(s.v,amount);s.v-=blocked;amount-=blocked;if(s.v<=0)delete b.status.shield}
+ b.hp=Math.max(0,b.hp-amount);return {amount,blocked};
+}
+function hit(a,b,type,mul=1){
+ if(!b||b.hp<=0)return 0;
+ let {amount,blocked}=damageCore(a,b,type,mul);
+ if(blocked)effect(b,'ward','보호 −'+blocked);
+ impactEffect(b);effect(b,'hurt','−'+amount);return amount;
+}
+function tickEnd(u,usedSkill){
+ for(let [k,v] of Object.entries(u.status))if(--v.t<=0)delete u.status[k];
+ if(!usedSkill&&u.cd>0)u.cd--;
+ u.mp=Math.min(48,u.mp+3);
+}
+async function act(kind){
+ if(locked||!actor||actor.hp<=0)return;
+ let a=actor,token=session,h=heroes[a.id],spec=actions.find(x=>x.id===kind);
+ if(!a.side&&(!h||!['physical','magic','ranged','skill'].includes(kind)))return;
+ if(!a.side&&kind==='skill'&&(a.cd>0||a.mp<h.cost))return;
+ if(spec&&a.mp<spec.cost)return;
+ let t=foes[target];if(!a.side&&(!t||t.hp<=0))return;
+ locked=true;skillPreview=false;render();
+ let label=a.side?(kind==='skill'?'안개 파동':'먼지 공격'):kind==='skill'?h.skill:(styles[a.id]?.[kind]||spec.name);
+ let move=null;
+ if(kind==='physical'){let victim=a.side?alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0]:t;
+  if(victim)move=await approach(a,victim);if(token!==session){if(move)move.anim.cancel();return}
+ }
+ currentFx={kind,id:a.id};castEffect(a,kind);if(kind==='skill')sigil(a,a.id);banner(a.name+' · '+label);poseHero(a,kind==='skill'?'skill':'attack');effect(a,'strike');
+ let cast=node(a),fx=kind==='magic'||kind==='skill'?'castMagic':kind==='ranged'?'castRanged':'castPhysical';if(cast)cast.classList.add(fx);
+ if(spec&&!a.side)a.mp-=spec.cost;
+ if(kind==='skill'&&!a.side){a.mp-=h.cost;a.cd=h.cd}
+ await delay(180);if(token!==session)return;
+ let fxTargets=a.side?alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max).slice(0,1):
+  kind==='skill'&&['pong','kongbul'].includes(a.id)?alive(foes):
+  kind==='skill'&&a.id==='mungge'?alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max).slice(0,1):[t];
+ if(kind==='skill'&&['pong','kongbul'].includes(a.id))areaWave(a.id);
+ await launchEffect(a,fxTargets,kind);if(token!==session){if(move)move.anim.cancel();return}
+ if(kind==='skill')for(let b of fxTargets)if(b)sigil(b,a.id);
+ let msg='';
+ if(!a.side&&kind==='skill'&&a.id==='mungge'){
+  let b=alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0],heal=Math.min(30,b.max-b.hp);b.hp+=heal;apply(b,'shield',18,3);for(let ally of alive(all)){apply(ally,'magUp',5,2);statusPop(ally,'마력 +5')}impactEffect(b,true);effect(b,'ward','+'+heal);msg=b.name+' +'+heal+' HP · 보호막 18 · 아군 마력↑';
+ }else if(!a.side&&kind==='skill'&&a.id==='kongbul'){
+  let hits=[];for(let b of alive(foes)){let n=hit(a,b,'magic',.85);if(b.hp>0){apply(b,'burn',8,2);statusPop(b,'화상')}hits.push(b.name+' −'+n);
+   await delay(110);if(token!==session)return;
+  }msg=hits.join(', ')+' · 화상';
+ }else if(!a.side&&kind==='skill'&&a.id==='hwiri'){
+  let n=hit(a,t,'ranged',.75);if(t.hp>0){await delay(140);if(token!==session)return;n+=hit(a,t,'ranged',.75)}msg=t.name+' −'+n+' · 2연타';
+ }else if(!a.side&&kind==='skill'&&a.id==='pong'){
+  let hits=[];for(let b of [t,...alive(foes).filter(v=>v!==t)]){
+   let n=hit(a,b,'magic',b===t?1.1:.65);if(b.hp>0){apply(b,'atkDown',15,2);statusPop(b,'공격력 −15%')}hits.push(b.name+' −'+n);
+   await delay(110);if(token!==session)return;
+  }
+  apply(a,'atkUp',4,3);statusPop(a,'공격력 +4');msg=hits.join(', ')+' · 공격↓ · 자신 공격↑';
+ }else{
+  if(a.side)t=alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
+  if(t&&t.hp>0){let type=a.side?(kind==='skill'?'magic':'physical'):kind,n=hit(a,t,type,kind==='skill'?1.3:1);if(a.side&&kind==='skill'&&t.hp>0)apply(t,'atkDown',20,2);
+   if(!a.side&&a.id==='hwiri'&&kind==='ranged'&&t.hp>0){n+=hit(a,t,'ranged',.45);msg='질풍 추가타 · '}
+   if(!a.side&&a.id==='mungge'&&kind==='magic'){let ally=alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0],heal=Math.min(6,ally.max-ally.hp);ally.hp+=heal;impactEffect(ally,true);effect(ally,'ward','+'+heal);msg='구름 회복 +'+heal+' · '}
+   msg+=t.name+' −'+n+' HP'}
+ }
+ log(a.name+' '+label+' → '+msg);
+ await delay(move?240:520);if(token!==session){if(move)move.anim.cancel();return}
+ if(move){await retreat(move);if(token!==session)return}
+ tickEnd(a,kind==='skill'&&!a.side);
+ if(!alive(foes).length){render();finishWave();return}
+ if(!alive(all).length){render();end(false);return}
+ cursor++;locked=false;advance();
+}
+function advance(){
+ if(cursor>=queue.length){round++;newRound()}
+ while(cursor<queue.length&&queue[cursor].hp<=0)cursor++;
+ if(cursor>=queue.length){round++;newRound()}
+ actor=queue[cursor];if(!actor)return;
+ if(actor.cd>0)actor.cd--;
+ actor.turns++;
+ let burnDamage=0;
+ if(actor.status.burn){
+  let n=actor.status.burn.v;burnDamage=n;actor.hp=Math.max(0,actor.hp-n);log(actor.name+' 화상 −'+n+' HP');
+  if(actor.hp<=0){tickEnd(actor,false);if(!alive(foes).length){finishWave();return}if(!alive(all).length){end(false);return}cursor++;advance();return}
+ }
+ render();
+ if(burnDamage){impactEffect(actor);effect(actor,'hurt','−'+burnDamage);statusPop(actor,'화상')}
+ if(actor.side){locked=true;render();let token=session;setTimeout(()=>{if(token===session)actEnemy()},650/speed)}
+ else if(auto)scheduleAuto();
+}
+function scheduleAuto(){let token=session,a=actor;setTimeout(()=>{
+ if(token!==session||!auto||locked||actor!==a||!a||a.side||!alive(foes).length)return;
+ let h=heroes[a.id],kind=a.cd===0&&a.mp>=h.cost&&(a.id!=='mungge'||alive(all).some(u=>u.max-u.hp>=18))?'skill':a.mp>=13?'magic':'physical';act(kind);
+ },350/speed)}
+function actEnemy(){if(!actor||!actor.side)return;locked=false;act(actor.id==='boss'&&actor.turns%3===0?'skill':'physical')}
+function finishWave(){locked=true;actor=null;render();if(wave===3){end(true);return}$('#resultTitle').textContent='무리 정화 완료!';$('#resultText').textContent='다음 무리로 이동해요. 정령의 체력이 15, MP가 6 회복돼요.';$('#continue').textContent='다음 무리';$('#result').hidden=false}
+function end(win){if(win)reportRaidWin();locked=true;actor=null;render();$('#resultTitle').textContent=win?'사냥 완료!':'정령 팀 전멸';$('#resultText').textContent=win?'먼지구름을 모두 진정시켰어요.':'정령 조합을 바꿔 다시 도전해 보세요.';$('#continue').textContent='팀 선택으로';$('#result').hidden=false}
+function autoLabel(){let b=$('#auto');b.textContent='자동 전투 '+(auto?'ON':'OFF');b.setAttribute('aria-pressed',String(auto))}
+function reset(){session++;skillPreview=false;auto=false;autoLabel();locked=false;actor=null;$('#battle').hidden=true;$('#setup').hidden=false;$('#result').hidden=true;$('#fxLayer').replaceChildren();pick()}
+$('#auto').onclick=()=>{auto=!auto;autoLabel();if(auto&&!locked&&actor&&!actor.side)scheduleAuto()};
+$('#speed').onclick=()=>{speed=speed===1?2:1;$('#speed').textContent='속도 ×'+speed};
+$('#poseTabs').onclick=e=>{let b=e.target.closest('[data-pose]');if(!b)return;let pose=b.dataset.pose;$('#poseImage').src='sprites/pong-battle-'+pose+'.png?v=3';$('#poseImage').alt='퐁 '+b.textContent+' 자세';document.querySelectorAll('[data-pose]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)))};
+$('#cards').onclick=e=>{let b=e.target.closest('[data-id]');if(!b)return;let id=b.dataset.id;if(chosen.includes(id))chosen=chosen.filter(x=>x!==id);else if(chosen.length<3)chosen.push(id);else{$('#pickHint').textContent='선택한 정령 한 명을 해제하세요.';return}pick()};
+$('#start').onclick=()=>{session++;records=[];wave=1;locked=false;all=chosen.map(id=>unit(id,0));$('#setup').hidden=true;$('#battle').hidden=false;$('#result').hidden=true;spawn();advance()};
+$('#exit').onclick=reset;$('#continue').onclick=()=>{if(wave===3||!alive(all).length){reset();return}$('#result').hidden=true;for(let u of alive(all)){u.hp=Math.min(u.max,u.hp+15);u.mp=Math.min(48,u.mp+6)}wave++;locked=false;spawn();advance()};
+function selectTarget(e){let b=e.target.closest('[data-key]');if(!b||locked||!actor||actor.side||!b.dataset.key.startsWith('e'))return;let i=+b.dataset.key.slice(1);if(foes[i]?.hp>0){target=i;render()}}
+$('#enemies').onclick=selectTarget;$('#enemies').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTarget(e)}};
+$('#actionSlots').onclick=e=>{let b=e.target.closest('[data-action]');if(!b||b.disabled)return;
+ if(b.dataset.action==='skill'){skillPreview=!skillPreview;updateSkillInfo();return}
+ skillPreview=false;act(b.dataset.action)
+};
+$('#closeSkill').onclick=()=>{skillPreview=false;updateSkillInfo()};
+$('#confirmSkill').onclick=()=>{skillPreview=false;act('skill')};
+pick();
+
+let balanceJob=0;
+const balanceDialog=$('#balanceDialog');
+function balanceRandom(seed){
+ let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
+}
+function simulateBattle(team,seed){
+ const rng=balanceRandom(seed),policy=seed%4,party=team.map(id=>unit(id,0));
+ const stats=Object.fromEntries(team.map(id=>[id,{damage:0,heal:0,taken:0,skills:0}]));
+ let rounds=0,actionsTaken=0,win=false,draw=false;
+ function strike(a,b,type,mul=1,owner=a){
+  if(!b||b.hp<=0)return 0;
+  let before=b.hp;damageCore(a,b,type,mul);
+  let n=before-b.hp;
+  if(!owner.side&&stats[owner.id])stats[owner.id].damage+=n;
+  if(!b.side&&stats[b.id])stats[b.id].taken+=n;
+  return n;
+ }
+ function heal(a,b,n){
+  let amount=Math.min(n,b.max-b.hp);b.hp+=amount;stats[a.id].heal+=amount;
+ }
+ for(let w=1;w<=3;w++){
+  let enemies=makeFoes(w),finished=false;
+  for(let r=1;r<=80;r++){
+   if(!alive(party).length||!alive(enemies).length){finished=true;break}
+   rounds++;
+   let order=[...alive(party),...alive(enemies)].sort((a,b)=>b.spd-a.spd);
+   for(let a of order){
+    if(!alive(party).length||!alive(enemies).length)break;
+    if(a.hp<=0)continue;
+    if(a.cd>0)a.cd--;a.turns++;
+    if(a.status.burn){
+     let before=a.hp;a.hp=Math.max(0,a.hp-a.status.burn.v);
+     if(a.side&&stats.kongbul)stats.kongbul.damage+=before-a.hp;
+     if(!a.side)stats[a.id].taken+=before-a.hp;
+     if(a.hp<=0){tickEnd(a,false);continue}
+    }
+    actionsTaken++;
+    let skill=false;
+    if(a.side){
+     let t=alive(party).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
+     skill=a.id==='boss'&&a.turns%3===0;
+     strike(a,t,skill?'magic':'physical',skill?1.3:1);
+     if(skill&&t.hp>0)apply(t,'atkDown',20,2);
+    }else{
+     let h=heroes[a.id],targets=alive(enemies);
+     let ordered=targets.slice().sort((x,y)=>x.hp/x.max-y.hp/y.max);
+     let t=policy===1?ordered[0]:policy===2?targets.slice().sort((x,y)=>y.hp-x.hp)[0]:targets[0];
+     if(policy===3&&rng()<.35)t=targets[Math.floor(rng()*targets.length)];
+     let wounded=alive(party).some(u=>u.max-u.hp>=18);
+     let useSkill=a.cd===0&&a.mp>=h.cost&&(a.id!=='mungge'||wounded||policy===2);
+     if(policy===1&&a.id!=='mungge'&&targets.length===1&&a.mp<h.cost+8)useSkill=false;
+     if(policy===3&&rng()<.25)useSkill=false;
+     if(useSkill){
+      skill=true;a.mp-=h.cost;a.cd=h.cd;stats[a.id].skills++;
+      if(a.id==='pong'){
+       for(let b of [t,...alive(enemies).filter(v=>v!==t)]){
+        strike(a,b,'magic',b===t?1.1:.65);if(b.hp>0)apply(b,'atkDown',15,2);
+       }
+       apply(a,'atkUp',4,3);
+      }else if(a.id==='kongbul'){
+       for(let b of alive(enemies)){strike(a,b,'magic',.85);if(b.hp>0)apply(b,'burn',8,2)}
+      }else if(a.id==='hwiri'){
+       strike(a,t,'ranged',.75);if(t.hp>0)strike(a,t,'ranged',.75);
+      }else{
+       let b=alive(party).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
+       heal(a,b,30);apply(b,'shield',18,3);for(let ally of alive(party))apply(ally,'magUp',5,2);
+      }
+     }else{
+      let kind=a.mp>=13?'magic':'physical';
+      if(policy===1&&a.mp>=7&&a.mp<22)kind='ranged';
+      if(policy===3&&a.mp>=7&&rng()<.4)kind='ranged';
+      if(kind==='magic')a.mp-=13;if(kind==='ranged')a.mp-=7;
+      strike(a,t,kind);
+      if(a.id==='hwiri'&&kind==='ranged'&&t.hp>0)strike(a,t,'ranged',.45);
+      if(a.id==='mungge'&&kind==='magic'){
+       let b=alive(party).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];heal(a,b,6);
+      }
+     }
+    }
+    tickEnd(a,skill&&!a.side);
+   }
+   if(!alive(party).length||!alive(enemies).length){finished=true;break}
+  }
+  if(!finished){draw=true;break}
+  if(!alive(party).length)break;
+  if(w===3){win=true;break}
+  for(let u of alive(party)){u.hp=Math.min(u.max,u.hp+15);u.mp=Math.min(48,u.mp+6)}
+ }
+ return {win,draw,rounds,actionsTaken,hp:100*party.reduce((s,u)=>s+u.hp,0)/party.reduce((s,u)=>s+u.max,0),mp:party.reduce((s,u)=>s+u.mp,0)/party.length,stats};
+}
+function newBalanceRow(team){
+ return {team,n:0,wins:0,draws:0,rounds:0,hp:0,mp:0,stats:Object.fromEntries(team.map(id=>[id,{damage:0,heal:0,taken:0,skills:0}]))};
+}
+function addBalance(row,result){
+ row.n++;row.wins+=Number(result.win);row.draws+=Number(result.draw);row.rounds+=result.rounds;
+ if(result.win)row.hp+=result.hp;
+ row.mp+=result.mp;
+ for(let id of row.team)for(let k of Object.keys(row.stats[id]))row.stats[id][k]+=result.stats[id][k];
+}
+function balanceColors(rows,key,lower=false){
+ const vals=rows.map(r=>r[key]).filter(Number.isFinite),lo=Math.min(...vals),hi=Math.max(...vals);
+ return rows.map(r=>{
+  if(!Number.isFinite(r[key])||lo===hi)return '';
+  return r[key]===hi?(lower?'low':'high'):r[key]===lo?(lower?'high':'low'):'';
+ });
+}
+function balanceTable(rows,cols){
+ const colors=cols.map(c=>balanceColors(rows,c.key,c.lower));
+ return '<div class="balanceScroll"><table class="balanceTable"><thead><tr><th>구성</th>'+cols.map(c=>'<th>'+c.label+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map((r,i)=>'<tr class="'+(r.selected?'selected':'')+'"><th scope="row">'+r.name+'</th>'+cols.map((c,j)=>'<td class="'+colors[j][i]+'">'+(Number.isFinite(r[c.key])?r[c.key].toFixed(1)+(c.unit||''):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function showBalance(rows){
+ let selected=chosen.slice().sort().join(',');
+ let teams=rows.map(r=>({name:r.team.map(id=>heroes[id].name).join(' · '),selected:r.team.slice().sort().join(',')===selected,
+  win:100*r.wins/r.n,rounds:r.rounds/r.n,hp:r.wins?r.hp/r.wins:NaN,mp:r.mp/r.n,draw:100*r.draws/r.n}));
+ let chars=names.map(id=>{
+  let members=rows.filter(r=>r.team.includes(id)),n=members.reduce((s,r)=>s+r.n,0);
+  let sums=Object.fromEntries(['damage','heal','taken','skills'].map(k=>[k,members.reduce((s,r)=>s+r.stats[id][k],0)/n]));
+  return {name:heroes[id].name,win:100*members.reduce((s,r)=>s+r.wins,0)/n,...sums};
+ });
+ $('#balanceResults').innerHTML='<h3>팀 조합</h3>'+balanceTable(teams,[
+  {key:'win',label:'완주율',unit:'%'},{key:'rounds',label:'평균 라운드',lower:true},{key:'hp',label:'완주 시 HP',unit:'%'},
+  {key:'mp',label:'종료 MP'},{key:'draw',label:'시간 초과',unit:'%',lower:true}
+ ])+'<h3>정령별 평균</h3>'+balanceTable(chars,[
+  {key:'win',label:'팀 완주율',unit:'%'},{key:'damage',label:'가한 피해'},{key:'heal',label:'회복량'},
+  {key:'taken',label:'받은 피해',lower:true},{key:'skills',label:'스킬 횟수'}
+ ])+'<p class="balanceNote">정령별 수치는 해당 정령이 포함된 팀의 전투를 합산한 평균이에요. 완주 시 HP는 팀 전체 최대 HP 기준이에요.</p>';
+}
+async function runBalance(){
+ const job=++balanceJob,n=Number($('#balanceCount').value),rows=names.map(omit=>newBalanceRow(names.filter(id=>id!==omit)));
+ $('#balanceRun').disabled=true;$('#balanceResults').innerHTML='';
+ let done=0,total=n*rows.length;
+ for(let i=0;i<rows.length;i++){
+  for(let j=0;j<n;j++){
+   if(job!==balanceJob)return;
+   addBalance(rows[i],simulateBattle(rows[i].team,1+j+i*100004));done++;
+   if(done%12===0){$('#balanceProgress').textContent=done+' / '+total+' 전투';await new Promise(r=>setTimeout(r,0))}
+  }
+ }
+ if(job!==balanceJob)return;
+ showBalance(rows);$('#balanceProgress').textContent=total+' 전투 완료';$('#balanceRun').disabled=false;
+}
+$('#balanceOpen').onclick=()=>{balanceDialog.showModal();runBalance()};
+$('#balanceRun').onclick=runBalance;
+$('#balanceClose').onclick=()=>balanceDialog.close();
+balanceDialog.addEventListener('close',()=>{balanceJob++;$('#balanceRun').disabled=false});
+
+
+function reportRaidWin() {
+  if (window.parent === window) return;
+  const q = new URLSearchParams(location.search);
+  if (!q.get('session')) return;
+  window.parent.postMessage({type:'lumina-raid-result',win:true,session:q.get('session'),chapter:Number(q.get('chapter'))}, '*');
+}
+
+(function markSchoolSupport() {
+  const q = new URLSearchParams(location.search);
+  if (!q.get('session')) return;
+  const owned = new Set((q.get('owned') || '').split(','));
+  const style = document.createElement('style');
+  style.textContent = '[data-collection-label]{position:relative} [data-collection-label]::after{content:attr(data-collection-label);position:absolute;right:5px;top:5px;z-index:3;background:#223a32;color:#fff3c7;border:1px solid #aec29e;border-radius:6px;padding:3px 6px;font:700 11px system-ui;pointer-events:none}';
+  document.head.appendChild(style);
+  const mark = () => document.querySelectorAll('[data-hero], button.pick[data-id], button.card[data-k]').forEach(el => {
+    const id = el.dataset.hero || el.dataset.id || el.dataset.k;
+    const label = owned.has(id) ? '보유 정령' : '학교 지원';
+    if (el.getAttribute('data-collection-label') !== label) el.setAttribute('data-collection-label', label);
+  });
+  document.querySelectorAll('header a').forEach(a => { a.hidden = true; });
+  mark();
+  new MutationObserver(mark).observe(document.body, {childList:true, subtree:true});
+})();
+</script></body></html>

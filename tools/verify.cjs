@@ -1,0 +1,60 @@
+// Node.js 내장 모듈만 사용하는 오프라인 검사. 실제 저장 데이터는 읽거나 쓰지 않는다.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const assert = require('assert');
+const root = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const exists = f => assert(fs.existsSync(path.join(root, f)), '파일 없음 ' + f);
+const js = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'));
+for (const f of js) new vm.Script(read('js/' + f), { filename:f });
+for (const f of ['raids/index.html','raids/안개_속의_새.html','raids/작은_먼지구름.html']) {
+  const html = read(f);
+  for (const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))
+    new vm.Script(m[1], { filename:f });
+}
+const memory = new Map();
+const ctx = { console, Math, localStorage: {
+  getItem:k => memory.get(k) || null, setItem:(k,v) => memory.set(k,v)
+}};
+ctx.window = ctx; vm.createContext(ctx);
+for (const f of ['data.js','logic.js','battle-core.js'])
+  vm.runInContext(read('js/' + f), ctx, { filename:f });
+const assets = new Set();
+function walk(x) {
+  if (typeof x === 'string' && /^(img|audio|video)\/.*\.(png|jpg|mp3|mp4)$/.test(x)) assets.add(x);
+  else if (x && typeof x === 'object') Object.values(x).forEach(walk);
+}
+walk(ctx.GD); assets.forEach(exists);
+for (const f of ['video/school_teaser.mp4','video/pong_intro.mp4','video/pong_episode01.mp4',
+  ...['desk','school','story','battle','raid','theme_pong'].map(x => 'audio/bgm/' + x + '.mp3'),
+  ...['pong','hwiri','mungge'].flatMap(x => ['idle','attack','skill'].map(p => 'raids/sprites/' + x + '-battle-' + p + '.png')),
+  'raids/sprites/forest-battle-scene.png']) exists(f);
+const fresh = ctx.Logic.fresh();
+const pack = ctx.Logic.openPack(false, 'pong');
+assert.equal(pack.length, 5); assert(pack.some(c => c.sid === 'pong'));
+ctx.Logic.save(fresh); assert.equal(ctx.Logic.load().gold, fresh.gold); assert(ctx.Battle);
+const book = read('js/storybook.js');
+const code = book.slice(book.indexOf('  const RAID_INFO ='), book.indexOf('  function playVideo('));
+for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
+  let listener, saves = 0;
+  const state = { gold:0, dust:0, binder:{pong:{f:[1]}}, story:{pong:{}} };
+  const frame = { contentWindow:{} }, label = {}, button = {};
+  const document = { querySelector:() => null,
+    createElement:() => ({ querySelector:s => s === 'iframe' ? frame : s === '.raidBar span' ? label : button, remove(){} }),
+    body:{appendChild(){}} };
+  const mock = { document, crypto:require('crypto').webcrypto, ensure:() => state,
+    U:{tags(){}}, Logic:{save:() => saves++},
+    window:{addEventListener:(t,f) => listener=f, removeEventListener(){}} };
+  vm.createContext(mock); vm.runInContext(code + '\nopenRaid(' + chapter + ');', mock);
+  const q = new URL(frame.src, 'file:///').searchParams;
+  const data = { type:'lumina-raid-result', win:true, session:q.get('session'), chapter };
+  listener({source:{},data}); listener({source:frame.contentWindow,data:{...data,win:false}});
+  listener({source:frame.contentWindow,data:{...data,session:'invalid'}});
+  assert.equal(state.gold,0);
+  listener({source:frame.contentWindow,data}); listener({source:frame.contentWindow,data});
+  assert.equal(state.gold,gold); assert.equal(state.dust,dust); assert.equal(saves,1);
+  if (chapter === 10) {
+    state.story.pong = {raidReward:true}; listener({source:frame.contentWindow,data});
+    assert.equal(state.gold,gold);
+  }
+}
+console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 레이드 3종 보상·중복 방지');

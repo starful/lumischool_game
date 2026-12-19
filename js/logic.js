@@ -1,0 +1,100 @@
+/* 게임 규칙과 상태. 화면(ui.js)과 분리해 두어 Electron이나 다른 화면에서도 그대로 쓸 수 있다. */
+window.Logic = (() => {
+  const { SPIRITS, ITEMS, PACK, ECON } = GD;
+  const pick = weights => { let r = Math.random(), i = 0; for (; i < weights.length - 1; i++) { if (r < weights[i]) return i; r -= weights[i]; } return i; };
+  const spiritRates = SPIRITS.map(s => s.rate);
+
+  function makeChar(frame) {
+    const s = SPIRITS[pick(spiritRates)];
+    return { kind:'char', sid:s.id, frame, shiny: Math.random() < PACK.shiny };
+  }
+  const makeJunk = () => ({ kind:'junk', iid: Math.floor(Math.random() * ITEMS.length) });
+
+  // 팩 구성 시트의 규칙: 1~4번째는 자리별 확률, 5번째는 대박 자리, 1~4번째가 모두 꽝이면 5번째 캐릭터 확정
+  // gift: 정령 id를 주면 그 정령의 일반 카드를 꼭 넣는다 (이야기 2편 보상). 꽝 자리 하나를 바꾸고, 꽝이 없으면 첫 자리를 바꾼다
+  function openPack(mint, gift) {
+    const cards = PACK.slotChance.map(c => Math.random() < c ? makeChar(pick(PACK.frameRate)) : makeJunk());
+    if (gift && !cards.some(c => c.kind === 'char' && c.sid === gift)) { const k = cards.findIndex(c => c.kind === 'junk'); cards[k < 0 ? 0 : k] = { kind:'char', sid:gift, frame:0, shiny:false, gift:true }; }
+    const allJunk = cards.every(c => c.kind === 'junk');
+    const table = allJunk ? PACK.pity : PACK.jackpot;
+    const r = Math.random(); let acc = 0, fifth = makeJunk();
+    for (let f = 0; f < 4; f++) { acc += table[f]; if (r < acc) { fifth = makeChar(f); break; } }
+    cards.push(fifth);
+    cards.forEach((c, i) => { c.mint = mint; c.slot = i; c.uid = Math.random().toString(36).slice(2); });
+    return cards;
+  }
+
+  const sellPrice = c => ECON.sell[c.frame] * (c.shiny ? ECON.shinyMult : 1) * (c.rank ? ECON.rankMult[ECON.ranks.indexOf(c.rank)] : c.mint ? 1 + ECON.mintBonus : 1);
+  const dustValue = c => ECON.dust[c.frame] * (c.shiny ? ECON.shinyDust : 1);
+  const gradeCost = c => ECON.sell[c.frame] * ECON.gradeCost;
+  const rollRank = c => ECON.ranks[pick(ECON.gradeOdds[c.mint ? '최상' : '보통'])];
+
+  const KEY = 'lumina-gacha-v1';
+  const fresh = () => ({ v: 2, gold: ECON.startGold, dust: 0, pieces: 0, packs: [1, 1, 1], boxes: [0, 0, 0], arrived: [],
+    binder: {}, lost: {}, grading: [], ranked: [], cheer: {},
+    stats: { packs:0, chars:0, junk:0, frames:[0,0,0,0], shiny:0, mint:0, sold:0, trashed:0 } });
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.stats) {
+        if (s.v !== 2) { // 예전 저장을 새 바인더 칸으로 옮긴다
+          s.v = 2; s.packs = [s.freePacks || 0, 0, 0]; s.boxes = [0, 0, 0];
+          for (const id in s.binder) { const o = s.binder[id]; s.binder[id] = { f: [0, 0, 0, 0], shiny: o.shiny || 0, awake: 0, ranks: o.ranks || [] }; if (o.base) s.binder[id].f[Math.max(o.best, 0)] = o.base; }
+        }
+        if (s.pieces) { s.dust += s.pieces * ECON.junkDust; s.pieces = 0; }   // 추억 조각은 정령 가루로 합쳤다
+        s.arrived = s.arrived || []; s.cheer = s.cheer || {};
+        for (const id in s.binder) { const b = s.binder[id]; while (b.f.length < 5) b.f.push(0); b.rc = b.rc || []; }
+        return s;
+      }
+    } catch (e) {}
+    return fresh();
+  }
+  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+  // 바인더 칸: 정령마다 일반·희귀·영웅·전설·반짝이·각성 6칸 (정령 10명 × 6 = 60칸)
+  const binderOf = (st, sid) => st.binder[sid] || (st.binder[sid] = { f: [0, 0, 0, 0, 0], shiny: 0, awake: 0, ranks: [], rc: [] });
+  function addToBinder(st, c, rank) {
+    const b = binderOf(st, c.sid);
+    if (rank) { b.ranks.push(rank); b.rc.push({ frame: c.frame, shiny: !!c.shiny, rank }); }   // 감정 카드는 케이스째 따로 보관
+    else if (c.shiny) b.shiny++; else b.f[c.frame]++;
+  }
+  // 바인더 칸 6개: 일반·희귀·영웅·전설(★3이나 ★4)·반짝이·각성
+  const slotsOf = b => { if (!b) return 0; const rc = b.rc || [], fr = i => b.f[i] + (i === 3 ? b.f[4] || 0 : 0) + rc.filter(r => !r.shiny && (r.frame === i || i === 3 && r.frame === 4)).length;
+    return [fr(0) || upFilled(b, 0), fr(1) || upFilled(b, 1), fr(2) || upFilled(b, 2), fr(3) || upFilled(b, 3), b.shiny + rc.filter(r => r.shiny).length, b.awake].filter(n => n).length; };
+  // 강화로 채운 칸: 더 높은 별의 기본 카드나 각성 카드가 있으면 아래 테두리 칸도 모은 것으로 친다 (2026-12-17 결정)
+  const upFilled = (b, i) => !!b && (b.f.slice(i + 1).some(n => n > 0) || b.awake > 0);
+
+  /* 강화: 별(★0~★4) 카드 1장을 한 단계 올린다. 재료는 같은 정령의 남는 카드(칸마다 1장은 남김) */
+  const spareOf = (b, from) => b.f.reduce((a, n, i) => a + Math.max(0, n - (i === from ? 2 : 1)), 0);
+  // 이번 강화에 쓰일 재료 카드의 테두리 목록 (남는 카드, 낮은 테두리부터)
+  function materialsFor(b, from, n) {
+    const out = [];
+    for (let i = 0; i < 5 && out.length < n; i++) { const can = Math.max(0, b.f[i] - (i === from ? 2 : 1)); for (let k = 0; k < can && out.length < n; k++) out.push(i); }
+    return out;
+  }
+  function enhanceInfo(st, sid, from, boost = 0) {
+    const b = binderOf(st, sid), step = ECON.enhance[from], key = sid + '-' + from;
+    const spare = Math.max(0, spareOf(b, from)), awaken = from === 4;
+    const useCards = Math.min(spare, step.cards), lack = step.cards - useCards;
+    const sub = 0;   // 재료 카드는 가루로 대신할 수 없다 (가루는 확률 올리기에만)
+    const dust = boost * ECON.dustBoost.cost[from];
+    const cheer = st.cheer[key] || 0, chance = Math.min(1, step.p + cheer + boost * ECON.dustBoost.add);
+    const why = !b.f[from] ? '이 별의 카드가 없어요' : lack ? '재료 카드가 모자라요' : st.gold < step.gold ? '골드가 모자라요' : sub + dust > st.dust ? '정령 가루가 모자라요' : '';
+    return { step, spare, useCards, lack, sub, dust, cheer, chance, key, ok: !why, why, awaken, mats: materialsFor(b, from, useCards) };
+  }
+  function enhance(st, sid, from, boost = 0) {
+    const b = binderOf(st, sid), info = enhanceInfo(st, sid, from, boost);
+    if (!info.ok) return null;
+    info.mats.forEach(i => b.f[i]--);
+    st.gold -= info.step.gold; st.dust -= info.dust + info.sub;
+    const ok = Math.random() < info.chance, great = ok && Math.random() < ECON.great;
+    if (ok) { b.f[from]--; if (from < 4) b.f[from + 1]++; else b.awake++; delete st.cheer[info.key]; if (great) st.gold += Math.round(info.step.gold * ECON.greatRefund); }
+    else st.cheer[info.key] = Math.round((info.cheer + ECON.cheer) * 100) / 100;
+    return { ok, great, info };
+  }
+  // 바인더 6칸이 채워졌는지 (일반·희귀·영웅·전설·반짝이·각성). 강화로 채운 칸도 채운 것으로 친다
+  const slotFlags = b => { if (!b) return [false, false, false, false, false, false]; const rc = b.rc || [], fr = i => b.f[i] + (i === 3 ? b.f[4] || 0 : 0) + rc.filter(r => !r.shiny && (r.frame === i || i === 3 && r.frame === 4)).length;
+    return [0, 1, 2, 3].map(i => !!(fr(i) || upFilled(b, i))).concat([!!(b.shiny + rc.filter(r => r.shiny).length), !!b.awake]); };
+  const collected = st => Object.values(st.binder).reduce((a, b) => a + slotsOf(b), 0);
+  return { binderOf, enhanceInfo, enhance, openPack, sellPrice, dustValue, gradeCost, rollRank, load, save, fresh, addToBinder, slotsOf, slotFlags, upFilled, collected };
+})();

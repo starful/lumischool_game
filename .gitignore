@@ -1,0 +1,35 @@
+# 운영체제
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 편집기와 임시 파일
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.tmp
+*.log
+
+# 복구 자료
+_archive/
+*.bak
+*.backup.*
+
+# 개발 도구
+node_modules/
+.cache/
+coverage/
+dist/
+build/
+
+# 환경 설정과 인증 정보
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 이전 그림 백업
+*.backup_*
