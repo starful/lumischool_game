@@ -3,10 +3,33 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const assert = require('assert');
 const root = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const exists = f => assert(fs.existsSync(path.join(root, f)), '파일 없음 ' + f);
+const exists = f => {
+  let dir = root;
+  for (const part of f.split('/').filter(Boolean)) {
+    assert(fs.readdirSync(dir).includes(part), '파일 없음 또는 대소문자 불일치 ' + f);
+    dir = path.join(dir, part);
+  }
+};
+// 정적 HTML 경로는 저장소 하위 경로와 로컬 파일 양쪽에서 확인한다.
+for (const f of ['index.html','raids/index.html','raids/eraser-boss.html','raids/fog-bird.html','raids/dust-cloud.html']) {
+  const markup = read(f).replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1');
+  for (const m of markup.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) {
+    const ref = m[1];
+    if (/^(?:https?:|data:|#|mailto:)/i.test(ref)) continue;
+    const url = new URL(ref, 'https://example.test/lumischool_game/' + f);
+    assert(url.pathname.startsWith('/lumischool_game/'), '저장소 밖 경로 ' + ref);
+    exists(decodeURIComponent(url.pathname.slice('/lumischool_game/'.length)));
+  }
+}
+assert(read('index.html').includes('id="bRaid"'), '레이드 메뉴 없음');
+for (const id of ['pong','hwiri','mungge','kongbul']) {
+  exists('raids/sprites/' + id + '.png');
+  exists('img/spirits/' + id + '.png');
+  exists('img/spirits/' + id + '_awake.png');
+}
 const js = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'));
 for (const f of js) new vm.Script(read('js/' + f), { filename:f });
-for (const f of ['raids/index.html','raids/안개_속의_새.html','raids/작은_먼지구름.html']) {
+for (const f of ['raids/eraser-boss.html','raids/fog-bird.html','raids/dust-cloud.html']) {
   const html = read(f);
   for (const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))
     new vm.Script(m[1], { filename:f });
@@ -41,11 +64,14 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
   const document = { querySelector:() => null,
     createElement:() => ({ querySelector:s => s === 'iframe' ? frame : s === '.raidBar span' ? label : button, remove(){} }),
     body:{appendChild(){}} };
-  const mock = { document, crypto:require('crypto').webcrypto, ensure:() => state,
+  const mock = { $:() => ({}), document, crypto:require('crypto').webcrypto, ensure:() => state,
     U:{tags(){}}, Logic:{save:() => saves++},
     window:{addEventListener:(t,f) => listener=f, removeEventListener(){}} };
   vm.createContext(mock); vm.runInContext(code + '\nopenRaid(' + chapter + ');', mock);
-  const q = new URL(frame.src, 'file:///').searchParams;
+  const route = new URL(frame.src, 'https://example.test/lumischool_game/');
+  assert(route.pathname.startsWith('/lumischool_game/raids/'));
+  exists(decodeURIComponent(route.pathname.slice('/lumischool_game/'.length)));
+  const q = route.searchParams;
   const data = { type:'lumina-raid-result', win:true, session:q.get('session'), chapter };
   listener({source:{},data}); listener({source:frame.contentWindow,data:{...data,win:false}});
   listener({source:frame.contentWindow,data:{...data,session:'invalid'}});

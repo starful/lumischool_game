@@ -220,11 +220,33 @@ window.Book = (() => {
   }
   /* ---------- 15초 영상: 처음 한 번 틀고, 건너뛰기와 다시 보기를 둔다. 파일이 없으면 아무것도 하지 않는다 ---------- */
   const RAID_INFO = {
-    3: { name: '안개 속의 새', file: '안개_속의_새.html', gold: 100, dust: 15 },
-    8: { name: '작은 먼지구름', file: '작은_먼지구름.html', gold: 200, dust: 30 },
-    10: { name: '지우개 대정령 토벌', file: 'index.html', gold: 300, dust: 40 }
+    3: { name: '안개 속의 새', file: 'fog-bird.html', gold: 100, dust: 15 },
+    8: { name: '작은 먼지구름', file: 'dust-cloud.html', gold: 200, dust: 30 },
+    10: { name: '지우개 대정령 토벌', file: 'eraser-boss.html', gold: 300, dust: 40 }
   };
-  function openRaid(chapter) {
+  // 책상에서도 바로 열 수 있는 레이드 선택 화면
+  function openRaidLobby() {
+    let dialog = $('#raidLobby');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'raidLobby';
+      dialog.className = 'raidLobby';
+      dialog.innerHTML = '<div class="raidLobbyHead"><h2>레이드 선택</h2><button type="button" class="sbk" data-close-lobby>닫기</button></div><p>정령을 골라 세 가지 레이드에 도전하세요. 최초 승리 보상은 각 레이드당 한 번 지급됩니다.</p><div class="raidLobbyList"></div>';
+      const details = {3:'정령 1명 · 미로 탐험과 새 구출',8:'정령 3명 · 턴제 전투',10:'정령 1명 · 실시간 보스전'};
+      dialog.querySelector('.raidLobbyList').innerHTML = Object.entries(RAID_INFO).map(([n, r]) =>
+        '<button type="button" class="raidLobbyCard" data-lobby-raid="'+n+'"><strong>'+r.name+'</strong><span>'+details[n]+'</span><small>이야기 '+n+'편 · 골드 '+r.gold+' / 가루 '+r.dust+'</small></button>').join('');
+      dialog.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if ('closeLobby' in b.dataset) dialog.close();
+        else if (b.dataset.lobbyRaid) { dialog.close(); openRaid(Number(b.dataset.lobbyRaid), true); }
+      });
+      document.body.appendChild(dialog);
+    }
+    if (!dialog.open) dialog.showModal();
+  }
+  $('#bRaid').onclick = openRaidLobby;
+  function openRaid(chapter, fromLobby = false) {
     const info = RAID_INFO[chapter];
     if (!info || document.querySelector('.raidOverlay')) return;
     const token = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
@@ -255,6 +277,7 @@ window.Book = (() => {
     }
     box.querySelector('button').onclick = () => {
       window.removeEventListener('message', receive); box.remove(); window.Bgm?.hold(false);
+      if (fromLobby) openRaidLobby();
     };
     window.addEventListener('message', receive);
     document.body.appendChild(box); window.Bgm?.hold(true);
