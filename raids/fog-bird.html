@@ -1,4 +1,5 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>안개 속의 새 · 바람 미로</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>안개 속의 새</title>
+<link rel="stylesheet" href="raid-style.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#13272a;color:#f3f2df;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:16px}header,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{margin:0;font-size:clamp(26px,4vw,40px)}small,a{color:#b8d5c6}button{font:inherit;border:1px solid #719584;border-radius:12px;background:#29473e;color:#f6edce;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{border-color:#ffdc83;background:#526348}button:focus-visible{outline:3px solid #ffdc83}canvas{width:100%;display:block;border:1px solid #688779;border-radius:18px;touch-action:none}.bar{padding:12px 0}.pill{background:#29473e;border-radius:20px;padding:5px 14px}#start,#wind{background:#e2c77e;color:#263326;font-weight:bold}button:disabled{opacity:.5;cursor:default}.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}.pad button{padding:7px;touch-action:none}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}p{margin:6px 0;color:#b4cfc2}#status{color:#ffe0a0;min-height:26px}
 .heroCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px}.heroCards button{padding:0 0 10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:3px}.heroCards img{width:100%;height:110px;object-fit:cover;object-position:center 38%}.heroCards strong{font-size:20px}.heroCards span{font-size:14px;color:#d1e3d5}.heroCards button[aria-pressed=true]{outline:2px solid #ffdc83}.balanceBox{position:fixed;inset:0;background:#142a25f5;z-index:5;display:grid;place-items:center;padding:12px}.balanceBox[hidden]{display:none}.balancePanel{width:min(900px,100%);max-height:95vh;overflow:auto;background:#243d32;padding:22px;border-radius:16px}.balancePanel table{border-collapse:collapse;width:100%;font-size:15px}.balancePanel td,.balancePanel th{padding:8px;border-bottom:1px solid #577365;text-align:right}.balancePanel td:first-child,.balancePanel th:first-child{text-align:left}.good{color:#78baff}.bad{color:#ff8585}.balancePanel small{display:block}
@@ -48,14 +49,39 @@ body.selecting .actionBar{margin-top:4px;padding-top:8px;align-items:flex-start}
 /* 선택 화면 가로·세로 중앙 */
 body.selecting{min-height:100vh;display:flex;align-items:center;justify-content:center}
 body.selecting main{width:min(1120px,100%);min-height:0;margin:0;padding:24px;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+
+/* 레이드 선택 화면과 미로를 같은 폭으로 표시한다. */
+main,body.selecting main{width:min(920px,100%);max-width:920px;margin-inline:auto}
+body.selecting{display:block}
+body.selecting main{margin-inline:auto;min-height:100vh;justify-content:center}
+#game{height:auto;aspect-ratio:960 / 560}
+@media(max-width:760px){
+ body.selecting main,main{padding:12px}
+ .heroCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .heroSkill{min-height:0}
+ .heroBody{padding:9px}
+ .balancePanel{overflow:auto}
+}
+
+/* 화면 묶음을 가로와 세로 중앙에 배치한다. */
+body{min-height:100dvh}
+body main,body.selecting main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+header,.playHud,.actionBar,.sectionLabel{justify-content:center}
+header{text-align:center;align-items:center}
+body.selecting header{align-items:center}
+.playHud,.actionBar{align-items:center;gap:10px}
+.sectionLabel small{margin-left:0}
+#status{text-align:center}
 </style>
 <body class="selecting"><main><header><div><small>루미나 정령학교 · 이야기 3편</small><h1>안개 속의 새</h1></div><a href="index.html">레이드 선택으로</a></header>
-<div class="sectionLabel"><span>01</span> 정령 선택 <small>정령마다 미로와 스킬이 달라요</small></div><div id="heroes" class="heroCards"><button type="button" class="heroCard" data-hero="kongbul" style="--c:#ff864b"><div class="heroPic"><img src="../img/spirits/kongbul.png" alt=""><b>불</b></div><div class="heroBody"><strong>콩불</strong><span class="heroRole">길을 여는 탐험가</span><div class="heroStat"><span>탐색</span><i style="--v:100%"></i></div><div class="heroStat"><span>기동</span><i style="--v:40%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:60%"></i></div><div class="heroSkill"><b>Space</b> 벽 열기<small>막다른 길에서 벽 하나를 열어 탈출해요. 미로당 1회.</small><small>미로당 1회 · 노을 유적</small></div></div></button><button type="button" class="heroCard" data-hero="hwiri" style="--c:#5fd08a"><div class="heroPic"><img src="../img/spirits/hwiri.png" alt=""><b>자연</b></div><div class="heroBody"><strong>휘리</strong><span class="heroRole">빠른 길잡이</span><div class="heroStat"><span>탐색</span><i style="--v:40%"></i></div><div class="heroStat"><span>기동</span><i style="--v:100%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:40%"></i></div><div class="heroSkill"><b>Space</b> 바람 질주<small>꺾인 통로를 따라 최대 6칸 질주하며 주변 안개를 걷어요. 갈림길에서 멈춰요.</small><small>재사용 5초 · 바람 계곡</small></div></div></button><button type="button" class="heroCard" data-hero="pong" style="--c:#d4c46a"><div class="heroPic"><img src="../img/spirits/pong.png" alt=""><b>자연</b></div><div class="heroBody"><strong>퐁</strong><span class="heroRole">안개 탐색가</span><div class="heroStat"><span>탐색</span><i style="--v:60%"></i></div><div class="heroStat"><span>기동</span><i style="--v:80%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:80%"></i></div><div class="heroSkill"><b>Space</b> 안개 파동<small>넓은 범위의 안개를 걷어 갈림길을 확인해요.</small><small>재사용 6초 · 이끼 숲</small></div></div></button><button type="button" class="heroCard" data-hero="mungge" style="--c:#6fb6ff"><div class="heroPic"><img src="../img/spirits/mungge.png" alt=""><b>물</b></div><div class="heroBody"><strong>뭉게</strong><span class="heroRole">경로 안내자</span><div class="heroStat"><span>탐색</span><i style="--v:40%"></i></div><div class="heroStat"><span>기동</span><i style="--v:60%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:100%"></i></div><div class="heroSkill"><b>Space</b> 길 안내<small>목표까지의 최단 경로를 5초간 표시해요.</small><small>재사용 10초 · 구름 정원</small></div></div></button></div><p id="skillDesc" hidden></p>
-<div class="bar playHud"><span id="phase" class="pill">바람 미로</span><span id="clock" class="pill">00:00</span><span id="steps" class="pill">이동 0</span><span id="energy" class="pill">바람 준비</span></div>
-<canvas id="game" width="960" height="560" aria-label="안개 미로"></canvas>
+<div id="heroes" class="heroCards"><button type="button" class="heroCard" data-hero="kongbul" style="--c:#ff864b"><div class="heroPic"><img src="../img/spirits/kongbul.png" alt=""><b>불</b></div><div class="heroBody"><strong>콩불</strong><span class="heroRole">길을 여는 탐험가</span><div class="heroStat"><span>탐색</span><i style="--v:100%"></i></div><div class="heroStat"><span>기동</span><i style="--v:40%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:60%"></i></div><div class="heroSkill"><b>Space</b> 벽 열기<small>막다른 길에서 벽 하나를 열어 탈출해요. 미로당 1회.</small><small>미로당 1회 · 노을 유적</small></div></div></button><button type="button" class="heroCard" data-hero="hwiri" style="--c:#5fd08a"><div class="heroPic"><img src="../img/spirits/hwiri.png" alt=""><b>자연</b></div><div class="heroBody"><strong>휘리</strong><span class="heroRole">빠른 길잡이</span><div class="heroStat"><span>탐색</span><i style="--v:40%"></i></div><div class="heroStat"><span>기동</span><i style="--v:100%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:40%"></i></div><div class="heroSkill"><b>Space</b> 바람 질주<small>꺾인 통로를 따라 최대 6칸 질주하며 주변 안개를 걷어요. 갈림길에서 멈춰요.</small><small>재사용 5초 · 바람 계곡</small></div></div></button><button type="button" class="heroCard" data-hero="pong" style="--c:#d4c46a"><div class="heroPic"><img src="../img/spirits/pong.png" alt=""><b>자연</b></div><div class="heroBody"><strong>퐁</strong><span class="heroRole">안개 탐색가</span><div class="heroStat"><span>탐색</span><i style="--v:60%"></i></div><div class="heroStat"><span>기동</span><i style="--v:80%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:80%"></i></div><div class="heroSkill"><b>Space</b> 안개 파동<small>넓은 범위의 안개를 걷어 갈림길을 확인해요.</small><small>재사용 6초 · 이끼 숲</small></div></div></button><button type="button" class="heroCard" data-hero="mungge" style="--c:#6fb6ff"><div class="heroPic"><img src="../img/spirits/mungge.png" alt=""><b>물</b></div><div class="heroBody"><strong>뭉게</strong><span class="heroRole">경로 안내자</span><div class="heroStat"><span>탐색</span><i style="--v:40%"></i></div><div class="heroStat"><span>기동</span><i style="--v:60%"></i></div><div class="heroStat"><span>길 해결</span><i style="--v:100%"></i></div><div class="heroSkill"><b>Space</b> 길 안내<small>목표까지의 최단 경로를 5초간 표시해요.</small><small>재사용 10초 · 구름 정원</small></div></div></button></div><p id="skillDesc" hidden></p>
+<div class="bar playHud" hidden><span id="phase" class="pill">바람 미로</span><span id="clock" class="pill">00:00</span><span id="steps" class="pill">이동 0</span><span id="energy" class="pill">바람 준비</span></div>
+<canvas id="game" width="960" height="560" aria-label="미로 지도"></canvas>
 <div class="bar actionBar"><div id="status" aria-live="polite">어린 새를 먼저 구한 뒤 골인점에 도착하세요.</div><button id="start">미로 시작</button><button id="balance">밸런스 확인</button><button id="wind" disabled>스킬 · Space</button></div>
-<footer class="playHelp"><div><b>길을 고르는 탐험</b><p>방향키 / WASD 이동 · Space로 선택 정령의 스킬 사용<br>새를 먼저 구출한 뒤 새와 함께 골인 깃발로 이동하세요.</p></div><div class="pad"><button data-d="0">↑</button><button data-d="3">←</button><button data-d="2">↓</button><button data-d="1">→</button></div></footer></main>
+</main>
 <div id="balanceBox" class="balanceBox" hidden><section class="balancePanel"><h2>미로 밸런스 확인</h2><p>같은 미로 100개에서 정령별 자동 탐색 결과를 비교해요.</p><div id="balanceTable"></div><p>항목별 유리한 최고값은 파랑, 불리한 최저값은 빨강이에요. 스킬 사용은 적을수록, 탐색 칸은 많을수록 유리하게 표시해요. 나머지는 중립색이에요. 아래 숫자는 평균과의 차이예요. 자동 탐색은 봇의 근사 결과입니다.</p><button id="rerun">다시 돌리기</button> <button id="closeBal">닫기</button></section></div>
+<script src="../js/raid-music.js?v=1"></script>
+<script src="../js/voice.js?v=3"></script>
 <script>
 const c=document.querySelector('#game'),g=c.getContext('2d'),$=s=>document.querySelector(s);
 const N=19,M=11,S=44,X=62,Y=38,dirs=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -108,7 +134,7 @@ function step(d){heading=d;if(state!=='search'&&state!=='return')return;if(!(gri
  }
  if(goalZone.has(pos)){
   if(!rescued){message='아직 새를 구하지 못했어요. 새를 먼저 찾아주세요.';return}
-  state='done';reportRaidWin();document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);
+  state='done';reportRaidWin();GameVoice.play('system','win');document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);
   message='구출 성공! 어린 새와 함께 골인했어요.';held=-1;$('#start').textContent='새 미로 시작';
  }
 }
@@ -121,6 +147,7 @@ function findRoute(goal){
 }
 function wind(){
  if(!['search','return'].includes(state)||cd>0)return;
+ GameVoice.play(hero,'skill');
  if(hero==='pong'){visit(5);reveal=1.5;message='퐁의 안개 파동으로 넓은 길을 발견했어요.'}
  if(hero==='hwiri'){
   let d=heading;
@@ -153,7 +180,7 @@ function wind(){
  }
  cd=skills[hero].cool;
 }
-function start(){if(state!=='ready')generate();state='search';document.body.classList.remove('selecting');$('#heroes').hidden=true;$('#skillDesc').hidden=true;c.hidden=false;$('#clock').hidden=false;$('#steps').hidden=false;message='안개 너머의 새를 찾아보세요.';$('#start').textContent='새 미로';document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);}
+function start(){GameVoice.play('system','start');if(state!=='ready')generate();state='search';document.body.classList.remove('selecting');$('#heroes').hidden=true;$('#skillDesc').hidden=true;c.hidden=false;$('#clock').hidden=false;$('#steps').hidden=false;message='안개 너머의 새를 찾아보세요.';$('#start').textContent='새 미로';document.querySelectorAll('[data-hero]').forEach(b=>b.disabled=false);}
 function xy(i){return [X+(i%N+.5)*S,Y+(Math.floor(i/N)+.5)*S]}
 function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
 function draw(){
@@ -214,7 +241,7 @@ function draw(){
   g.scale(face*(1+Math.abs(stride)*.018),1-Math.abs(stride)*.025);
   g.drawImage(im,-w/2,-h,w,h);g.restore();
  }else circle(x,y,15,'#a58d7d');
- if(state==='done'){g.fillStyle='rgba(15,34,28,.92)';g.fillRect(180,175,600,190);g.textAlign='center';g.fillStyle='#ffe4a0';g.font='bold 32px system-ui';g.fillText(state==='ready'?'안개 미로':'새 구출 성공!',480,237);g.font='19px system-ui';g.fillStyle='#d8ebdc';g.fillText(state==='ready'?'시작 버튼을 눌러 길을 탐색하세요.':Math.round(elapsed)+'초 · '+steps+'걸음 · 다시 도전해 보세요.',480,285);g.textAlign='start'}
+ if(state==='done'){g.fillStyle='rgba(15,34,28,.92)';g.fillRect(180,175,600,190);g.textAlign='center';g.fillStyle='#ffe4a0';g.font='bold 32px system-ui';g.fillText(state==='ready'?'':'새 구출 성공!',480,237);g.font='19px system-ui';g.fillStyle='#d8ebdc';g.fillText(state==='ready'?'시작 버튼을 눌러 길을 탐색하세요.':Math.round(elapsed)+'초 · '+steps+'걸음 · 다시 도전해 보세요.',480,285);g.textAlign='start'}
  $('#phase').textContent=({ready:themes[hero].name,search:rescued?'골인점으로 이동':'어린 새 찾기',return:'골인점 찾기',done:'골인 완료'})[state];
  $('#clock').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
  $('#steps').textContent='이동 '+steps;$('#energy').textContent=hero==='kongbul'&&wallUsed?'벽 열기 사용 완료':cd>0?'스킬 '+cd.toFixed(1)+'초':'스킬 준비';$('#wind').disabled=!['search','return'].includes(state)||cd>0||(hero==='kongbul'&&wallUsed);$('#status').textContent=message||'어린 새를 먼저 구한 뒤 골인점에 도착하세요.';
@@ -234,7 +261,6 @@ function loop(ms){let dt=Math.min(.05,(ms-last)/1000||0);last=ms;
 const map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};
 addEventListener('keydown',e=>{let d=map[e.key]??map[e.key.toLowerCase()];if(d!==undefined){e.preventDefault();if(!e.repeat){step(d);held=d;repeat=.22}}if(e.code==='Space'&&['search','return'].includes(state)){e.preventDefault();if(!e.repeat)wind()}});
 addEventListener('keyup',e=>{if(map[e.key]===held||map[e.key.toLowerCase()]===held)held=-1});addEventListener('blur',()=>held=-1);
-document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held=+b.dataset.d;step(held);repeat=.22};b.onpointerup=b.onpointercancel=()=>held=-1});
 function selectHero(id){
  if(!skills[id])return;
  hero=id;startCell=themes[id].start;cd=0;route=[];routeTime=0;

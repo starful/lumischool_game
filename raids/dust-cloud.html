@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>작은 먼지구름 · 정령 사냥</title>
+<link rel="stylesheet" href="raid-style.css">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#172b30;color:#f9efd9;font:15px/1.5 system-ui,-apple-system,sans-serif}button,a{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.45}button:focus-visible,a:focus-visible{outline:3px solid #ffe39d;outline-offset:3px}a{color:#bfdccd}main{width:min(1100px,100%);margin:auto;padding:18px 20px 24px}header,.bar,.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:14px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,42px);color:#ffe4a2;line-height:1.2}small,.muted{color:#bdd2c8}.pill{display:inline-block;border:1px solid #527368;background:#253e3d;border-radius:20px;padding:5px 12px;font-size:13px}.panel{background:#223a3b;border:1px solid #48635d;border-radius:17px;padding:14px}.primary{background:#f5cf79!important;color:#25322d!important;border-color:#f5cf79!important;font-weight:800}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.pick{background:#2a4341;border:2px solid #4a655e;border-radius:15px;overflow:hidden;padding:0;text-align:left}.pick[aria-pressed=true]{border-color:#f5cf79;box-shadow:0 0 0 1px #f5cf79}.pick img{display:block;width:100%;height:140px;object-fit:contain;background:radial-gradient(ellipse,#56756a,#293f3c)}.pick div{padding:10px}.pick b{font-size:21px}.button{border:1px solid #58766a;background:#304a43;border-radius:12px;padding:10px 16px;font-weight:700}.setupfoot{text-align:center;margin-top:14px}[hidden]{display:none!important}
 .arena{position:relative;isolation:isolate;overflow:hidden;border:2px solid #68816b;border-radius:20px;min-height:340px;height:clamp(340px,45vw,490px);background:linear-gradient(#80afbd 0%,#c8d6b7 52%,#88a77d 53%,#607f61 100%)}
@@ -381,6 +382,89 @@ body:has(#battle[hidden]) main>header{margin:0}
 .balanceNote,#balanceProgress{font-size:12px;color:#c6d6c5}
 @media(max-width:600px){body:has(#battle[hidden]) main{padding:9px;gap:8px}#balanceDialog{padding:10px}.balanceTable th,.balanceTable td{padding:5px}}
 
+/* 전투 화면은 중앙의 제한된 폭 안에서 캐릭터와 명령을 함께 보여준다. */
+main{width:min(920px,100%);margin-inline:auto;padding-inline:18px}
+.arena{height:clamp(330px,44vw,405px);min-height:330px}
+.figure{height:clamp(90px,15vw,140px);max-width:140px}
+@media(max-width:760px){
+ main{padding-inline:10px}
+ .arena{height:340px;min-height:340px}
+ .figure{height:clamp(52px,16vw,85px);max-width:90px}
+}
+/* 실제 전투 중 전체 화면으로 늘리던 영역도 중앙에 제한한다. */
+@media(min-width:761px) and (min-height:500px){
+ body:has(#battle:not([hidden])){display:grid;place-items:center;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at center,#344b48,#142529 75%)}
+ body:has(#battle:not([hidden])) main{width:min(920px,100%);max-width:920px;height:min(650px,100dvh);margin:auto;padding:0}
+ #battle:not([hidden]){height:min(650px,100dvh)}
+ #battle .arena{height:min(650px,100dvh);width:100%;border:1px solid #789080;border-radius:18px;box-shadow:0 12px 32px #0c1b1d88}
+ #battle .stage{top:21%;bottom:27%;left:50%;right:auto;width:94%;transform:translateX(-50%)}
+ #battle .figure{height:clamp(70px,21vh,165px);max-width:165px}
+ #battle .gameTitle h1{font-size:clamp(23px,3vw,34px)}
+ #battle .battleDock{left:50%;right:auto;width:calc(100% - 28px);transform:translateX(-50%);bottom:12px;padding:10px;gap:12px}
+ #battle .battleDock .actorPortrait{width:52px;height:52px}
+ #battle .rpgSlot{min-height:74px}
+}
+
+/* 데스크톱 전투판에서 캐릭터와 명령창 주변에 공간을 남긴다. */
+@media(min-width:761px) and (min-height:500px){
+ #battle .stage{top:24%;bottom:30%;width:90%}
+ #battle .fighter .figure{width:80%;align-self:center}
+ #battle .nameplate{width:86%;max-width:140px;padding:3px 5px;font-size:12px;align-self:center}
+ #battle .nameplate small{font-size:10px}
+ #battle .battleDock{width:calc(100% - 52px);padding:9px 12px;gap:10px;bottom:16px}
+ #battle .battleDock .actorPortrait{width:44px;height:44px}
+ #battle .rpgSlot{min-height:66px;padding:4px;gap:2px}
+ #battle .rpgSlot .slotArt{width:30px;height:30px}
+ #battle .rpgSlot .slotName{font-size:12px}
+ #battle .gameTop{padding:14px 20px 0}
+ #battle .turns{top:17%}
+}
+
+@media(min-width:761px) and (min-height:500px){
+ body:has(#battle:not([hidden])) main,
+ #battle:not([hidden]),#battle .arena{height:min(720px,100dvh)}
+ #battle .stage{top:27%;bottom:33%;width:83%}
+ #battle .fighter .figure{width:70%}
+ #battle .nameplate{width:78%;max-width:125px}
+ #battle .battleDock{width:84%;bottom:4%;padding:8px 10px;gap:10px;grid-template-columns:minmax(135px, .7fr) minmax(0, 2.3fr)}
+ #battle .battleDock .actorPortrait{width:36px;height:36px}
+ #battle .rpgSlot{min-height:58px}
+ #battle .rpgSlot .slotArt{width:25px;height:25px}
+ #battle .rpgSlot .slotName{font-size:11px}
+ #battle .rpgSlot small{font-size:9px}
+}
+
+/* 전투판 크기는 유지하고 HUD와 진형의 기준선을 맞춘다. */
+@media(min-width:761px) and (min-height:500px){
+ #battle .gameTop{align-items:flex-start}
+ #battle .gameTitle{display:block}
+ #battle .gameTitle #wave{display:inline-block;margin:5px 0 0}
+ #battle .gameTools{align-items:center}
+ #battle .turns{top:20%;left:50%;right:auto;transform:translateX(-50%)}
+ #battle .stage{top:29%;bottom:26%;width:86%;grid-template-columns:54% 42%;column-gap:4%}
+ #battle .party .fighter:nth-child(1){left:17%;bottom:5%}
+ #battle .party .fighter:nth-child(2){left:50%;bottom:0}
+ #battle .party .fighter:nth-child(3){left:83%;bottom:5%}
+ #battle .enemies .fighter:first-child:nth-last-child(2){left:27%;bottom:5%;width:49%}
+ #battle .enemies .fighter:nth-child(2):last-child{left:73%;bottom:0;width:49%}
+ #battle .enemies .fighter:nth-child(1):nth-last-child(3){left:17%;bottom:5%}
+ #battle .enemies .fighter:nth-child(2):nth-last-child(2){left:50%;bottom:0}
+ #battle .enemies .fighter:nth-child(3):last-child{left:83%;bottom:5%}
+}
+
+@media(min-width:761px) and (min-height:500px){
+ #battle .stage{width:94%}
+ #battle .battleDock{width:94%}
+}
+
+@media(min-width:761px) and (min-height:500px){
+ body:has(#battle:not([hidden])) main{width:min(920px,100%);max-width:920px}
+}
+
+@media(min-width:761px) and (min-height:500px){
+ #battle .stage{width:96%;grid-template-columns:45% 37%;column-gap:18%}
+ #battle .battleDock{left:50%;right:auto;width:98%;transform:translateX(-50%)}
+}
 </style></head><body><main>
 <header><div><small>루미나 정령학교 · 이야기 8편</small><h1>작은 먼지구름</h1></div><a href="index.html">레이드 선택으로</a></header>
 <section id="setup" class="panel"><div class="setupHeading"><h2>정령 사냥대</h2><button id="balanceOpen" class="button">밸런스 확인</button></div><p class="muted">정령 3명을 골라 먼지 무리를 정화하세요. 속도순으로 행동하며 마지막 무리에는 대장 먼지구름이 등장해요.</p><div id="cards" class="cards"></div>
@@ -407,6 +491,8 @@ body:has(#battle[hidden]) main>header{margin:0}
 <div class="balanceControls"><label for="balanceCount">팀당 전투 수</label><select id="balanceCount"><option value="100">100판</option><option value="300">300판</option><option value="1000">1,000판</option></select><button id="balanceRun" class="hudButton">다시 계산</button><span id="balanceProgress" aria-live="polite"></span></div>
 <div id="balanceResults"></div>
 </dialog>
+<script src="../js/raid-music.js?v=1"></script>
+<script src="../js/voice.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
 const heroes={
@@ -640,6 +726,8 @@ async function act(kind){
  if(spec&&a.mp<spec.cost)return;
  let t=foes[target];if(!a.side&&(!t||t.hp<=0))return;
  locked=true;skillPreview=false;render();
+ if(!a.side && kind==='skill') GameVoice.play(a.id, 'skill');
+ if(!a.side && a.hp/a.max<.35) GameVoice.play(a.id, 'hurt');
  let label=a.side?(kind==='skill'?'안개 파동':'먼지 공격'):kind==='skill'?h.skill:(styles[a.id]?.[kind]||spec.name);
  let move=null;
  if(kind==='physical'){let victim=a.side?alive(all).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0]:t;
@@ -709,14 +797,14 @@ function scheduleAuto(){let token=session,a=actor;setTimeout(()=>{
  },350/speed)}
 function actEnemy(){if(!actor||!actor.side)return;locked=false;act(actor.id==='boss'&&actor.turns%3===0?'skill':'physical')}
 function finishWave(){locked=true;actor=null;render();if(wave===3){end(true);return}$('#resultTitle').textContent='무리 정화 완료!';$('#resultText').textContent='다음 무리로 이동해요. 정령의 체력이 15, MP가 6 회복돼요.';$('#continue').textContent='다음 무리';$('#result').hidden=false}
-function end(win){if(win)reportRaidWin();locked=true;actor=null;render();$('#resultTitle').textContent=win?'사냥 완료!':'정령 팀 전멸';$('#resultText').textContent=win?'먼지구름을 모두 진정시켰어요.':'정령 조합을 바꿔 다시 도전해 보세요.';$('#continue').textContent='팀 선택으로';$('#result').hidden=false}
+function end(win){if(win){reportRaidWin();GameVoice.play('system','win');for(const u of alive(all)){if(['hwiri','mungge'].includes(u.id)){GameVoice.play(u.id,'win');break}}}locked=true;actor=null;render();$('#resultTitle').textContent=win?'사냥 완료!':'정령 팀 전멸';$('#resultText').textContent=win?'먼지구름을 모두 진정시켰어요.':'정령 조합을 바꿔 다시 도전해 보세요.';$('#continue').textContent='팀 선택으로';$('#result').hidden=false}
 function autoLabel(){let b=$('#auto');b.textContent='자동 전투 '+(auto?'ON':'OFF');b.setAttribute('aria-pressed',String(auto))}
 function reset(){session++;skillPreview=false;auto=false;autoLabel();locked=false;actor=null;$('#battle').hidden=true;$('#setup').hidden=false;$('#result').hidden=true;$('#fxLayer').replaceChildren();pick()}
 $('#auto').onclick=()=>{auto=!auto;autoLabel();if(auto&&!locked&&actor&&!actor.side)scheduleAuto()};
 $('#speed').onclick=()=>{speed=speed===1?2:1;$('#speed').textContent='속도 ×'+speed};
 $('#poseTabs').onclick=e=>{let b=e.target.closest('[data-pose]');if(!b)return;let pose=b.dataset.pose;$('#poseImage').src='sprites/pong-battle-'+pose+'.png?v=3';$('#poseImage').alt='퐁 '+b.textContent+' 자세';document.querySelectorAll('[data-pose]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)))};
 $('#cards').onclick=e=>{let b=e.target.closest('[data-id]');if(!b)return;let id=b.dataset.id;if(chosen.includes(id))chosen=chosen.filter(x=>x!==id);else if(chosen.length<3)chosen.push(id);else{$('#pickHint').textContent='선택한 정령 한 명을 해제하세요.';return}pick()};
-$('#start').onclick=()=>{session++;records=[];wave=1;locked=false;all=chosen.map(id=>unit(id,0));$('#setup').hidden=true;$('#battle').hidden=false;$('#result').hidden=true;spawn();advance()};
+$('#start').onclick=()=>{GameVoice.play('system','start');session++;records=[];wave=1;locked=false;all=chosen.map(id=>unit(id,0));$('#setup').hidden=true;$('#battle').hidden=false;$('#result').hidden=true;spawn();advance()};
 $('#exit').onclick=reset;$('#continue').onclick=()=>{if(wave===3||!alive(all).length){reset();return}$('#result').hidden=true;for(let u of alive(all)){u.hp=Math.min(u.max,u.hp+15);u.mp=Math.min(48,u.mp+6)}wave++;locked=false;spawn();advance()};
 function selectTarget(e){let b=e.target.closest('[data-key]');if(!b||locked||!actor||actor.side||!b.dataset.key.startsWith('e'))return;let i=+b.dataset.key.slice(1);if(foes[i]?.hp>0){target=i;render()}}
 $('#enemies').onclick=selectTarget;$('#enemies').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTarget(e)}};

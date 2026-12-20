@@ -4,13 +4,30 @@
 const { SPIRITS, ITEMS, SERIES, FRAMES, PACK, ECON } = GD;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), layer = $('#layer'), fx = $('#fx');
+const compactQuery = matchMedia('(max-width: 760px), (max-height: 480px)');
+const compact = () => compactQuery.matches;
+const portals = new Map();
+function mountPanel(el) {
+  if (portals.has(el)) return;
+  const anchor = document.createComment('panel position');
+  el.before(anchor); portals.set(el, anchor);
+  syncPanels();
+}
+function syncPanels() {
+  document.body.classList.toggle('compact-ui', compact());
+  for (const [el, anchor] of portals) {
+    if (compact()) { if (el.parentNode !== document.body) document.body.appendChild(el); }
+    else if (anchor.nextSibling !== el) anchor.after(el);
+  }
+}
 let K = 1;
 function fit() {
-  K = Math.min(innerWidth / 1376, innerHeight / 768);
+  syncPanels();
+  K = Math.min(1, innerWidth / 1376, innerHeight / 768);
   stage.style.setProperty('--fit', `scale(${K})`);
   stage.style.left = (innerWidth - 1376 * K) / 2 + 'px'; stage.style.top = (innerHeight - 768 * K) / 2 + 'px';
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); compactQuery.addEventListener('change', fit); fit();
 const pt = e => { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / K, y: (e.clientY - r.top) / K }; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -138,6 +155,7 @@ function tags() {
   else if (st.grading.length) m.insertAdjacentHTML('beforeend', `<span class="badge">${st.grading.length}</span>`);
   m.classList.toggle('up', st.arrived.length > 0);
   layoutMat();
+  compactRefresh();
   window.Book?.onTags(st);
   Logic.save(st);
 }
@@ -425,7 +443,7 @@ async function revealCard(el, last) {
   else if (c.frame === 2) { shake(); Sfx.play('hero'); rays(p.x, p.y, 'rgba(190,150,250,.55)'); sparks(p.x, p.y, ['#b48af5', '#fff'], 24, 240 * sm); banner('영웅!', '#7a52c2'); }
   else if (c.frame === 1) { Sfx.play('rare'); ring(p.x, p.y, '#6faaf0'); sparks(p.x, p.y, ['#6faaf0', '#fff'], 16, 190 * sm); }
   else { Sfx.play('pop'); sparks(p.x, p.y, ['#fff'], 8, 140 * sm, 14); }
-  const n = owned(c); c._own = n;
+  const n = owned(c); c._own = n; if (c.kind === 'char' && !n) GameVoice.play('system', 'new');
   el.querySelector('.front').insertAdjacentHTML('beforeend', n ? `<div class="stamp own">보유 ${n}</div>` : '<div class="stamp">NEW</div>');
   if (c.kind === 'junk') st.lost[c.iid] = true;
 }
@@ -670,7 +688,47 @@ function eCards() {
 function openEnhance(sid, f) {
   if (sid && f === undefined) { const b = Logic.binderOf(st, sid); f = [4, 3, 2, 1, 0].find(i => Logic.enhanceInfo(st, sid, i, 0).ok) ?? [4, 3, 2, 1, 0].find(i => b.f[i]); }
   if (!sid) { const c = eCards()[0]; if (!c) return; sid = c.sid; f = c.f; }
+  if (compact()) return compactForge(sid, f);
   eSid = sid; eFrom = f; eBoost = 0; drawEnhance(); Sfx.play('pick'); $('#enhModal').classList.add('on');
+}
+function compactDialog(title) {
+  const d = document.createElement('dialog');
+  d.className = 'compact-dialog';
+  d.innerHTML = `<div class="compact-head"><h2>${esc(title)}</h2><button type="button" data-dismiss aria-label="닫기">×</button></div><div class="compact-content"></div>`;
+  document.body.appendChild(d);
+  d.querySelector('[data-dismiss]').onclick = () => d.close();
+  d.addEventListener('close', () => d.remove(), { once: true });
+  d.showModal();
+  return d;
+}
+function compactForge(sid, f) {
+  const d = compactDialog('정령 강화실'), body = d.querySelector('.compact-content');
+  let boost = 0;
+  function render(message = '') {
+    const list = eCards(), I = Logic.enhanceInfo(st, sid, f, boost);
+    body.innerHTML = `<label>강화할 카드<select data-card>${list.map(c => `<option value="${c.sid}:${c.f}" ${c.sid === sid && c.f === f ? 'selected' : ''}>${esc(sp(c.sid).name)} · ${esc(frameName(c.f))}</option>`).join('')}</select></label>
+      <div class="compact-summary"><b>${esc(sp(sid).name)} · ${esc(frameName(f))}</b><p>성공 확률 ${Math.round(I.chance * 100)}% · 골드 ${I.step.gold.toLocaleString()} · 재료 ${I.step.cards}장</p></div>
+      <label>추가 가루<select data-boost>${Array.from({length: ECON.dustBoost.max + 1}, (_, n) => `<option value="${n}" ${n === boost ? 'selected' : ''}>${n}단계</option>`).join('')}</select></label>
+      <p>보유 골드 ${st.gold.toLocaleString()} · 가루 ${st.dust.toLocaleString()}</p>
+      <button class="compact-primary" data-enhance ${I.ok ? '' : 'disabled'}>강화하기</button>
+      <p role="status">${esc(message || I.why || '')}</p>`;
+  }
+  body.onchange = e => {
+    if (e.target.matches('[data-card]')) { [sid, f] = e.target.value.split(':'); f = +f; boost = 0; }
+    if (e.target.matches('[data-boost]')) boost = +e.target.value;
+    render();
+  };
+  body.onclick = e => {
+    if (!e.target.closest('[data-enhance]')) return;
+    const result = Logic.enhance(st, sid, f, boost); if (!result) return;
+    tags(); drawBinder(); Sfx.play(result.ok ? 'rare' : 'no'); if (result.ok) GameVoice.play('system', 'enhance');
+    const msg = result.great ? '대성공! 골드를 일부 돌려받았어요.' : result.ok ? '강화 성공!' : '강화 실패. 다음 성공 확률이 올라가요.';
+    const list = eCards();
+    if (!list.length) { body.innerHTML = `<p role="status">${msg}</p><button data-done>닫기</button>`; body.querySelector('[data-done]').onclick = () => d.close(); return; }
+    if (!Logic.binderOf(st, sid).f[f]) { sid = list[0].sid; f = list[0].f; }
+    boost = 0; render(msg);
+  };
+  render(); Sfx.play('pick');
 }
 function drawEnhance() {
   const s = sp(eSid), I = Logic.enhanceInfo(st, eSid, eFrom, eBoost), after = eFrom === 4 ? 5 : eFrom + 1, list = eCards();
@@ -830,6 +888,7 @@ async function runEnhance() {
   const r = Logic.enhance(st, sid, from, boost); tags();
   const big = from >= 3, ghost = $('.ghostnext');
   if (r.ok) {
+    GameVoice.play('system', 'enhance');
     // 뒤에 비치던 다음 모습이 앞으로 나와 카드가 된다
     flash(); Sfx.play(big ? 'legend' : 'hero'); if (big) shake();
     ghost.classList.add('gone'); card.querySelector('.face').innerHTML = from === 4 ? face({ kind: 'awake', sid }) : face(starCard(sid, from + 1));
@@ -881,7 +940,25 @@ const setMode = m => { if (phase !== 'idle' && m !== mode) { floatText(1180, 80,
 $('#mOne').onclick = () => setMode('one'); $('#mAll').onclick = () => setMode('all');
 try { setMode(localStorage.getItem('lumina-mode') || 'one'); } catch (e) { setMode('one'); }
 const snd = () => { $('#bSound').classList.toggle('mute', !Sfx.on); $('#bSound').setAttribute('aria-label', Sfx.on ? '소리 끄기' : '소리 켜기'); };
-$('#bSound').onclick = () => { Sfx.toggle(); snd(); }; snd();
+$('#bSound').onclick = () => { Sfx.toggle(); if (!Sfx.on) GameVoice.stop(); snd(); }; snd();
+// Explicit user gesture for checking voice playback in every browser.
+const voiceTest = document.createElement('dialog');
+voiceTest.className = 'compactDialog';
+voiceTest.setAttribute('aria-label', '성우 음성 테스트');
+voiceTest.innerHTML = '<h2>성우 음성 테스트</h2><p>버튼을 눌러 목소리를 확인하세요.</p><div class="voiceTests"><button type="button" data-voice="hwiri">휘리 · 로로</button> <button type="button" data-voice="mungge">뭉게 · 서희</button> <button type="button" data-voice="system">공통 · 가을</button></div><p role="status"></p><button type="button" data-close-voice>닫기</button>';
+voiceTest.style.cssText = 'max-width:min(420px,90vw);padding:22px;border:1px solid #719584;border-radius:16px;background:#263e37;color:#fff1d6;font:16px/1.5 system-ui';
+document.body.appendChild(voiceTest);
+$('#bVoiceTest').onclick = () => { $('#menu').hidden = true; voiceTest.showModal(); };
+voiceTest.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-close-voice')) { GameVoice.stop(); voiceTest.close(); return; }
+  if (!b.dataset.voice) return;
+  const status = voiceTest.querySelector('[role="status"]');
+  if (!Sfx.on) { status.textContent = '소리가 꺼져 있어요. 게임의 ♪ 버튼으로 소리를 켜 주세요.'; return; }
+  status.textContent = await GameVoice.preview(b.dataset.voice) ? '재생 중입니다.' : '재생하지 못했습니다. 브라우저 소리 설정을 확인해 주세요.';
+});
+voiceTest.addEventListener('close', () => GameVoice.stop());
+
 $('#bMenu').onclick = () => { $('#menu').hidden = !$('#menu').hidden; $('#bReset').textContent = '처음부터 다시'; };
 $('#bStats').onclick = () => {
   const s = st.stats, n = s.packs || 1; $('#menu').hidden = true;
@@ -899,11 +976,88 @@ $('#bReset').onclick = () => {
   st = Logic.fresh(); $('#menu').hidden = true; tags(); chalk('골드 2,000으로 새로 시작해요');
 };
 
+// 작은 화면에서는 대화상자를 무대의 확대 비율에서 분리한다.
+['#binderModal','#shopModal','#slabModal','#storyModal','#bigModal','#statsModal'].forEach(s => mountPanel($(s)));
+const home = document.createElement('section'); home.id = 'compactHome';
+home.innerHTML = `<header><small>루미나 정령학교</small><h1>정령 카드 교실</h1><p id="compactWallet"></p></header>
+  <nav aria-label="게임 메뉴" class="compact-nav">
+  ${[['매점','#bShop'],['바인더','#o-binder'],['이야기','#bStory'],['강화실','#bForge'],['정령 대결','#bBattle'],['레이드','#bRaid'],['감정 우편','#o-mail'],['소리 설정','#bSound'],['성우 음성 테스트','#bVoiceTest']].map(([n, id]) => `<button type="button" data-open="${id}">${n}</button>`).join('')}
+  </nav><h2>카드팩</h2><div id="compactPacks"></div>`;
+document.body.appendChild(home);
+function compactRefresh() {
+  if (!compact()) return;
+  $('#compactWallet').textContent = `골드 ${st.gold.toLocaleString()} · 정령 가루 ${st.dust.toLocaleString()}`;
+  $('#compactPacks').innerHTML = SERIES.map((s, i) => `<article><img src="${s.img}" alt=""><div><b>${esc(s.name)}</b><p>팩 ${st.packs[i]}개 · 박스 ${st.boxes[i]}개</p><button data-pack="${i}" ${st.packs[i] ? '' : 'disabled'}>팩 뜯기</button> <button data-box="${i}" ${st.boxes[i] ? '' : 'disabled'}>박스 열기</button></div></article>`).join('');
+}
+home.addEventListener('click', e => {
+  const nav = e.target.closest('[data-open]'), pack = e.target.closest('[data-pack]'), box = e.target.closest('[data-box]');
+  if (nav) {
+    if (phase !== 'idle') return;
+    if (nav.dataset.open === '#o-mail') return compactMail();
+    $(nav.dataset.open).click(); return;
+  }
+  if (phase !== 'idle') return;
+  if (box) { const i = +box.dataset.box; if (st.boxes[i]) { st.boxes[i]--; st.packs[i] += PACK.boxPacks; tags(); compactRefresh(); } }
+  if (pack) startCompactPack(+pack.dataset.pack);
+});
+function compactMail() {
+  const d = compactDialog('감정 우편'), body = d.querySelector('.compact-content');
+  if (!st.arrived.length) {
+    body.innerHTML = `<p>${st.grading.length ? `감정 중 ${st.grading.length}장 · 가장 빠른 결과까지 팩 ${Math.min(...st.grading.map(g => g.left))}개` : '도착한 감정 결과가 없어요.'}</p>`;
+    return;
+  }
+  const c = st.arrived.shift(); c.rank = Logic.rollRank(c); phase = 'mail'; tags();
+  d.addEventListener('cancel', e => e.preventDefault());
+  body.innerHTML = `<p>${esc(sp(c.sid).name)} · ${esc(c.rank)} 랭크</p><div class="compact-card-art">${face(c)}</div>
+    <div class="compact-actions"><button data-keep>바인더에 보관</button><button data-sell>팔기 +${Logic.sellPrice(c).toLocaleString()}골드</button></div>`;
+  body.onclick = e => {
+    if (!e.target.closest('[data-keep],[data-sell]')) return;
+    if (e.target.closest('[data-keep]')) Logic.addToBinder(st, c, c.rank);
+    else { st.gold += Logic.sellPrice(c); st.stats.sold++; }
+    phase = 'idle'; tags(); d.close();
+  };
+}
+function startCompactPack(i) {
+  if (!st.packs[i]) return;
+  st.packs[i]--; phase = 'tear'; tags(); compactRefresh();
+  const d = compactDialog(SERIES[i].name), body = d.querySelector('.compact-content');
+  d.querySelector('[data-dismiss]').hidden = true;
+  const prevent = e => e.preventDefault(); d.addEventListener('cancel', prevent);
+  const t0 = performance.now(), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  body.innerHTML = `<img class="compact-pack-art" src="${SERIES[i].img}" alt="">${reduced ? '<p>팩을 눌러 카드를 열어요.</p>' : '<p>움직이는 별이 가운데 금색 칸에 올 때 눌러요.</p><div class="tear-meter"><i></i></div>'}<button class="compact-primary" data-rip>팩 뜯기</button>`;
+  body.querySelector('[data-rip]').onclick = () => {
+    const ph = ((performance.now() - t0) / 1000) % 2, q = ph < 1 ? ph : 2 - ph, mint = !reduced && Math.abs(q - .5) < .09;
+    const gift = window.Book ? Book.takeGift(st) : null, pack = Logic.openPack(mint, gift);
+    st.stats.packs++; if (mint) st.stats.mint++;
+    pack.forEach(c => { if (c.kind === 'char') { st.stats.chars++; st.stats.frames[c.frame]++; if (c.shiny) st.stats.shiny++; } else st.stats.junk++; });
+    tickGrading(); phase = 'reveal'; tags(); let n = 0;
+    function showCard() {
+      if (n === pack.length) {
+        phase = 'idle'; tags(); compactRefresh(); d.removeEventListener('cancel', prevent); d.querySelector('[data-dismiss]').hidden = false;
+        body.innerHTML = '<p role="status">카드 정리가 끝났어요.</p><button class="compact-primary" data-done>완료</button>';
+        body.querySelector('[data-done]').onclick = () => d.close(); return;
+      }
+      const c = pack[n], junk = c.kind === 'junk', cost = junk ? 0 : Logic.gradeCost(c);
+      body.innerHTML = `<p>카드 ${n + 1} / ${pack.length}</p><div class="compact-card-art">${face(c)}</div>
+        <div class="compact-actions">${junk ? '' : '<button data-act="binder">바인더</button>'}<button data-act="sell">팔기</button><button data-act="dust">분해</button>${junk ? '' : `<button data-act="grade" ${st.gold < cost ? 'disabled' : ''}>감정 ${cost}골드</button>`}</div>`;
+      body.querySelector('.compact-actions').onclick = e => {
+        const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+        if (b.dataset.act === 'binder') Logic.addToBinder(st, c, c.rank);
+        if (b.dataset.act === 'sell') { st.gold += junk ? ECON.junkGold : Logic.sellPrice(c); if (junk) st.stats.trashed++; else st.stats.sold++; }
+        if (b.dataset.act === 'dust') st.dust += junk ? ECON.junkDust : Logic.dustValue(c);
+        if (b.dataset.act === 'grade') { st.gold -= cost; st.grading.push({ c, left: ECON.gradeWait }); }
+        n++; tags(); Sfx.play('suck'); showCard();
+      };
+    }
+    Sfx.play('rip'); showCard();
+  };
+}
+addEventListener('resize', compactRefresh); compactRefresh();
 tags();
 idleChalk();
 // 대결 화면(battle.js)이 쓰는 것들
 // openEnhance: 강화할 카드가 없으면 false (이야기책 9편에서 씀)
-window.UI = { face, BACK, sp, wait, esc, sparks, banner, floatText, flash, shake, rays, coins, STAR, chalk, tags, idleChalk, stage, drawBinder,
+window.UI = { mountPanel, face, BACK, sp, wait, esc, sparks, banner, floatText, flash, shake, rays, coins, STAR, chalk, tags, idleChalk, stage, drawBinder,
   openEnhance: (sid, f) => { if (phase !== 'idle' || !eCards().length) return false; openEnhance(sid, f); return true; },
   get st() { return st; }, get phase() { return phase; }, set phase(v) { phase = v; }, get K() { return K; }, save: () => Logic.save(st) };
 }

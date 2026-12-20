@@ -35,7 +35,7 @@ function myCards() {
 let pool = [];
 
 /* ---------- 화면 뼈대 ---------- */
-const root = document.createElement('div'); root.id = 'battle'; root.hidden = true; U.stage.appendChild(root);
+const root = document.createElement('div'); root.id = 'battle'; root.hidden = true; U.stage.appendChild(root); U.mountPanel(root);
 function open() {
   if (U.phase !== 'idle') { U.chalk('카드를 다 정리한 뒤에 대결할 수 있어요'); return; }
   U.phase = 'battle'; root.hidden = false; pool = myCards(); pick = []; drawPrep(); Sfx.play('pick');
@@ -103,7 +103,7 @@ async function startBattle() {
     <div class="btip" id="btip"></div>
     <button type="button" class="close" data-quit aria-label="그만두기">×</button>
   </div>`;
-  drawField(); Sfx.play('box');
+  drawField(); Sfx.play('box'); GameVoice.play('system', 'start');
   await U.wait(500);
   // 대결 시작 효과: 오로라 환영사는 플레이어가 계열을 고른다
   const pre = [];
@@ -212,7 +212,7 @@ async function endBattle() {
   const pack = w === 0 ? f.pack : null;
   st.gold += gold; if (pack !== null) st.packs[pack]++;
   st.stats.battles = st.stats.battles || { w: 0, l: 0, d: 0 }; st.stats.battles[w === 0 ? 'w' : w === 1 ? 'l' : 'd']++;
-  U.save(); U.tags(); saveHabit(bs);
+  U.save(); U.tags(); saveHabit(bs); if (w === 0) GameVoice.play('system', 'win');
   const d = document.createElement('div'); d.className = 'bend ' + (w === 0 ? 'win' : w === 1 ? 'lose' : 'draw');
   d.innerHTML = `<div class="erstamp">${w === 0 ? '승리!' : w === 1 ? '패배…' : '무승부'}</div>
     <div class="fs"><span>나</span><b>${bs.score[0]}</b><i>:</i><b>${bs.score[1]}</b><span>${f.name}</span></div>

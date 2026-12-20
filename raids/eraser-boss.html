@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>지우개 대정령 토벌</title>
 <meta name="claude:search" content="루미나 정령학교 캐릭터로 하는 보스 레이드 게임 프로토타입. 콩불, 휘리, 뭉게, 퐁 중 한 정령을 골라 칠판 위 아레나에서 지우개 대정령의 돌진, 가루 탄막, 쓸기, 내려찍기 패턴을 피하며 싸운다. 장비 없이 조작만으로 하는 2D 탑다운 보스 러시 액션, Eldest Souls 같은 장르.">
+<link rel="stylesheet" href="raid-style.css">
 <style>
 :root{color-scheme:dark;--bg:#132119;--ink:#f6f2e4;--chalk:#e9f2ea;--fire:#ff7a3d;--wind:#5fd08a;--water:#6fb6ff;--gold:#ffd166}
 *{box-sizing:border-box;min-width:0}
@@ -107,6 +108,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </div>
 </div>
 
+<script src="../js/raid-music.js?v=1"></script>
+<script src="../js/voice.js?v=3"></script>
 <script>
 {
 const W=1280,H=720,M=46;
@@ -170,7 +173,7 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').hidden=false;
 
 /* ---------- 화면 맞추기 ---------- */
 const stage=$('stage');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+function fit(){const s=Math.min(920/W,innerWidth/W,innerHeight/H);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
 
 /* ---------- 입력 ---------- */
@@ -200,8 +203,8 @@ addEventListener('keydown',e=>{
   if(AUTO.includes(k)&&(state==='play'||state==='pause')){autoAtk=!autoAtk;localStorage.setItem('autoAtk',autoAtk?'1':'0');if(G)text(G.p.x,G.p.y-40,autoAtk?'자동 공격 켜짐':'자동 공격 꺼짐','#fff',true)}
   if(state!=='play')return;
   if(DODGE.includes(k))onDodgeKey();
-  if(SQ.includes(k)){if(G.p.q>0)notReady('Q',G.p.q);else skillQ()}
-  if(SE.includes(k)){if(G.p.e>0)notReady('W',G.p.e);else skillE()}
+  if(SQ.includes(k)){if(G.p.q>0)notReady('Q',G.p.q);else {GameVoice.play(sel,'skill');skillQ()}}
+  if(SE.includes(k)){if(G.p.e>0)notReady('W',G.p.e);else {GameVoice.play(sel,'skill');skillE()}}
   if(SR.includes(k)){if(G.p.gauge<100&&G.p.awake<=0)notReady('R',0);else awaken()}
 });
 addEventListener('keyup',e=>{keys[keyOf(e)]=false});
@@ -224,7 +227,7 @@ function newGame(){
   G.b={x:W/2,y:230,r:66,hp:4200,max:4200,phase:1,idle:1.6,busy:0,inv:0,last:'',next:'',dash:null,jump:null,shake:0,flash:0};
   G.b.next=pickName();
 }
-function start(){newGame();state='play';$('sel').hidden=true;$('res').hidden=true;$('pause').hidden=true;cv.focus()}
+function start(){GameVoice.play('system','start');newGame();state='play';$('sel').hidden=true;$('res').hidden=true;$('pause').hidden=true;cv.focus()}
 function setPause(v){state=v?'pause':'play';$('pause').hidden=!v}
 $('go').onclick=start;$('again').onclick=start;
 $('change').onclick=()=>{state='select';$('res').hidden=true;$('sel').hidden=false};
@@ -403,7 +406,7 @@ function hurt(d){
   if(p.hp<=0){p.hp=0;endGame(false)}
   return true;
 }
-function endGame(win){if(G.over)return;G.over=true;G.win=win;G.overT=0;banner(win?'토벌 성공!':'쓰러졌다…',win?'#ffd166':'#ff8a7a')}
+function endGame(win){if(G.over)return;if(win){GameVoice.play(sel,'win');}G.over=true;G.win=win;G.overT=0;banner(win?'토벌 성공!':'쓰러졌다…',win?'#ffd166':'#ff8a7a')}
 function showResult(){
   state='result';
   if(window.parent!==window) window.parent.postMessage({type:'lumina-raid-result',win:!!G.win,seconds:G.t,spirit:sel,session:new URLSearchParams(location.search).get('session'),chapter:Number(new URLSearchParams(location.search).get('chapter'))},'*');

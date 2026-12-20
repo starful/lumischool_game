@@ -1,0 +1,12 @@
+:root{--raid-green:#203528;--raid-line:#486451;--raid-gold:#ffd166;--raid-ink:#f6f2e4}
+button:focus-visible,a:focus-visible{outline:3px solid var(--raid-gold);outline-offset:3px}
+h1{color:#ffe0a0}
+@media(max-width:550px){
+  main{padding:12px}
+  .heroCards .heroCard{min-height:0}
+  .heroBody{padding:9px}
+  .heroSkill{font-size:13px}
+  .heroStat{grid-template-columns:40px 1fr;font-size:12px}
+  .balancePanel{padding:12px;overflow:auto}
+  .balancePanel td,.balancePanel th{padding:6px;white-space:nowrap}
+}

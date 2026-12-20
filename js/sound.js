@@ -1,5 +1,6 @@
 /* 효과음: 파일 없이 Web Audio로 만든다. Steam판에서 진짜 효과음 파일로 바꿀 때는 play()만 고치면 된다. */
 window.Sfx = (() => {
+  const SFX_VOLUME = .52;
   let ac = null, on = true;
   try { on = localStorage.getItem('lumina-sound') !== 'off'; } catch (e) {}
   const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (ac.state === 'suspended') ac.resume(); return ac; };
@@ -7,7 +8,7 @@ window.Sfx = (() => {
     const a = ctx(); if (!a) return;
     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
     o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * SFX_VOLUME, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
   }
   function noise(t0, dur, vol = .2, from = 3000, to = 800, q = .8) {
@@ -16,7 +17,7 @@ window.Sfx = (() => {
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
     f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
-    g.gain.setValueAtTime(vol, t); s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(t);
+    g.gain.setValueAtTime(vol * SFX_VOLUME, t); s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(t);
   }
   const S = {
     pick: () => { noise(0, .12, .12, 2000, 1200); tone(520, 0, .1, 'triangle', .08); },
