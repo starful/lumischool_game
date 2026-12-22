@@ -33,3 +33,6 @@ build/
 
 # 이전 그림 백업
 *.backup_*
+
+# 게임에 연결하지 않는 한국어 내레이션 보관본
+/video/pong_tree_hollow_full_episode.mp4

@@ -945,7 +945,7 @@ $('#bSound').onclick = () => { Sfx.toggle(); if (!Sfx.on) GameVoice.stop(); snd(
 const voiceTest = document.createElement('dialog');
 voiceTest.className = 'compactDialog';
 voiceTest.setAttribute('aria-label', '성우 음성 테스트');
-voiceTest.innerHTML = '<h2>성우 음성 테스트</h2><p>버튼을 눌러 목소리를 확인하세요.</p><div class="voiceTests"><button type="button" data-voice="hwiri">휘리 · 로로</button> <button type="button" data-voice="mungge">뭉게 · 서희</button> <button type="button" data-voice="system">공통 · 가을</button></div><p role="status"></p><button type="button" data-close-voice>닫기</button>';
+voiceTest.innerHTML = '<h2>성우 음성 테스트</h2><p>버튼을 눌러 목소리를 확인하세요.</p><p>휘리 · 로로</p><div class="voiceTests"><button type="button" data-voice="hwiri" data-event="enter">등장</button><button type="button" data-voice="hwiri" data-event="skill">스킬</button><button type="button" data-voice="hwiri" data-event="help">도움</button><button type="button" data-voice="hwiri" data-event="hurt">피격</button><button type="button" data-voice="hwiri" data-event="win">승리</button></div><p>뭉게 · 서희</p><div class="voiceTests"><button type="button" data-voice="mungge" data-event="enter">등장</button><button type="button" data-voice="mungge" data-event="skill">스킬</button><button type="button" data-voice="mungge" data-event="help">도움</button><button type="button" data-voice="mungge" data-event="hurt">피격</button><button type="button" data-voice="mungge" data-event="win">승리</button></div><p>공통 · 가을</p><div class="voiceTests"><button type="button" data-voice="system" data-event="select">레이드선택</button><button type="button" data-voice="system" data-event="new">신규획득</button><button type="button" data-voice="system" data-event="enhance">강화성공</button><button type="button" data-voice="system" data-event="start">전투시작</button><button type="button" data-voice="system" data-event="win">승리</button></div><p role="status"></p><button type="button" data-close-voice>닫기</button>';
 voiceTest.style.cssText = 'max-width:min(420px,90vw);padding:22px;border:1px solid #719584;border-radius:16px;background:#263e37;color:#fff1d6;font:16px/1.5 system-ui';
 document.body.appendChild(voiceTest);
 $('#bVoiceTest').onclick = () => { $('#menu').hidden = true; voiceTest.showModal(); };
@@ -955,11 +955,12 @@ voiceTest.addEventListener('click', async e => {
   if (!b.dataset.voice) return;
   const status = voiceTest.querySelector('[role="status"]');
   if (!Sfx.on) { status.textContent = '소리가 꺼져 있어요. 게임의 ♪ 버튼으로 소리를 켜 주세요.'; return; }
-  status.textContent = await GameVoice.preview(b.dataset.voice) ? '재생 중입니다.' : '재생하지 못했습니다. 브라우저 소리 설정을 확인해 주세요.';
+  status.textContent = await GameVoice.preview(b.dataset.voice, b.dataset.event) ? '재생 중입니다.' : '재생하지 못했습니다. 브라우저 소리 설정을 확인해 주세요.';
 });
 voiceTest.addEventListener('close', () => GameVoice.stop());
 
-$('#bMenu').onclick = () => { $('#menu').hidden = !$('#menu').hidden; $('#bReset').textContent = '처음부터 다시'; };
+let resetPending = false;
+$('#bMenu').onclick = () => { resetPending = false; $('#menu').hidden = !$('#menu').hidden; $('#bReset').textContent = '처음부터 다시'; };
 $('#bStats').onclick = () => {
   const s = st.stats, n = s.packs || 1; $('#menu').hidden = true;
   const rows = [['뜯은 팩', s.packs + '개'], ['팩당 캐릭터', (s.chars / n).toFixed(2) + '장 (기대 1.86)'], ['팩당 꽝', (s.junk / n).toFixed(2) + '장 (기대 3.14)'], ...FRAMES.map((f, i) => [`${f} 테두리`, s.frames[i] + '장']), ['반짝이', s.shiny + '장'], ['깔끔하게 찢은 팩', s.mint + '개'], ['판 카드', s.sold + '장'], ['버린 꽝', s.trashed + '장']];
@@ -971,9 +972,9 @@ $('#bCheatG').onclick = () => { st.gold += 10000; tags(); Sfx.play('coin'); floa
 $('#bCheatP').onclick = () => { if (phase !== 'idle') { chalk('카드를 다 정리한 뒤에 받을 수 있어요'); return; } st.packs = st.packs.map(n => n + 3); tags(); Sfx.play('box'); idleChalk(); };
 $('#bCheatS').onclick = () => { st.dust += 500; tags(); Sfx.play('coin'); };
 $('#bReset').onclick = () => {
-  if (phase !== 'idle') { $('#bReset').textContent = '카드를 다 정리한 뒤에 할 수 있어요'; return; }
-  if ($('#bReset').textContent !== '정말 처음부터? 한 번 더 누르기') { $('#bReset').textContent = '정말 처음부터? 한 번 더 누르기'; return; }
-  st = Logic.fresh(); $('#menu').hidden = true; tags(); chalk('골드 2,000으로 새로 시작해요');
+  if (phase !== 'idle') { resetPending = false; $('#bReset').textContent = '카드를 다 정리한 뒤에 할 수 있어요'; return; }
+  if (!resetPending) { resetPending = true; $('#bReset').textContent = '정말 처음부터? 한 번 더 누르기'; return; }
+  resetPending = false; st = Logic.fresh(); $('#menu').hidden = true; tags(); chalk('골드 2,000으로 새로 시작해요');
 };
 
 // 작은 화면에서는 대화상자를 무대의 확대 비율에서 분리한다.

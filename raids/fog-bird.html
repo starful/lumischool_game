@@ -1,4 +1,7 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>안개 속의 새</title>
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<script src="../js/messages.js"></script>
+<script src="../js/i18n.js?v=multilingual1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>안개 속의 새</title>
 <link rel="stylesheet" href="raid-style.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#13272a;color:#f3f2df;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:16px}header,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{margin:0;font-size:clamp(26px,4vw,40px)}small,a{color:#b8d5c6}button{font:inherit;border:1px solid #719584;border-radius:12px;background:#29473e;color:#f6edce;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{border-color:#ffdc83;background:#526348}button:focus-visible{outline:3px solid #ffdc83}canvas{width:100%;display:block;border:1px solid #688779;border-radius:18px;touch-action:none}.bar{padding:12px 0}.pill{background:#29473e;border-radius:20px;padding:5px 14px}#start,#wind{background:#e2c77e;color:#263326;font-weight:bold}button:disabled{opacity:.5;cursor:default}.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}.pad button{padding:7px;touch-action:none}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}p{margin:6px 0;color:#b4cfc2}#status{color:#ffe0a0;min-height:26px}
@@ -81,7 +84,7 @@ body.selecting header{align-items:center}
 </main>
 <div id="balanceBox" class="balanceBox" hidden><section class="balancePanel"><h2>미로 밸런스 확인</h2><p>같은 미로 100개에서 정령별 자동 탐색 결과를 비교해요.</p><div id="balanceTable"></div><p>항목별 유리한 최고값은 파랑, 불리한 최저값은 빨강이에요. 스킬 사용은 적을수록, 탐색 칸은 많을수록 유리하게 표시해요. 나머지는 중립색이에요. 아래 숫자는 평균과의 차이예요. 자동 탐색은 봇의 근사 결과입니다.</p><button id="rerun">다시 돌리기</button> <button id="closeBal">닫기</button></section></div>
 <script src="../js/raid-music.js?v=1"></script>
-<script src="../js/voice.js?v=3"></script>
+<script src="../js/voice.js?v=multilingual1"></script>
 <script>
 const c=document.querySelector('#game'),g=c.getContext('2d'),$=s=>document.querySelector(s);
 const N=19,M=11,S=44,X=62,Y=38,dirs=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -222,7 +225,7 @@ function draw(){
  circle(-2,0,10,'#f4cf70');circle(5,-6,8,'#ffe496');
  g.fillStyle='#c59143';g.beginPath();g.ellipse(-7,0,7,4,Math.sin(last/180)*.3,0,Math.PI*2);g.fill();
  circle(8,-8,2,'#352d25');g.fillStyle='#ed9d46';g.beginPath();g.moveTo(12,-6);g.lineTo(18,-3);g.lineTo(12,-1);g.fill();g.restore();
- g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle='#fff1c6';g.fillText(rescued?'동행':'새 구출',bx,by+26);g.textAlign='start';
+ g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle='#fff1c6';g.fillText(LuminaI18n.t(rescued?'동행':'새 구출'),bx,by+26);g.textAlign='start';
  let [x,y]=visual||xy(pos);
  if(routeTime>0&&route.length){
   g.strokeStyle='#f9d67d';g.lineWidth=5;g.beginPath();
@@ -241,7 +244,7 @@ function draw(){
   g.scale(face*(1+Math.abs(stride)*.018),1-Math.abs(stride)*.025);
   g.drawImage(im,-w/2,-h,w,h);g.restore();
  }else circle(x,y,15,'#a58d7d');
- if(state==='done'){g.fillStyle='rgba(15,34,28,.92)';g.fillRect(180,175,600,190);g.textAlign='center';g.fillStyle='#ffe4a0';g.font='bold 32px system-ui';g.fillText(state==='ready'?'':'새 구출 성공!',480,237);g.font='19px system-ui';g.fillStyle='#d8ebdc';g.fillText(state==='ready'?'시작 버튼을 눌러 길을 탐색하세요.':Math.round(elapsed)+'초 · '+steps+'걸음 · 다시 도전해 보세요.',480,285);g.textAlign='start'}
+ if(state==='done'){g.fillStyle='rgba(15,34,28,.92)';g.fillRect(180,175,600,190);g.textAlign='center';g.fillStyle='#ffe4a0';g.font='bold 32px system-ui';g.fillText(LuminaI18n.t(state==='ready'?'':'새 구출 성공!'),480,237);g.font='19px system-ui';g.fillStyle='#d8ebdc';g.fillText(LuminaI18n.t(state==='ready'?'시작 버튼을 눌러 길을 탐색하세요.':Math.round(elapsed)+'초 · '+steps+'걸음 · 다시 도전해 보세요.'),480,285);g.textAlign='start'}
  $('#phase').textContent=({ready:themes[hero].name,search:rescued?'골인점으로 이동':'어린 새 찾기',return:'골인점 찾기',done:'골인 완료'})[state];
  $('#clock').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
  $('#steps').textContent='이동 '+steps;$('#energy').textContent=hero==='kongbul'&&wallUsed?'벽 열기 사용 완료':cd>0?'스킬 '+cd.toFixed(1)+'초':'스킬 준비';$('#wind').disabled=!['search','return'].includes(state)||cd>0||(hero==='kongbul'&&wallUsed);$('#status').textContent=message||'어린 새를 먼저 구한 뒤 골인점에 도착하세요.';
@@ -395,7 +398,7 @@ function reportRaidWin() {
   document.head.appendChild(style);
   const mark = () => document.querySelectorAll('[data-hero], button.pick[data-id], button.card[data-k]').forEach(el => {
     const id = el.dataset.hero || el.dataset.id || el.dataset.k;
-    const label = owned.has(id) ? '보유 정령' : '학교 지원';
+    const label = LuminaI18n.t(owned.has(id) ? '보유 정령' : '학교 지원');
     if (el.getAttribute('data-collection-label') !== label) el.setAttribute('data-collection-label', label);
   });
   document.querySelectorAll('header a').forEach(a => { a.hidden = true; });

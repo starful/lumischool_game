@@ -39,7 +39,7 @@ const ctx = { console, Math, localStorage: {
   getItem:k => memory.get(k) || null, setItem:(k,v) => memory.set(k,v)
 }};
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data.js','logic.js','battle-core.js'])
+for (const f of ['data.js','logic.js','battle-core.js','story.js','story-locales.js'])
   vm.runInContext(read('js/' + f), ctx, { filename:f });
 const assets = new Set();
 function walk(x) {
@@ -47,10 +47,29 @@ function walk(x) {
   else if (x && typeof x === 'object') Object.values(x).forEach(walk);
 }
 walk(ctx.GD); assets.forEach(exists);
-for (const f of ['video/school_teaser.mp4','video/pong_intro.mp4','video/pong_episode01.mp4',
+for (const f of ['video/school_teaser.mp4','video/pong_intro.mp4',
   ...['desk','school','story','battle','raid','theme_pong'].map(x => 'audio/bgm/' + x + '.mp3'),
   ...['pong','hwiri','mungge'].flatMap(x => ['idle','attack','skill'].map(p => 'raids/sprites/' + x + '-battle-' + p + '.png')),
   'raids/sprites/forest-battle-scene.png']) exists(f);
+// Check the localized media and the paragraph boundaries used by the reader.
+const films = new Set(['video/school_teaser.mp4']);
+for (const [id, chapters] of Object.entries(ctx.STORY.books)) {
+  for (const lang of ['en','ja','zh-CN']) {
+    const translated = ctx.LuminaStories[lang][id];
+    assert.equal(translated.length, chapters.length, lang + '/' + id);
+    chapters.forEach((ch, i) => {
+      assert.equal(translated[i].p.length, ch.p.length, lang + '/' + id + '/' + (i+1));
+      if (ch.video) films.add(ch.video);
+    });
+  }
+}
+const voices = new Set(Array.from(read('js/voice.js').matchAll(/"([^"]+?\.wav)"/g), m => m[1]));
+assert(voices.size > 0, '음성 경로 없음');
+for (const prefix of ['', 'en/', 'ja/', 'zh-CN/']) {
+  for (const f of voices) exists('audio/voices/' + prefix + f);
+  for (const f of films) exists(f.replace('video/', 'video/' + prefix));
+}
+console.log('언어별 경로 확인 · 음성 ' + voices.size + '개, 영상 ' + films.size + '개');
 const fresh = ctx.Logic.fresh();
 const pack = ctx.Logic.openPack(false, 'pong');
 assert.equal(pack.length, 5); assert(pack.some(c => c.sid === 'pong'));
@@ -64,7 +83,7 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
   const document = { querySelector:() => null,
     createElement:() => ({ querySelector:s => s === 'iframe' ? frame : s === '.raidBar span' ? label : button, remove(){} }),
     body:{appendChild(){}} };
-  const mock = { $:() => ({}), document, crypto:require('crypto').webcrypto, ensure:() => state,
+  const mock = { books:ctx.STORY.books, $:() => ({}), document, crypto:require('crypto').webcrypto, ensure:() => state,
     U:{tags(){}}, Logic:{save:() => saves++},
     window:{addEventListener:(t,f) => listener=f, removeEventListener(){}} };
   vm.createContext(mock); vm.runInContext(code + '\nopenRaid(' + chapter + ');', mock);

@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko"><head><meta charset="utf-8">
+<script src="../js/messages.js"></script>
+<script src="../js/i18n.js?v=multilingual1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>작은 먼지구름 · 정령 사냥</title>
 <link rel="stylesheet" href="raid-style.css">
 <style>
@@ -492,7 +495,7 @@ main{width:min(920px,100%);margin-inline:auto;padding-inline:18px}
 <div id="balanceResults"></div>
 </dialog>
 <script src="../js/raid-music.js?v=1"></script>
-<script src="../js/voice.js?v=3"></script>
+<script src="../js/voice.js?v=multilingual1"></script>
 <script>
 const $=s=>document.querySelector(s);
 const heroes={
@@ -980,7 +983,7 @@ function reportRaidWin() {
   document.head.appendChild(style);
   const mark = () => document.querySelectorAll('[data-hero], button.pick[data-id], button.card[data-k]').forEach(el => {
     const id = el.dataset.hero || el.dataset.id || el.dataset.k;
-    const label = owned.has(id) ? '보유 정령' : '학교 지원';
+    const label = LuminaI18n.t(owned.has(id) ? '보유 정령' : '학교 지원');
     if (el.getAttribute('data-collection-label') !== label) el.setAttribute('data-collection-label', label);
   });
   document.querySelectorAll('header a').forEach(a => { a.hidden = true; });

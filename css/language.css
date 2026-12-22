@@ -1,0 +1,58 @@
+.languagePicker{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#2d3a6b;color:#fffbea;border-radius:10px;padding:6px 12px;font:600 15px system-ui,sans-serif}
+.languagePicker select{min-height:36px;padding:4px 8px;background:#fffbea;color:#23335a;border:1px solid #ecd392;border-radius:8px;font:inherit;cursor:pointer}
+#compactHome .languagePicker{margin:10px auto;max-width:320px}
+html:lang(en) .slotbox.o::before{content:'Rival'}
+html:lang(en) .slotbox.p::before{content:'You'}
+html:lang(ja) .slotbox.o::before{content:'相手'}
+html:lang(ja) .slotbox.p::before{content:'自分'}
+html:lang(zh) .slotbox.o::before{content:'对手'}
+html:lang(zh) .slotbox.p::before{content:'我方'}
+html:lang(en) .chip{font-size:17px}
+html:lang(en) #hint{font:600 21px/1.25 system-ui,sans-serif}
+html:lang(en) #tabs button{font-size:14px}
+html:not(:lang(ko)) .compact-nav button{overflow-wrap:anywhere;font-size:15px}
+
+/* Storybook typography, with room for long titles and clues. */
+#storyView .text { overflow-y:auto; }
+#storyView .text > * { flex-shrink:0; }
+#storyView .searchnotes { min-height:3em; flex-shrink:1; }
+#storyView .erbtns { flex-wrap:wrap; justify-content:center; }
+#storyView .erbtns button, #storyView .casechoices button { max-width:100%; height:auto; min-height:42px; white-space:normal; }
+#storyView .sbtoc { overflow:auto; }
+#storyView .sbdone { overflow:auto; justify-content:safe center; }
+#storyView .ch span { min-width:0; overflow-wrap:anywhere; }
+html:not(:lang(ko)) #storyView { font-family:system-ui,sans-serif; }
+html:not(:lang(ko)) #storyView .sbread p { font:19px/1.58 system-ui,sans-serif; }
+html:lang(en) #storyView .sbread p { font:20px/1.45 Georgia,serif; }
+html:not(:lang(ko)) #storyView .ch span { font-size:17px; font-weight:600; }
+html:not(:lang(ko)) #storyView .sbread h2 { font-size:26px; font-weight:650; padding-right:150px; }
+html:not(:lang(ko)) #storyView .sbread h2 small { font-size:15px; margin-bottom:5px; }
+html:not(:lang(ko)) #storyView .pgnav button { font:600 16px system-ui,sans-serif; padding:6px; }
+html:lang(en) .sbread .scene.fb::after { content:'Illustration coming soon'; }
+html:lang(ja) .sbread .scene.fb::after { content:'挿絵を準備中'; }
+html:lang(zh) .sbread .scene.fb::after { content:'插图准备中'; }
+.compact-ui #storyView .sbtabs { padding-right:0; gap:4px; }
+.compact-ui #storyView .sbtabs button { font-size:15px; padding:8px; }
+.compact-ui #storyView .storyhead h2 { font-size:21px; }
+.compact-ui #storyView .storyhead small { display:block; }
+.compact-ui #storyView .ch { display:grid; grid-template-columns:32px 1fr; gap:4px 10px; }
+.compact-ui #storyView .ch b { grid-row:span 2; width:32px; height:32px; }
+.compact-ui #storyView .sk { justify-self:start; }
+.compact-ui #storyView .sbread h2 { padding-right:0; font-size:22px; }
+.compact-ui #storyView .sbread p { font-size:18px; }
+.compact-ui #storyView .searchscene { min-height:285px; }
+.compact-ui #storyView .searchmark { font-size:13px; padding:5px 7px; min-height:34px; }
+.compact-ui #storyView [data-search="board"] { left:auto!important; right:3px; transform:translateY(-50%); }
+.compact-ui #storyView .pgnav { display:grid; grid-template-columns:1fr auto 1fr; }
+.compact-ui #storyView .pgnav button { min-width:0; white-space:normal; padding:4px; }
+.compact-ui #storyView .sdstamp { font-size:24px; padding:5px 10px; }
+.compact-ui #storyView .sbdone h2 { font-size:22px; }
+.compact-ui #storyView .erbtns { max-width:100%; }
+.compact-ui #storyView .sdstamp { animation:none; transform:rotate(-2deg); max-width:94%; box-sizing:border-box; }
+.compact-ui #storyView .erbtns button { flex:1 1 135px; font-size:16px; padding:8px; }
+.compact-ui #storyView .sbdone .rw li { font-size:16px; }
+.compact-ui #storyView .pgnav button { overflow-wrap:anywhere; }
+@media (max-width:360px) {
+  .compact-ui #storyView .pgnav { grid-template-columns:1fr 1fr; }
+  .compact-ui #storyView .pgnav span { grid-row:1; grid-column:1/-1; }
+}

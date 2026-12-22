@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="../js/messages.js"></script>
+<script src="../js/i18n.js?v=multilingual1"></script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>지우개 대정령 토벌</title>
 <meta name="claude:search" content="루미나 정령학교 캐릭터로 하는 보스 레이드 게임 프로토타입. 콩불, 휘리, 뭉게, 퐁 중 한 정령을 골라 칠판 위 아레나에서 지우개 대정령의 돌진, 가루 탄막, 쓸기, 내려찍기 패턴을 피하며 싸운다. 장비 없이 조작만으로 하는 2D 탑다운 보스 러시 액션, Eldest Souls 같은 장르.">
@@ -33,7 +36,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 <style>
 .cards{display:flex;gap:14px}
-#sel{gap:8px}#sel h1{font-size:44px}
+#sel{gap:8px}#sel h1{font-size:44px}html:lang(zh) #sel h1{flex:none;font-size:40px;line-height:1.3;padding:4px 10px}
 .card{width:280px;background:#203528;border:3px solid #2f4a3a;border-radius:18px;padding:0 0 14px;color:var(--ink);text-align:left;overflow:hidden;display:flex;flex-direction:column}
 .card[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent),0 10px 30px rgba(0,0,0,.4);transform:translateY(-6px)}
 .card .pic{height:104px;background:color-mix(in srgb,var(--c) 30%,#1a2a20);position:relative}
@@ -109,7 +112,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </div>
 
 <script src="../js/raid-music.js?v=1"></script>
-<script src="../js/voice.js?v=3"></script>
+<script src="../js/voice.js?v=multilingual1"></script>
 <script>
 {
 const W=1280,H=720,M=46;
@@ -160,7 +163,7 @@ let sel='kongbul';
 function renderCards(){
   $('cards').innerHTML=Object.entries(CLS).map(([k,c])=>`
   <button type="button" class="card" data-k="${k}" aria-pressed="${k===sel}" style="--c:${c.c}">
-    <div class="pic"><b>${c.name[0]}</b><img src="${ART[k].img}" alt="${c.name}" style="object-position:50% ${ART[k].pos}%" onerror="this.remove()"><span class="el">${c.el}</span></div>
+    <div class="pic"><b>${LuminaI18n.t(c.name)[0]}</b><img src="${ART[k].img}" alt="${c.name}" style="object-position:50% ${ART[k].pos}%" onerror="this.remove()"><span class="el">${c.el}</span></div>
     <h3>${c.name}</h3><p class="role">${c.role}</p>
     ${['공격','기동','방어'].map((n,i)=>`<div class="stat">${n}<i style="--v:${c.st[i]*20}%"></i></div>`).join('')}
     <ul>${c.keys.map(([a,b],i)=>`<li><kbd>${a}</kbd>${b}${i===2?` <small class="cd">쿨 ${c.cd.q}초</small>`:i===3?` <small class="cd">쿨 ${c.cd.e}초</small>`:''}</li>`).join('')}</ul>
@@ -694,8 +697,8 @@ function makeBoard(){
   g.fillStyle=gr;g.fillRect(M-14,M-14,W-2*M+28,H-2*M+28);
   for(let i=0;i<90;i++){g.globalAlpha=rnd(.015,.05);g.fillStyle='#fff';g.beginPath();g.ellipse(rnd(M,W-M),rnd(M,H-M),rnd(30,160),rnd(8,40),rnd(0,3),0,7);g.fill()}
   g.globalAlpha=.14;g.strokeStyle='#fff';g.lineWidth=2;g.font='34px Gaegu';g.fillStyle='#fff';
-  g.fillText('정령학 실습 — 폭주 정령 진정시키기',M+30,M+60);
-  g.fillText('★ 장판 보면 피하기!',W-M-330,H-M-30);
+  g.fillText(LuminaI18n.t('정령학 실습 — 폭주 정령 진정시키기'),M+30,M+60);
+  g.fillText(LuminaI18n.t('★ 장판 보면 피하기!'),W-M-330,H-M-30);
   g.beginPath();g.arc(W/2,H/2,190,0,7);g.stroke();
   g.globalAlpha=1;g.fillStyle='#4e3019';g.fillRect(M+60,H-M+10,W-2*M-120,12);
   g.fillStyle='#f4f1e6';g.fillRect(M+120,H-M+6,46,8);g.fillStyle='#ffd3d3';g.fillRect(M+180,H-M+6,30,8);
@@ -727,7 +730,7 @@ function draw(){
   {const b=G.b,t=aimPt();if(!G.over){ctx.save();ctx.strokeStyle=CLS[sel].c;ctx.globalAlpha=.55;ctx.lineWidth=3;ctx.setLineDash([10,10]);ctx.lineDashOffset=-G.t*30;ctx.beginPath();ctx.arc(t.x,t.y,b.r+22,0,7);ctx.stroke();ctx.restore()}}
   drawPlayer();
   for(const f of G.fx)drawFx(f);
-  for(const t of G.texts){const k=t.t/(t.big?1.1:.7);ctx.globalAlpha=1-k;ctx.fillStyle=t.c;ctx.font=(t.big?'30px':'22px')+' Jua';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.strokeText(t.s,t.x,t.y-k*30);ctx.fillText(t.s,t.x,t.y-k*30);ctx.globalAlpha=1}
+  for(const t of G.texts){const k=t.t/(t.big?1.1:.7);ctx.globalAlpha=1-k;ctx.fillStyle=t.c;ctx.font=(t.big?'30px':'22px')+' Jua';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.strokeText(LuminaI18n.t(t.s),t.x,t.y-k*30);ctx.fillText(LuminaI18n.t(t.s),t.x,t.y-k*30);ctx.globalAlpha=1}
   ctx.restore();
   drawHud();
 }
@@ -783,7 +786,7 @@ function drawPlayer(){
   const img=IM[sel+(p.awake>0?'awake':'img')];
   ctx.fillStyle=c.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r+3,0,7);ctx.fill();
   if(ok(img))drawImgCircle(img,p.x,p.y,p.r,p.awake>0?ART[sel].apos:ART[sel].pos);
-  else{ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.fillStyle='#14201a';ctx.font='24px Jua';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.name[0],p.x,p.y+1);ctx.textBaseline='alphabetic'}
+  else{ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.fillStyle='#14201a';ctx.font='24px Jua';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(LuminaI18n.t(c.name)[0],p.x,p.y+1);ctx.textBaseline='alphabetic'}
   // 발밑 점이 장판 경계 안에 들어가면 피격 대상이 된다.
   ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#24382b';ctx.lineWidth=1.5;ctx.stroke();
   if(p.block){ctx.strokeStyle='rgba(169,214,255,.95)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.x,p.y,p.r+12,0,7);ctx.stroke();ctx.fillStyle='rgba(169,214,255,.18)';ctx.fill()}
@@ -805,15 +808,15 @@ function drawHud(){
   ctx.textAlign='left';
   // 보스 체력
   const bw=640,bx=(W-bw)/2;
-  ctx.font='22px Jua';ctx.fillStyle='#fff';ctx.fillText('지우개 대정령'+(b.phase===2?'  · 2페이즈':''),bx,24);
+  ctx.font='22px Jua';ctx.fillStyle='#fff';ctx.fillText(LuminaI18n.t('지우개 대정령'+(b.phase===2?'  · 2페이즈':'')),bx,24);
   ctx.textAlign='right';ctx.fillText(Math.ceil(b.hp)+' / '+b.max,bx+bw,24);ctx.textAlign='left';
   bar(bx,32,bw,16,b.hp/b.max,b.phase===2?'#ff6b5b':'#ff9a5c');
   ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(bx+bw/2-1,30,2,20);
-  if(sel==='mungge'&&b.next&&!G.over){ctx.font='18px Jua';ctx.fillStyle='#a9d6ff';ctx.textAlign='center';ctx.fillText('☁ 다음 패턴: '+PAT[b.next].name,W/2,72);ctx.textAlign='left'}
+  if(sel==='mungge'&&b.next&&!G.over){ctx.font='18px Jua';ctx.fillStyle='#a9d6ff';ctx.textAlign='center';ctx.fillText(LuminaI18n.t('☁ 다음 패턴: '+PAT[b.next].name),W/2,72);ctx.textAlign='left'}
   // 시간
-  ctx.font='20px Jua';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(G.t.toFixed(1)+'초',M+6,30);
+  ctx.font='20px Jua';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(LuminaI18n.t(G.t.toFixed(1)+'초'),M+6,30);
   // 배너
-  if(G.banner){const t=G.banner.t,a=t<.2?t/.2:t>1.4?1-(t-1.4)/.4:1;ctx.globalAlpha=clamp(a,0,1);ctx.font='40px Jua';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.strokeText(G.banner.s,W/2,sel==='mungge'?118:108);ctx.fillStyle=G.banner.c;ctx.fillText(G.banner.s,W/2,sel==='mungge'?118:108);ctx.globalAlpha=1;ctx.textAlign='left'}
+  if(G.banner){const t=G.banner.t,a=t<.2?t/.2:t>1.4?1-(t-1.4)/.4:1;ctx.globalAlpha=clamp(a,0,1);ctx.font='40px Jua';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.strokeText(LuminaI18n.t(G.banner.s),W/2,sel==='mungge'?118:108);ctx.fillStyle=G.banner.c;ctx.fillText(LuminaI18n.t(G.banner.s),W/2,sel==='mungge'?118:108);ctx.globalAlpha=1;ctx.textAlign='left'}
   // 각성 그림
   if(G.splash>0){const img=IM[sel+'awake'];if(ok(img)){const k=G.splash/1.4,a=k>.8?(1-k)/.2:k/.8;ctx.save();ctx.globalAlpha=clamp(a,0,1)*.95;const hh=420,ww=hh*img.naturalWidth/img.naturalHeight;ctx.drawImage(img,W-ww-60+(1-k)*-40,H/2-hh/2,ww,hh);ctx.restore()}}
   // 내 정보
@@ -822,8 +825,8 @@ function drawHud(){
   ctx.fillStyle=c.c;ctx.beginPath();ctx.arc(px+48,py+48,36,0,7);ctx.fill();
   const im=IM[sel+(p.awake>0?'awake':'img')];
   if(ok(im))drawImgCircle(im,px+48,py+48,32,p.awake>0?ART[sel].apos:ART[sel].pos);
-  else{ctx.fillStyle='#14201a';ctx.font='30px Jua';ctx.textAlign='center';ctx.fillText(c.name[0],px+48,py+58);ctx.textAlign='left'}
-  ctx.font='20px Jua';ctx.fillStyle='#fff';ctx.fillText(c.name,px+96,py+26);
+  else{ctx.fillStyle='#14201a';ctx.font='30px Jua';ctx.textAlign='center';ctx.fillText(LuminaI18n.t(c.name)[0],px+48,py+58);ctx.textAlign='left'}
+  ctx.font='20px Jua';ctx.fillStyle='#fff';ctx.fillText(LuminaI18n.t(c.name),px+96,py+26);
   ctx.font='16px Jua';ctx.fillStyle='rgba(255,255,255,.75)';ctx.textAlign='right';ctx.fillText(Math.ceil(p.hp)+' / '+p.max,px+344,py+26);ctx.textAlign='left';
   bar(px+96,py+34,248,14,p.hp/p.max,p.hp/p.max<.3?'#ff6b6b':'#7be08f');
   if(sel==='hwiri'){for(let i=0;i<3;i++){const f=i<p.charges?1:i===p.charges?p.chT/1.4:0;bar(px+96+i*84,py+54,78,8,f,'#c9f5d6')}}
@@ -832,11 +835,11 @@ function drawHud(){
   else bar(px+96,py+54,248,8,p.dcd>0?1-p.dcd/.55:1,'#ffcf9e');
   if(sel==='kongbul'||sel==='hwiri'||sel==='mungge'){
     const label=sel==='kongbul'?'연타 '+p.chain+'/5':sel==='hwiri'?'가속 '+p.flowShots+'발':'방어 충전 '+p.guardCharge+'/2';
-    ctx.font='14px Jua';ctx.fillStyle=c.c;ctx.textAlign='right';ctx.fillText(label,px+344,py+67);ctx.textAlign='left';
+    ctx.font='14px Jua';ctx.fillStyle=c.c;ctx.textAlign='right';ctx.fillText(LuminaI18n.t(label),px+344,py+67);ctx.textAlign='left';
   }
   const gv=p.awake>0?p.awake/(sel==='mungge'?6:8):p.gauge/100;
   bar(px+96,py+70,248,12,gv,p.gauge>=100||p.awake>0?(Math.floor(G.t*4)%2?'#ffd166':'#ffe9a8'):'#d9b24c');
-  ctx.font='13px Jua';ctx.fillStyle='#14201a';ctx.fillText(p.awake>0?'각성 중':p.gauge>=100?'R 각성 가능!':'각성',px+104,py+80.5);
+  ctx.font='13px Jua';ctx.fillStyle='#14201a';ctx.fillText(LuminaI18n.t(p.awake>0?'각성 중':p.gauge>=100?'R 각성 가능!':'각성'),px+104,py+80.5);
   // 스킬 칸
   // 스킬 칸: 어두운 부분 = 남은 쿨타임, 가운데 숫자 = 남은 초
   const eLeft=sel==='hwiri'?(p.charges>0?0:1.4-p.chT):sel==='mungge'?0:p.dcd;
@@ -862,9 +865,9 @@ function drawHud(){
       ctx.font='13px Jua';ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillText(s.key,x+12,sy+16);
     }else{
       ctx.fillStyle=ready?'#fff':'rgba(255,255,255,.6)';ctx.font='20px Jua';ctx.fillText(s.key,x+32,sy+30);
-      ctx.font='13px Jua';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(s.lab.slice(0,6),x+32,sy+52);
+      ctx.font='13px Jua';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(LuminaI18n.t(s.lab),x+32,sy+52,60);
     }
-    if(s.sub){ctx.font='12px Jua';ctx.fillStyle='#c9f5d6';ctx.textAlign='right';ctx.fillText(s.sub,x+60,sy+15)}
+    if(s.sub){ctx.font='12px Jua';ctx.fillStyle='#c9f5d6';ctx.textAlign='right';ctx.fillText(LuminaI18n.t(s.sub),x+60,sy+15)}
     if(s.pct){ctx.font='12px Jua';ctx.fillStyle='#ffd166';ctx.textAlign='right';ctx.fillText(s.pct,x+60,sy+15)}
   });
   ctx.textAlign='left';
@@ -891,7 +894,7 @@ requestAnimationFrame(loop);
   document.head.appendChild(style);
   const mark = () => document.querySelectorAll('[data-hero], button.pick[data-id], button.card[data-k]').forEach(el => {
     const id = el.dataset.hero || el.dataset.id || el.dataset.k;
-    const label = owned.has(id) ? '보유 정령' : '학교 지원';
+    const label = LuminaI18n.t(owned.has(id) ? '보유 정령' : '학교 지원');
     if (el.getAttribute('data-collection-label') !== label) el.setAttribute('data-collection-label', label);
   });
   document.querySelectorAll('header a, .raidHomeLink').forEach(a => { a.hidden = true; });

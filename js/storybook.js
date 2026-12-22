@@ -7,6 +7,33 @@ window.Book = (() => {
   const U = window.UI, { SPIRITS, ITEMS, FRAMES } = GD, { INFO, books, BINDER_REWARD, nextUnlockPacks } = STORY;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const st = () => U.st, sp = U.sp, esc = U.esc;
+  // Localize before pagination. Keep IDs, rewards, media and puzzle positions in the original book.
+  function chapter(sid, index) {
+    const source = books[sid][index];
+    const copy = window.LuminaStories?.[LuminaI18n.language]?.[sid]?.[index];
+    return copy && copy.p.length === source.p.length ? { ...source, t:copy.t, place:copy.place, p:copy.p } : source;
+  }
+
+  // The reader renders whole pages and is excluded from the live desk observer.
+  function renderPage(html) {
+    const view = $('#storyView');
+    view.innerHTML = html;
+    if (LuminaI18n.language !== 'ko') {
+      const walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.parentElement.hasAttribute('data-prose')) node.data = LuminaI18n.t(node.data);
+      }
+      view.querySelectorAll('[alt],[aria-label]').forEach(el => {
+        for (const attr of ['alt','aria-label']) {
+          if (el.hasAttribute(attr)) el.setAttribute(attr, LuminaI18n.t(el.getAttribute(attr)));
+        }
+      });
+    }
+    const book = view.closest('.modal');
+    if (book) book.scrollTop = 0;
+  }
+
   const SERIES_OF = s => s.rank <= 4 ? 0 : s.rank <= 7 ? 1 : 2;   // 정령 서열에 맞는 팩 시리즈
   const COVER = { 자연: '#3f8a4d', 물: '#3f7fc4', 불: '#d0573f' }, COVER_IMG = { 자연: 'img/covers/nature.png', 물: 'img/covers/water.png', 불: 'img/covers/fire.png' };
 
@@ -28,7 +55,7 @@ window.Book = (() => {
 
   /* ---------- 장면 그림: img/story/<정령>_<편>.png 가 있으면 쓰고, 없으면 카드 그림 ---------- */
   function sceneImg(sid, n) {
-    const s = sp(sid), ch = books[sid][n - 1], [img, pos] = ch.fb === 'awake' ? s.awake : ch.fb === 'shiny' ? s.shiny : s.img;
+    const s = sp(sid), ch = chapter(sid, n - 1), [img, pos] = ch.fb === 'awake' ? s.awake : ch.fb === 'shiny' ? s.shiny : s.img;
     const file = `img/story/${sid}_${String(n).padStart(2, '0')}.${sid === 'hwiri' || sid === 'mungge' ? 'webp' : 'png'}`;
     return `<img src="${file}" alt="" data-fb="${img}" data-pos="${pos}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.style.objectPosition='center '+this.dataset.pos+'%';this.dataset.fb='';this.parentNode.classList.add('fb')}">`;
   }
@@ -38,7 +65,8 @@ window.Book = (() => {
   function drawToc(sid = cur.sid) {
     cur.sid = sid; cur.view = 'toc'; ensure(); window.Bgm?.refresh();
     const tabs = ['pong','hwiri','mungge'].map(id => sp(id)).filter(s => s && books[s.id]).map(s => `<button type="button" data-bk="${s.id}" aria-pressed="${s.id === sid}" ${books[s.id] ? '' : 'disabled'}>${esc(s.name)}</button>`).join('');
-    const list = books[sid].map((ch, i) => {
+    const list = books[sid].map((_, i) => {
+      const ch = chapter(sid, i);
       const n = i + 1, x = state(sid, n);
       const tag = x.k === 'read' ? '<em class="sk read">다 읽음</em>' : x.k === 'open' ? '<em class="sk new">새 이야기</em>' : x.k === 'wait' ? `<em class="sk wait">팩 ${x.need}개 더 뜯으면 열려요</em>` : '<em class="sk lock">앞 편을 먼저</em>';
       return `<button type="button" class="ch ${x.k}" data-ch="${n}" ${x.k === 'read' || x.k === 'open' ? '' : 'disabled'}><b>${n}</b><span>${esc(ch.t)}<small>${esc(ch.place)}</small></span>${tag}</button>`;
@@ -47,17 +75,17 @@ window.Book = (() => {
     const portrait = sid === 'pong' ? '<img class="stportrait" src="img/extra/pong_portrait.png" alt="퐁 초상화">' : `<img class="stportrait" src="${sp(sid).img[0]}" alt="${esc(sp(sid).name)} 초상화" style="object-position:center ${sp(sid).img[1]}%">`;
     const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
     const videos = `<div class="storyMedia"><button type="button" data-video="video/school_teaser.mp4">${playIcon}학교 티저</button>
-      <button type="button" data-video="${sid === 'pong' ? 'video/pong_01_motion.mp4' : 'video/'+sid+(['hwiri','mungge'].includes(sid) ? '_storybook.mp4' : '_intro.mp4')}">${playIcon}이야기 영상</button></div>`;
-    $('#storyView').innerHTML = `<div class="sbtabs">${tabs}</div><div class="sbtoc"><div class="storyhead">${portrait}<h2>${esc(sp(sid).name)}의 이야기 <small>${read} / ${books[sid].length}편</small></h2>${videos}</div><div class="chs">${list}</div><p class="sbnote">다음 편은 앞 편을 읽고 카드팩을 ${nextUnlockPacks}개 더 뜯으면 열려요. 카드 운과는 상관없어요.</p></div>`;
+      <button type="button" data-video="${sid === 'pong' ? 'video/pong_tree_hollow_breeze.mp4' : 'video/'+sid+(['hwiri','mungge'].includes(sid) ? '_storybook.mp4' : '_intro.mp4')}">${playIcon}이야기 영상</button></div>`;
+    renderPage(`<div class="sbtabs">${tabs}</div><div class="sbtoc"><div class="storyhead">${portrait}<h2>${esc(sp(sid).name)}의 이야기 <small>${read} / ${books[sid].length}${LuminaI18n.language === 'ko' ? '편' : ''}</small></h2>${videos}</div><div class="chs">${list}</div><p class="sbnote">다음 편은 앞 편을 읽고 카드팩을 ${nextUnlockPacks}개 더 뜯으면 열려요. 카드 운과는 상관없어요.</p></div>`);
   }
   /* ---------- 읽기: 문단을 한 쪽에 들어갈 만큼 묶는다 ---------- */
-  function paginate(ps, max = 230) {
+  function paginate(ps, max = LuminaI18n.language === 'en' ? 390 : 230) {
     const pages = []; let pg = [], len = 0;
     ps.forEach(p => { if (pg.length && len + p.length > max) { pages.push(pg); pg = []; len = 0; } pg.push(p); len += p.length; });
     if (pg.length) pages.push(pg); return pages;
   }
   function openChapter(sid, n) {
-    const ch = books[sid][n - 1];
+    const ch = chapter(sid, n - 1);
     if (['pong', 'hwiri', 'mungge'].includes(sid)) GameVoice.chapter(n, sid);
     // 사건의 해결 장면을 읽기 전에 조사한다.
     const split = sid === 'pong' && ({ 6: 4, 7: 2, 8: 1, 9: 3 })[n];
@@ -80,13 +108,13 @@ window.Book = (() => {
     const q = searchState(), found = q.found, solved = q.solved;
     const marks = SEARCH7.map(p => `<button type="button" class="searchmark ${found.includes(p.id) ? 'found' : ''}" data-search="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.name} 조사">${found.includes(p.id) ? '✓ ' : ''}${p.name}</button>`).join('');
     const notes = SEARCH7.filter(p => found.includes(p.id) && p.id !== 'pot').map(p => `<li>${esc(p.text)}</li>`).join('');
-    $('#storyView').innerHTML = `<div class="sbread searchread"><div class="scene searchscene">${sceneImg('pong', 7)}${marks}<span class="cap">7편 · 교실 조사</span></div>
+    renderPage(`<div class="sbread searchread"><div class="scene searchscene">${sceneImg('pong', 7)}${marks}<span class="cap">7편 · 교실 조사</span></div>
       <div class="text"><h2><small>퐁의 이야기 7편</small>사라진 쪽지 찾기</h2>
       <p>${solved ? '퐁 “찾았다! 바람이 쪽지를 화분 뒤로 날려 보냈구나.”' : '퐁 “쪽지가 어디로 갔을까? 교실을 함께 살펴봐 줘.”'}</p>
       <div class="searchinfo" aria-live="polite">${esc(cur.searchMessage || (solved ? '쪽지를 찾았어요.' : '그림의 표시를 눌러 흔적을 찾아보세요.'))}</div>
       ${notes ? `<div class="searchnotes"><b>찾은 단서</b><ul>${notes}</ul></div>` : ''}
       <div class="pgnav"><button type="button" class="sbk" data-pg="-1">‹ 앞 쪽</button><span>${solved ? '조사 완료' : '교실 조사'}</span><button type="button" class="ego" data-pg="1" ${solved ? '' : 'disabled'}>이야기 계속 ›</button></div>
-      <button type="button" class="totoc" data-toc>목차</button></div></div>`;
+      <button type="button" class="totoc" data-toc>목차</button></div></div>`);
   }
   function inspectSearch(id) {
     const p = SEARCH7.find(x => x.id === id); if (!p) return;
@@ -136,13 +164,13 @@ window.Book = (() => {
     const marks = c.marks.map(p => `<button type="button" class="searchmark ${q.found.includes(p.id) ? 'found' : ''}" data-case-mark="${p.id}" style="left:${p.x}%;top:${p.y}%">${q.found.includes(p.id) ? '✓ ' : ''}${p.name}</button>`).join('');
     const notes = c.marks.filter(p => q.found.includes(p.id)).map(p => `<li>${esc(p.text)}</li>`).join('');
     const task = ready && !q.solved ? c.tasks[q.step] : null;
-    $('#storyView').innerHTML = `<div class="sbread searchread"><div class="scene searchscene">${sceneImg('pong', cur.n)}${marks}<span class="cap">${cur.n}편 · 조사 난이도 ${c.level}</span></div>
+    renderPage(`<div class="sbread searchread"><div class="scene searchscene">${sceneImg('pong', cur.n)}${marks}<span class="cap">${cur.n}편 · 조사 난이도 ${c.level}</span></div>
       <div class="text"><h2><small>퐁의 이야기 ${cur.n}편 · 조사 ${c.level}</small>${c.title}</h2><p>${c.prompt}</p>
       <div class="searchinfo" aria-live="polite">${esc(cur.caseMessage || (q.solved ? '조사를 마쳤어요.' : ready ? '찾은 단서를 바탕으로 판단해 봐요.' : '그림의 표시를 눌러 단서를 살펴보세요.'))}</div>
       ${notes ? `<div class="searchnotes"><b>찾은 단서 ${q.found.length} / ${c.marks.length}</b><ul>${notes}</ul></div>` : ''}
       ${task ? `<div class="casetask"><b>${q.step + 1} / ${c.tasks.length} · ${task.question}</b><div class="casechoices">${task.options.map(([id, label]) => `<button type="button" class="sbk" data-case-answer="${id}">${label}</button>`).join('')}</div></div>` : ''}
       <div class="pgnav"><button type="button" class="sbk" data-pg="-1">‹ 앞 쪽</button><span>${q.solved ? '조사 완료' : '조사 ' + c.level}</span><button type="button" class="ego" data-pg="1" ${q.solved ? '' : 'disabled'}>이야기 계속 ›</button></div>
-      <button type="button" class="totoc" data-toc>목차</button></div></div>`;
+      <button type="button" class="totoc" data-toc>목차</button></div></div>`);
   }
   function inspectCase(id) {
     const p = CASES[cur.n].marks.find(x => x.id === id); if (!p) return;
@@ -171,13 +199,13 @@ window.Book = (() => {
   function talkChoice() { return ensure().story.pong.talk6 || ''; }
   function drawTalk() {
     const choice = talkChoice(), reply = TALK6.find(x => x.id === choice);
-    $('#storyView').innerHTML = `<div class="sbread"><div class="scene">${sceneImg('pong', 6)}<span class="cap">6편 · 교실</span></div>
+    renderPage(`<div class="sbread"><div class="scene">${sceneImg('pong', 6)}<span class="cap">6편 · 교실</span></div>
       <div class="text"><h2><small>퐁의 이야기 6편</small>친구에게 건네는 말</h2>
       <p>퐁은 손수건을 꼭 쥐었어요. 퐁에게 어떤 말을 건네도록 도와줄까요?</p>
       <div class="talkchoices">${TALK6.map(x => `<button type="button" class="sbk ${x.id === choice ? 'selected' : ''}" data-talk="${x.id}" aria-pressed="${x.id === choice}">${x.label}</button>`).join('')}</div>
       <div class="searchinfo talkreply" aria-live="polite">${reply ? esc(reply.reply) : '마음에 드는 말을 골라보세요.'}</div>
       <div class="pgnav"><button type="button" class="sbk" data-pg="-1">‹ 앞 쪽</button><span>대화 선택</span><button type="button" class="ego" data-pg="1" ${reply ? '' : 'disabled'}>이야기 계속 ›</button></div>
-      <button type="button" class="totoc" data-toc>목차</button></div></div>`;
+      <button type="button" class="totoc" data-toc>목차</button></div></div>`);
   }
   function chooseTalk(id) {
     if (!TALK6.some(x => x.id === id)) return;
@@ -185,16 +213,16 @@ window.Book = (() => {
     drawTalk(); $(`[data-talk="${id}"]`)?.focus();
   }
   function drawPage() {
-    const { sid, n, page, pages } = cur, ch = books[sid][n - 1], last = page === pages.length - 1;
+    const { sid, n, page, pages } = cur, ch = chapter(sid, n - 1), last = page === pages.length - 1;
     if (pages[page] === null) { if (n === 6) drawTalk(); else if (n === 7) drawSearch(); else drawCase(); return; }
-    $('#storyView').innerHTML = `<div class="sbread"><div class="scene">${sceneImg(sid, n)}<span class="cap">${n}편 · ${esc(ch.place)}</span></div>
-      <div class="text"><h2><small>${esc(sp(sid).name)}의 이야기 ${n}편</small>${esc(ch.t)}</h2>${pages[page].map(p => `<p>${esc(p)}</p>`).join('')}
+    renderPage(`<div class="sbread"><div class="scene">${sceneImg(sid, n)}<span class="cap">${n}편 · ${esc(ch.place)}</span></div>
+      <div class="text"><h2><small>${esc(sp(sid).name)}의 이야기 ${n}편</small>${esc(ch.t)}</h2>${pages[page].map(p => `<p data-prose>${esc(p)}</p>`).join('')}
       <div class="pgnav"><button type="button" class="sbk" data-pg="-1" ${page ? '' : 'disabled'}>‹ 앞 쪽</button><span>${page + 1} / ${pages.length}</span>${last ? `<button type="button" class="ego" data-done>다 읽었어요</button>` : `<button type="button" class="ego" data-pg="1">다음 쪽 ›</button>`}</div>
-      <button type="button" class="totoc" data-toc>목차</button></div></div>`;
+      <button type="button" class="totoc" data-toc>목차</button></div></div>`);
   }
   /* ---------- 다 읽음: 보상, 특별 동작, 다음 편 안내 ---------- */
   function finish() {
-    const s = ensure(), { sid, n } = cur, ch = books[sid][n - 1], b = s.story[sid], first = !b.read.includes(n), lines = [];
+    const s = ensure(), { sid, n } = cur, ch = chapter(sid, n - 1), b = s.story[sid], first = !b.read.includes(n), lines = [];
     if (first) {
       b.read.push(n); b.at[n] = s.stats.packs;
       const r = ch.reward || {};
@@ -212,11 +240,11 @@ window.Book = (() => {
     }
     if (ch.hook === 'duel') extra += '<div class="clue forge"><b>친선 대결</b> 퐁처럼 반 친구들과 카드로 놀아 봐요. 이기든 지든 이야기는 이어져요.</div>';
     if (ch.hook === 'forge') extra += '<div class="clue forge"><b>레이드 준비</b> 친구들처럼 각자 할 일을 준비해 봐요. 강화실에서 카드를 강화할 수 있어요. 강화하지 않아도 이야기는 이어져요.</div>';
-    const next = books[sid][n], nx = next ? state(sid, n + 1) : null;
+    const next = chapter(sid, n), nx = next ? state(sid, n + 1) : null;
     const nextLine = !next ? `${sp(sid).name}의 이야기를 끝까지 읽었어요! 바인더에서 언제든 다시 볼 수 있어요.` : nx.k === 'open' ? `다음 편 「${esc(next.t)}」을 바로 읽을 수 있어요.` : `다음 편 「${esc(next.t)}」은 카드팩을 ${nx.need}개 더 뜯으면 열려요.`;
-    $('#storyView').innerHTML = `<div class="sbdone"><div class="sdstamp">${first ? '읽기 완료!' : '다시 읽기 완료'}</div><h2>${n}편 「${esc(ch.t)}」</h2>
+    renderPage(`<div class="sbdone"><div class="sdstamp">${first ? '읽기 완료!' : '다시 읽기 완료'}</div><h2>${n}편 「${esc(ch.t)}」</h2>
       ${lines.length ? `<ul class="rw">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${extra}<p>${nextLine}</p>
-      <div class="erbtns">${sid === 'pong' && RAID_INFO[n] ? '<button type="button" class="ego" data-raid="'+n+'">'+RAID_INFO[n].name+' 참가</button>' : ''}${ch.hook === 'forge' ? '<button type="button" class="ego" data-forge>강화실로 가기</button>' : ''}${ch.hook === 'duel' ? '<button type="button" class="ego" data-duel>친선 대결 해 보기</button>' : ''}${ch.video && s.seen && s.seen[ch.video] ? `<button type="button" class="sbk" data-video="${ch.video}">영상 다시 보기</button>` : ''}${next && nx.k === 'open' ? `<button type="button" class="ego" data-ch="${n + 1}">다음 편 읽기</button>` : ''}<button type="button" class="sbk" data-toc>목차</button><button type="button" class="sbk" data-shut>책상으로</button></div></div>`;
+      <div class="erbtns">${sid === 'pong' && RAID_INFO[n] ? '<button type="button" class="ego" data-raid="'+n+'">'+RAID_INFO[n].name+' 참가</button>' : ''}${ch.hook === 'forge' ? '<button type="button" class="ego" data-forge>강화실로 가기</button>' : ''}${ch.hook === 'duel' ? '<button type="button" class="ego" data-duel>친선 대결 해 보기</button>' : ''}${ch.video && s.seen && s.seen[ch.video] ? `<button type="button" class="sbk" data-video="${ch.video}">영상 다시 보기</button>` : ''}${next && nx.k === 'open' ? `<button type="button" class="ego" data-ch="${n + 1}">다음 편 읽기</button>` : ''}<button type="button" class="sbk" data-toc>목차</button><button type="button" class="sbk" data-shut>책상으로</button></div></div>`);
     cur.view = 'done';
     if (first) { Sfx.play('rare'); U.sparks(688, 260, ['#ffd166', '#fff', '#9affc8'], 30, 260, 20); }
     U.tags(); U.idleChalk();
@@ -288,16 +316,31 @@ window.Book = (() => {
     window.addEventListener('message', receive);
     document.body.appendChild(box); window.Bgm?.force('raid'); window.Bgm?.hold(false);
   }
+  // Use the original path as the shared save key for all language variants.
+  const storyFilms = new Set(Object.values(books).flat().map(ch => ch.video).filter(Boolean));
+  storyFilms.add('video/school_teaser.mp4');
   function playVideo(src, firstTime) {
+    const lang = LuminaI18n.language;
+    const localized = lang !== 'ko' && storyFilms.has(src);
+    const media = localized ? src.replace('video/', 'video/' + lang + '/') : src;
     GameVoice.stop();
     const box = document.createElement('div'); box.className = 'vplay';
-    box.innerHTML = `<video src="${src}" playsinline controls></video><button type="button" class="vskip"><span>영상 건너뛰기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7L5 5zm13 0h2v14h-2z"/></svg></button>`;
+    box.innerHTML = `<video src="${media}" playsinline controls></video><button type="button" class="vskip"><span>영상 건너뛰기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7L5 5zm13 0h2v14h-2z"/></svg></button>`;
     const v = box.querySelector('video'), done = () => {
-      box.remove(); window.Bgm?.hold(false);
+      v.pause(); box.remove(); window.Bgm?.hold(false);
       const seen = ensure().seen || {}, bar = $('#storyView .sbdone .erbtns');   // 완료 화면이면 다시 보기 버튼을 붙인다
       if (seen[src] && bar && !bar.querySelector('[data-video]')) bar.insertAdjacentHTML('afterbegin', `<button type="button" class="sbk" data-video="${src}">영상 다시 보기</button>`);
     };
-    v.addEventListener('error', () => { done(); if (!firstTime) U.chalk('아직 영상 파일이 없어요'); }, { once: true });
+    v.addEventListener('error', () => {
+      if (!box.isConnected) return;
+      if (v.getAttribute('src') !== src) {
+        v.src = src;
+        v.play().catch(() => {});
+        return;
+      }
+      done();
+      if (!firstTime) U.chalk('아직 영상 파일이 없어요');
+    });
     v.addEventListener('playing', () => { const s = ensure(); s.seen = s.seen || {}; if (!s.seen[src]) { s.seen[src] = true; Logic.save(s); } }, { once: true });
     v.addEventListener('ended', done); box.querySelector('.vskip').onclick = done;
     $('#storyModal .sbook').appendChild(box); window.Bgm?.hold(true);
