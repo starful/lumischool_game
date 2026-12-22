@@ -77,9 +77,9 @@ window.LuminaStories = {
           "“Hi, I’m Pong. Nice to meet you. Ah… ah… ACHOO!”",
           "The curtains billowed. Papers fluttered up from the desks. Pong rushed to catch them and stumbled. For a moment the room fell silent.",
           "Pong pulled out the handkerchief and hid behind it. “Sorry. It’s all my…”",
-          "Just then a classmate caught a sheet of paper. “It’s okay. I bet we can get this sorted in no time if we open the window.”",
+          "Hwiri snatched a sheet out of the air. “It’s okay. I bet we can get this sorted in no time if we open the window.”",
           "One by one the others picked up the papers and put them back on the desks. Everyone was smiling. Nobody was making fun of Pong.",
-          "“Next time I’ll open the window first.”",
+          "Mungge set a tiny cloud droplet floating by the window. “Next time this wobbles, I’ll get the window open first.”",
           "That day Pong helped the class tidy up. And for the first time it seemed possible to stay close to friends without hiding a sneeze."
         ]
       },
@@ -104,16 +104,16 @@ window.LuminaStories = {
           "Pong and friends told the teacher, and together they went to the door. A cool breeze seeped through the crack. Something rustled inside.",
           "The door was stiff. Dust lay thick on the handle, and a scrap of old paper was wedged underneath. Pong felt a sneeze coming and reached for the handkerchief.",
           "“It’s okay. Let’s take it slowly, together.”",
-          "The others cleared the doorway. Pong brushed off the dust with a small breeze. The door opened a crack and gray dust puffed out. A trail stretched all the way down the hall. Now they knew where those tracks had come from.",
+          "Once the others cleared the way, the teacher eased the door marked “School Supplies” open a couple of inches. A little dust cloud settled on Pong’s feet. One step back left a gray print just like the ones in the hall.",
           "Inside were piles of old teaching supplies, desks and forgotten playground balls. A great shadow moved in the dust.",
-          "Pong was frightened and stayed outside. After telling the others and the teacher what was inside, they all agreed to come back tomorrow and clean up together."
+          "While Hwiri and Mungge settled the dust that had escaped into the hall, Pong pointed out the shadow to the teacher. The teacher shut the door. “Let’s bring cleaning supplies tomorrow and look inside together.”"
         ]
       },
       {
         "t": "The Door That Wouldn’t Open",
         "place": "Outside the storeroom",
         "p": [
-          "The next day the class and their teacher gathered with cleaning supplies. Overnight the storeroom door had swung shut again from inside. Gray dust leaked through the cracks. There were even more footprints than yesterday.",
+          "The next morning Pong stood broom in hand at the “School Supplies” door. Around the corner was the “Festival Storeroom” door, which led into the same room. The evening before, Hwiri and Mungge had freed a friend trapped inside. The same gray dust seeped under both doors.",
           "The teacher had everyone stand back and eased the door open. All the dust rose at once into an enormous cloud. Old balls and cardboard boxes spun inside it.",
           "The children jumped back. Pong was scared too. A sneeze might make the cloud even bigger. With the hall windows shut, the dust had nowhere to go.",
           "Pong took a steadying breath. “We need to open the windows. Give the wind a path and the dust can follow it outside.”",
@@ -125,21 +125,21 @@ window.LuminaStories = {
         "t": "Dust Cloud Raid",
         "place": "Storeroom and hall",
         "p": [
-          "The last latch came free and the windows at both ends of the hall swung wide. But inside the storeroom the dust cloud swelled, sweeping books and boxes into its whirl.",
-          "The teacher asked everyone to line the hall on both sides. They cleared a safe passage from the storeroom to the windows. Some caught flying objects while others held the door open.",
+          "The last latch came free. Hand on the window handle, Hwiri waited for Pong’s signal. Inside the storeroom the dust cloud swelled, sweeping books and boxes into its whirl.",
+          "The teacher asked everyone to stand along the walls. Mungge caught a flying book in a water shield. “Pong, can you see the way now?” Hwiri waved from the window.",
           "Pong stood in the middle of the hall, nose tingling. It was scary, but this time Pong knew exactly where the wind needed to go.",
           "“Open the windows wide! Let’s give the wind a path!”",
           "Friends pushed the windows as far as they would go. Pong squeezed both eyes shut.",
           "“Ah… ah… ACHOO!”",
           "Wind swept across the hall. The cloud followed the path they had cleared and streamed through the windows, scattering like flecks of light. Books, chalk and old playground balls trapped inside dropped to the floor with soft little thumps.",
-          "Everyone pitched in, catching things and putting them away. The great cloud was gone, leaving the storeroom full of old treasures."
+          "As they put away the last ball, the bell in the auditorium across the schoolyard rang again and again. Pong looked out. White eraser crumbs clung to every auditorium window like snow. “Hwiri, Mungge, look!” The three raced across the yard."
         ]
       },
       {
         "t": "Where the Wind Passed",
         "place": "The tidy storeroom",
         "p": [
-          "As they cleaned, the friends figured out how the cloud had formed. The room had been closed for so long that nobody had looked inside. Dust had piled up and tangled with the drafts that crept in.",
+          "The day after the dust settled in the auditorium too, the friends finished cleaning the storeroom. As they worked, they figured out how the cloud had formed. The room had been closed for so long that nobody had looked inside. Dust had piled up and tangled with the drafts that crept in.",
           "The cloud was no monster out to hurt anyone. It was what a room looked like after a long time without care. They wiped down old teaching supplies and sorted what they could use from what needed fixing.",
           "Pong rubbed the bridge of that little nose. “I sneezed again. But this time…”",
           "“You cleared a path. So we could tidy up together.”",
@@ -233,16 +233,16 @@ window.LuminaStories = {
         "t": "Little Dust Cloud",
         "place": "Storeroom hall",
         "p": [
-          "When the long-shut storeroom opened, little dust clouds poured into the hall. Friends began coughing. Hwiri tried to sweep all the dust away at once, but it shot up to the ceiling.",
-          "Mungge settled the dust with mist. Pong checked the path to the window. Hwiri waited for both signals, then sent a narrow, swift current to guide the clouds outside.",
-          "As the hall cleared, Hwiri opened a palm. A wind could be fast and small at the same time. The friends shut the storeroom window too, to keep the dust from coming back."
+          "When the teacher cracked open the “School Supplies” door, a little dust cloud slipped out. “Follow me!” Hwiri raced to the end of the hall and looked back. Nobody was there.",
+          "The wind in Hwiri’s wake had sent dust up to the ceiling. Pong coughed somewhere in the cloud. “I kept calling you.” One hand against the wall, Hwiri felt the way back.",
+          "“Sorry. I didn’t hear you.” This time Hwiri waited until Pong caught hold of a sleeve. A low breeze swept the hallway dust into Mungge’s droplets. Behind the closed door a ball was still rolling."
         ]
       },
       {
         "t": "The Jammed Door",
         "place": "Festival storeroom",
         "p": [
-          "During festival preparations the storeroom door jammed from inside. The paper decorations were in there, and so was a friend. Hwiri rushed to the handle. The door wouldn’t budge.",
+          "That evening the “Festival Storeroom” sign rattled on the other door to the same room. A friend called from inside. Hwiri stopped at the corner and looked back. Mungge was coming too.",
           "“A box fell against the door!” called the friend. Hwiri probed the gap with a breeze. Pushing hard might topple more boxes. Hwiri asked the friend to step back toward the window.",
           "Mungge dampened the floor so the papers wouldn’t fly away. A thread of wind slipped through the gap and tugged the light cord on the box. The door opened and their friend came out grinning."
         ]
@@ -343,17 +343,17 @@ window.LuminaStories = {
         "t": "Little Dust Cloud",
         "place": "Storeroom hall",
         "p": [
-          "When clouds of dust poured from the storeroom, Mungge raised a round shield in front of the others. Dust struck it and fell with the water drops. But the bigger the shield grew, the more Mungge’s arms shook.",
-          "“Hwiri, can you clear a path on the right? Pong, please check the windows.” Hearing both replies, Mungge divided the shield into smaller ones, leaving a passage for the dust.",
-          "Working together, the three guided the cloud out of the hall. Mungge lowered both arms and caught a breath. Even the job of keeping friends safe could be shared."
+          "The teacher opened the “School Supplies” door a crack. A little dust cloud slipped out and billowed as Hwiri ran past. Mungge wrapped a water shield tightly around the coughing Pong.",
+          "Pong beat on the shield from inside. “Let me out!” “You’ll start coughing again!” Mungge added another layer. “How many times do I have to ask? Hwiri’s back and I can’t even reach out!”",
+          "Mungge lowered both hands. The shield broke into droplets and Pong caught Hwiri’s sleeve. The dust in the hall settled with the drops. “Pong?” Pong wrung out a wet sleeve without answering."
         ]
       },
       {
         "t": "Droplets at the Door",
         "place": "Festival storeroom",
         "p": [
-          "Someone called out that the festival storeroom door was stuck. While Hwiri checked the gap, Mungge laid a thin film of water on the hall floor. Loose sheets of paper could make it slippery.",
-          "The voice behind the door trembled. Mungge sat close and spoke slowly. “We’re right here. Could you wait by the window?” Their friend let out a long breath and moved away.",
+          "That evening the festival storeroom door around the corner jammed. As Hwiri checked the gap, Mungge paused before raising a shield. “Is it okay if water gets in there?”",
+          "“No, there’s paper for decorations all over the floor.” Mungge spread a thin film of water only outside the door. “I’m sorry I didn’t listen earlier,” Mungge whispered to Pong, then waited for the friend inside to move to the window as Hwiri had asked.",
           "Just as Hwiri’s breeze tugged the box, Mungge caught the falling papers under the door with drops of water. The door opened and everyone gathered the sheets. Only when their friend smiled did Mungge draw back the water."
         ]
       },
@@ -463,9 +463,9 @@ window.LuminaStories = {
           "「こんにちは、ポンです。よろしくね。は……は……はくしょん！」",
           "カーテンがふくらみ、机の紙がひらひら舞い上がりました。あわてて拾おうとして、ポンはつまずきました。教室がしんとしました。",
           "ポンはかばんからハンカチを取り出して顔を隠しました。「ごめんね。ぼくのせいで……」",
-          "そのとき、一人が飛んできた紙をつかみました。「大丈夫。窓を開けたら、すぐ片づくんじゃない？」",
+          "フィリが飛んできた紙をさっとつかみました。「大丈夫。窓を開けたら、すぐ片づくんじゃない？」",
           "ほかの子たちも一枚ずつ拾って机に戻しました。みんな笑っていました。でも、ポンをからかう子は一人もいませんでした。",
-          "「今度は先に窓を開けておくね」",
+          "ムンゲが窓辺に小さな雲のしずくを浮かべました。「今度これが揺れたら、私が先に窓を開けるね」",
           "その日、ポンは友だちと教室を片づけました。くしゃみを隠さずにみんなのそばにいてもいいのかも。初めてそう思えました。"
         ]
       },
@@ -490,16 +490,16 @@ window.LuminaStories = {
           "ポンたちは先生に知らせ、一緒に準備室の前へ行きました。扉の隙間からひんやりした風が漏れ、中で何かがかさかさ鳴っています。",
           "扉はなかなか開きません。取っ手には厚いほこり、下には古い紙切れが挟まっています。くしゃみが出そうで、ポンはハンカチを取り出しました。",
           "「大丈夫。みんなでゆっくりやろう」",
-          "友だちが扉の前を片づけ、ポンがそよ風でほこりを払いました。少し開いたとたん、灰色のほこりがぶわっと噴き出し、廊下の端まで跡が伸びました。足跡がどこから来たのか、これでわかりました。",
+          "みんなが入口を片づけると、先生が「教具保管」と書かれた扉をほんの少し開けました。小さなほこり雲がポンの足にかぶさりました。一歩下がると、廊下で見たのと同じ灰色の足跡がつきました。",
           "中には古い教材や机、使わなくなったボールが山積みでした。ほこりの中で、大きな影が動きました。",
-          "こわくなったポンは一人で入らず、見たものを友だちと先生に伝えました。明日みんなで掃除しようと約束しました。"
+          "フィリとムンゲが廊下に漏れたほこりを静める間に、ポンは先生に奥の影を指さして見せました。先生は扉を閉めました。「明日、掃除道具を持ってきて、みんなで中を見ようね」"
         ]
       },
       {
         "t": "開かない扉",
         "place": "準備室の前",
         "p": [
-          "翌日、みんなと先生は掃除道具を持って集まりました。ところが、夜の間に扉がまた内側から閉まっていました。隙間から灰色のほこりが漏れ、足跡は昨日より増えています。",
+          "翌朝、ポンはほうきを持って「教具保管」の扉の前に立ちました。角の向こうには、同じ部屋につながる「お祭り準備室」の扉があります。昨日の夕方、フィリとムンゲが中に閉じ込められた友だちを助け出しました。どちらの扉の下からも同じ灰色のほこりが漏れていました。",
           "先生がみんなを下がらせ、そっと扉を開けました。積もったほこりが一斉に舞い上がり、巨大な雲になりました。中で古いボールや段ボール箱がぐるぐる回っています。",
           "友だちは驚いて後ずさりしました。ポンもこわくなりました。くしゃみをしたら、雲がもっと大きくなるかもしれません。でも廊下の窓は閉まっていて、ほこりの逃げ場がありません。",
           "ポンは息を整えました。「窓を開けよう。風の通り道があれば、ほこりも外へ出られるよ」",
@@ -511,21 +511,21 @@ window.LuminaStories = {
         "t": "ほこり雲レイド",
         "place": "準備室と廊下",
         "p": [
-          "最後の留め金が外れ、廊下の両端の窓が開きました。それでも準備室のほこり雲はどんどんふくらみ、本や箱を渦に巻き込みました。",
-          "先生の声で、みんなは廊下の両側に並びました。準備室から窓まで、安全な通り道を空けます。飛んでくる物を受け止める子、扉が閉まらないように押さえる子もいました。",
+          "最後の留め金が外れました。フィリは窓の取っ手を握ったまま、ポンの合図を待ちました。準備室のほこり雲はどんどんふくらみ、本や箱を渦に巻き込みました。",
+          "先生が廊下の両側に寄るように言いました。ムンゲが飛んできた本を水の膜で受け止めました。「ポン、もう道が見える？」フィリが窓辺で手を振りました。",
           "ポンは廊下の真ん中に立ちました。鼻先がむずむずします。こわいけれど、今度は風をどこへ送ればいいか、ちゃんとわかっていました。",
           "「窓を開けて！ 風の通り道を作ろう！」",
           "友だちは両方の窓をいっぱいに開きました。ポンはぎゅっと目を閉じました。",
           "「は……は……はくしょん！」",
           "風が廊下を駆け抜けました。雲はみんなが作った道を通って窓へ向かい、外に抜けると光の粒のように散りました。閉じ込められていた本やチョーク、古いボールが床にとんとんと落ちました。",
-          "みんなで受け止めて片づけました。大きな雲は消え、準備室には古い道具たちが残りました。"
+          "最後のボールを片づけていると、校庭の向こうの講堂で何度もベルが鳴りました。ポンが外を見ると、講堂の窓という窓に白い消しカスが雪のように張りついていました。「フィリ、ムンゲ、あれ見て！」三人は校庭を駆け抜けました。"
         ]
       },
       {
         "t": "風が通ったあと",
         "place": "片づいた準備室",
         "p": [
-          "掃除をしながら、みんなは雲ができたわけに気づきました。長いこと閉め切った部屋を、誰ものぞいていませんでした。積もったほこりが隙間風と絡み合い、大きな雲になったのです。",
+          "講堂のほこりも静まった翌日、みんなは準備室の掃除の続きをしました。そうするうちに、雲ができたわけに気づきました。長いこと閉め切った部屋を、誰ものぞいていませんでした。積もったほこりが隙間風と絡み合い、大きな雲になったのです。",
           "誰かを傷つけようとする怪物ではありません。長いこと世話をしてもらえなかった部屋のしるしでした。みんなは古い教材を拭き、使える物と修理が必要な物に分けました。",
           "ポンは鼻をこすりました。「またくしゃみしちゃった。でも今度は……」",
           "「ポンが道を開けてくれたよ。みんなで片づけられるように」",
@@ -619,16 +619,16 @@ window.LuminaStories = {
         "t": "小さなほこり雲",
         "place": "準備室の廊下",
         "p": [
-          "閉め切っていた準備室が開くと、小さなほこり雲が廊下へ押し寄せました。友だちがせき込んだので、一気に風で押し返そうとしたら、ほこりが天井まで舞い上がりました。",
-          "ムンゲが霧でほこりを落ち着かせ、ポンが窓への道を確かめました。フィリは二人の合図を待って、細く速い風で雲を外へ導きました。",
-          "廊下がすっきりして、フィリは手のひらを開きました。速くても小さな風は作れるんだ。ほこりが戻らないよう、みんなは準備室の窓も閉めました。"
+          "先生が「教具保管」の扉を少し開けると、小さなほこり雲が漏れ出しました。「ついてきて！」フィリは廊下の端まで一気に走りました。振り向くと、だれもいません。",
+          "フィリが走ったあとの風で、ほこりが天井まで舞い上がっていました。中からポンのせきが聞こえました。「ずっと呼んでたんだよ」フィリは壁に手をついて、来た道を戻りました。",
+          "「ごめん、聞こえなかった」今度はポンが袖をつかむまで待ちました。フィリが床すれすれに風を送ると、廊下のほこりがムンゲの水滴にくっつきました。閉じた扉の奥では、まだボールが転がっていました。"
         ]
       },
       {
         "t": "閉ざされた準備室",
         "place": "学校祭の準備室",
         "p": [
-          "学校祭の準備中、準備室の扉が内側から引っかかりました。中には飾りの紙と友だちが一人。フィリは駆け寄って取っ手をつかみましたが、びくともしません。",
+          "その日の夕方、同じ部屋のもう一つの扉で「お祭り準備室」の札が鳴りました。中から友だちが呼んでいます。フィリは角で足を止めて振り返りました。ムンゲがついてきています。",
           "「扉の前に箱が倒れたの」中から声がしました。風で隙間を探ると、無理に押せばほかの箱も倒れそうです。フィリは友だちに窓辺まで下がってもらいました。",
           "ムンゲが廊下の床を湿らせ、紙が飛ばないようにしました。フィリが隙間から細い風を送り、箱の軽いひもを引きます。扉が開き、友だちがにっこり笑って出てきました。"
         ]
@@ -729,17 +729,17 @@ window.LuminaStories = {
         "t": "小さなほこり雲",
         "place": "準備室の廊下",
         "p": [
-          "準備室からほこり雲が押し寄せると、ムンゲは友だちの前に丸い水の膜を張りました。粉は膜に触れてしずくと一緒に落ちます。でも膜が大きくなるほど腕が震えました。",
-          "「フィリ、右に道を開けてくれる？ ポンは窓を見てきて」二人の返事を聞いて、ムンゲは膜を小さく分け、粉の通り道を空けました。",
-          "三人で力を合わせると、雲は廊下の外へ流れていきました。ムンゲは腕を下ろし、息を整えました。友だちを守る仕事だって、みんなで分け合えるのです。"
+          "先生が「教具保管」の扉を少し開けました。小さなほこり雲が漏れ、フィリが走り出すと一気に舞い上がりました。ムンゲはせき込むポンを水の膜ですっぽり包みました。",
+          "ポンが内側から膜をたたきました。「開けて！」「またせきが出るよ！」ムンゲはもう一枚、膜を張りました。「何度言えばいいの？ フィリが戻ってきたのに、手もつなげないよ！」",
+          "ムンゲが両手を下ろすと膜は水滴になり、ポンがフィリの袖をつかみました。廊下に漏れたほこりは水滴と一緒に落ちました。「ポン……」ポンは黙って濡れた袖を絞りました。"
         ]
       },
       {
         "t": "扉の前のしずく",
         "place": "学校祭の準備室",
         "p": [
-          "準備室の扉が引っかかって開かないと声がしました。フィリが隙間を調べる間、ムンゲは廊下に薄い水の膜を敷きました。紙が散らばると足を滑らせそうです。",
-          "中にいる友だちの声が震えていました。ムンゲは扉のそばに座り、ゆっくり話しかけました。「ここにいるよ。窓辺で待っていてくれる？」友だちは息を吐いて移動しました。",
+          "その日の夕方、角を曲がった先のお祭り準備室の扉が開かなくなりました。フィリが隙間を調べる間、ムンゲは水の膜を張りかけて手を止めました。「中に水が入ってもいい？」",
+          "「だめ。飾り用の紙がいっぱいあるんだ」ムンゲは扉の外だけに薄く水を敷きました。「さっきは話を聞かなくてごめんね」隣のポンにそっと言って、中の友だちがフィリに言われたとおり窓辺に移るのを待ちました。",
           "フィリの風が箱を引いた瞬間、ムンゲは扉の下に落ちる紙をしずくで押さえました。扉が開き、みんなで紙を拾いました。友だちの笑顔を見て、ようやく膜を解きました。"
         ]
       },
@@ -849,9 +849,9 @@ window.LuminaStories = {
           "“大家好，我叫砰砰。请多关照。啊……啊……阿嚏！”",
           "窗帘鼓了起来，课桌上的纸张扑簌簌飞上半空。砰砰急着去捡，一脚踩空。教室里安静了片刻。",
           "砰砰从书包里掏出手帕，遮住了脸。“对不起，都怪我……”",
-          "这时，一位同学接住一张飞来的纸。“没事。把窗户打开，应该很快就能收拾好吧？”",
+          "飞莉一把接住了飞来的纸。“没事。把窗户打开，应该很快就能收拾好吧？”",
           "其他同学也一张张捡起纸，放回桌面。大家都在笑，却没有一个人在笑话砰砰。",
-          "“下次我先把窗户打开。”",
+          "绵云让一颗小小的云珠浮在窗边。“下次它一晃，我就先把窗户打开。”",
           "那天，砰砰和朋友们一起收拾了教室。砰砰第一次觉得，也许不用藏起喷嚏，也能待在朋友身边。"
         ]
       },
@@ -876,16 +876,16 @@ window.LuminaStories = {
           "砰砰和朋友们报告了老师，一起来到准备室门口。门缝里透出凉风，里面还有什么东西在沙沙作响。",
           "门不好开。把手上积着厚厚的灰，门底下卡着一片旧纸。砰砰觉得快要打喷嚏了，赶紧掏出手帕。",
           "“没关系，大家一起慢慢来吧。”",
-          "朋友们清理门口，砰砰用微风拂去灰尘。门刚开了一点，灰尘就呼地喷了出来。灰痕一直延伸到走廊尽头，这下大家知道那些脚印是从哪儿来的了。",
+          "大家清理好门口，老师把写着“教具存放处”的门推开了一条小缝。一朵小尘云落在砰砰的脚背上。砰砰后退一步，地上就留下了和走廊里一模一样的灰脚印。",
           "准备室里堆着旧教具、课桌和闲置的球。灰尘里有个大大的影子动了一下。",
-          "砰砰有点害怕，没有独自进去。砰砰把发现告诉了朋友和老师，大家约好第二天一起来打扫。"
+          "飞莉和绵云正让飘到走廊里的灰尘沉下来，砰砰指着里面的影子给老师看。老师关上门。“明天带上清扫工具，大家一起进去看看吧。”"
         ]
       },
       {
         "t": "打不开的门",
         "place": "准备室门前",
         "p": [
-          "第二天，同学们和老师带着清洁工具集合了。可一夜过去，准备室的门又从里面关上了。灰尘从门缝里漏出来，走廊上的脚印比昨天还多。",
+          "第二天一早，砰砰拿着扫帚站在“教具存放处”门前。拐角那边是通往同一间屋子的另一扇门，门牌上写着“庆典准备室”。昨天傍晚，飞莉和绵云从里面救出了被困的朋友。两扇门底下都冒出了同样的灰尘。",
           "老师让孩子们退后，小心地推开门。积尘一下子腾空而起，聚成一朵巨大的云。旧球和纸箱在云里打着转。",
           "朋友们吓得后退了几步。砰砰也很害怕。一个喷嚏说不定会让尘云变得更大。可走廊的窗户关着，灰尘根本无处可去。",
           "砰砰稳了稳呼吸，说：“得把窗户打开。给风留条路，灰尘就能跟着出去了。”",
@@ -897,21 +897,21 @@ window.LuminaStories = {
         "t": "尘云团战",
         "place": "准备室与走廊",
         "p": [
-          "最后一个窗扣松开，走廊两头的窗户敞开了。可是准备室里的尘云还在膨胀，书本和箱子都卷进了旋涡。",
-          "老师请大家分站在走廊两边，在准备室和窗户之间腾出一条安全通道。有人接住飞来的东西，有人扶着门，不让它再关上。",
+          "最后一个窗扣松开了。飞莉握着窗把手，等砰砰发信号。准备室里的尘云越涨越大，把书和箱子都卷进了旋涡。",
+          "老师让大家退到走廊两侧。绵云用水膜接住了飞来的书。“砰砰，现在看得见路了吗？”飞莉在窗边挥了挥手。",
           "砰砰站在走廊中央，鼻尖发痒。虽然害怕，这次砰砰却很清楚，自己的风该往哪里吹。",
           "“把窗户打开！给风让条路吧！”",
           "朋友们把两头的窗户推到最大。砰砰紧紧闭上眼睛。",
           "“啊……啊……阿嚏！”",
           "砰砰的风穿过走廊。尘云沿着大家让出的路飘向窗边，钻出窗户，散成细小的光点。困在里面的书、粉笔和旧球扑通扑通落到地上。",
-          "大家一起接住东西，收拾妥当。大尘云消失了，准备室里只剩下那些旧物。"
+          "收好最后一个球时，操场对面的大礼堂里铃声响个不停。砰砰望向窗外。大礼堂的每扇窗上都粘满了雪一样白的橡皮屑。“飞莉，绵云，快看！”三个小伙伴跑过操场，直奔大礼堂。"
         ]
       },
       {
         "t": "风吹过的地方",
         "place": "收拾好的准备室",
         "p": [
-          "打扫时，大家弄明白了尘云的来历。准备室关了太久，谁也没去看看里面有什么。积灰和钻进来的风缠在一起，就成了一朵大云。",
+          "大礼堂的灰尘也平息后的第二天，大家回到准备室继续打扫。打扫时，大家弄明白了尘云的来历。准备室关了太久，谁也没去看看里面有什么。积灰和钻进来的风缠在一起，就成了一朵大云。",
           "尘云并不是想伤害谁的怪物。它只是这间屋子好久没人照料的痕迹。大家擦净旧教具，把能用的和需要修理的分开放好。",
           "砰砰揉了揉鼻梁。“我又打喷嚏了。不过这次……”",
           "“你帮我们开了一条路呀。这样大家就能一起收拾了。”",
@@ -1005,16 +1005,16 @@ window.LuminaStories = {
         "t": "小尘云",
         "place": "准备室走廊",
         "p": [
-          "久闭的准备室一开门，小尘云就涌进走廊。朋友们咳了起来。飞莉想用风一口气把灰尘推走，灰尘却直冲天花板。",
-          "绵云用水雾把灰尘压低，砰砰查看通往窗户的路。飞莉等到两人的信号，才送出一道又细又快的风，引着尘云飘到外面。",
-          "走廊恢复清爽，飞莉摊开手掌。原来风可以既快又小。为了不让灰尘再飘进来，大家也关上了准备室的窗户。"
+          "老师把“教具存放处”的门推开一条缝，一朵小尘云飘了出来。“跟我来！”飞莉一口气跑到走廊尽头。回头一看，身后一个人也没有。",
+          "飞莉跑过时带起的风把灰尘掀到了天花板上。尘雾里传来砰砰的咳嗽声。“我一直在喊你。”飞莉扶着墙，一步步往回走。",
+          "“对不起，我没听见。”这次飞莉等到砰砰抓住了自己的袖子，才贴着地面送出一阵风。走廊里的灰尘粘在了绵云的水珠上。门已经关上了，里面还有球在滚动的声音。"
         ]
       },
       {
         "t": "紧闭的准备室",
         "place": "庆典准备室",
         "p": [
-          "筹备庆典那天，准备室的门从里面卡住了。装饰纸和一位朋友还在里面。飞莉奔过去抓住把手，门却纹丝不动。",
+          "当天傍晚，同一个房间另一扇门上的“庆典准备室”门牌响了起来。有个朋友在里面呼喊。飞莉在拐角停下来，回头看了看。绵云正跟上来。",
           "“有个箱子倒在门口了。”门后传来朋友的声音。飞莉用风探了探门缝。硬推恐怕会碰倒更多箱子。飞莉请朋友先退到窗边。",
           "绵云润湿了走廊地面，免得纸张乱飞。飞莉从门缝送进一丝细风，拉动箱子上轻飘飘的绳子。门开了，里面的朋友咧嘴笑着走了出来。"
         ]
@@ -1115,17 +1115,17 @@ window.LuminaStories = {
         "t": "小尘云",
         "place": "准备室走廊",
         "p": [
-          "尘云从准备室涌出来，绵云在朋友面前撑起圆形水膜。粉尘一碰到膜，就随着水珠落到地上。可是膜越大，绵云的手臂就抖得越厉害。",
-          "“飞莉，能帮忙打开右边的路吗？砰砰，请去看看窗户。”听见朋友们的回答，绵云把水膜分成小块，给粉尘留出一条通道。",
-          "三个人齐心协力，尘云飘出了走廊。绵云放下手臂，缓了口气。原来保护朋友这件事，也可以大家一起分担。"
+          "老师把“教具存放处”的门推开一条缝。一朵小尘云溜了出来，飞莉一跑，灰尘就腾了起来。砰砰咳个不停，绵云用水膜把砰砰裹得严严实实。",
+          "砰砰从里面拍打水膜。“放我出去！”“你又会咳嗽的！”绵云又加了一层水膜。“要我说几遍呀？飞莉都回来了，我连手都伸不出去！”",
+          "绵云放下双手，水膜散成一颗颗水珠。砰砰抓住了飞莉的袖子。飘到走廊里的灰尘粘着水珠落了下来。“砰砰？”砰砰没有回答，低头拧着湿袖子。"
         ]
       },
       {
         "t": "门前的水滴",
         "place": "庆典准备室",
         "p": [
-          "庆典准备室里传来呼喊，门卡住打不开了。飞莉查看门缝时，绵云在走廊地面铺了一层薄薄的水膜。纸张要是散落一地，踩上去容易滑倒。",
-          "门里朋友的声音在发抖。绵云贴着门坐下，慢慢地说：“我们就在这里。你去窗边等一等，好吗？”朋友长长地呼出一口气，挪到了窗边。",
+          "当天傍晚，拐角那边的庆典准备室门卡住了。飞莉查看门缝时，绵云刚要张开水膜，又停了下来。“水流进去可以吗？”",
+          "“不行，地上全是做装饰用的纸。”绵云只在门外铺了薄薄一层水。“刚才没听你的，对不起。”绵云小声对身边的砰砰说完，等里面的朋友按飞莉说的挪到窗边。",
           "飞莉的风拉动箱子的那一刻，绵云用水滴粘住门下飘落的纸。门开了，大家一起捡纸。直到看见朋友笑了，绵云才收起水膜。"
         ]
       },

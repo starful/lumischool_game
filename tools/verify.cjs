@@ -98,6 +98,16 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
   listener({source:frame.contentWindow,data}); listener({source:frame.contentWindow,data});
   assert.equal(state.gold,gold); assert.equal(state.dust,dust); assert.equal(saves,1);
   if (chapter === 10) {
+    // 같은 저장으로 책을 바꿔 다시 들어가도 10편 최초 보상은 공유한다.
+    for (const sid of ['hwiri', 'mungge', 'pong']) {
+      assert(mock.hasStoryRaid(sid, 10));
+      for (const n of [3, 8]) assert.equal(mock.hasStoryRaid(sid, n), sid === 'pong');
+      mock.openRaid(10);
+      const session = new URL(frame.src, route).searchParams.get('session');
+      listener({source:frame.contentWindow, data:{...data, session}});
+      assert.deepEqual([state.gold, state.dust, saves], [300, 40, 1]);
+    }
+    data.session = new URL(frame.src, route).searchParams.get('session');
     state.story.pong = {raidReward:true}; listener({source:frame.contentWindow,data});
     assert.equal(state.gold,gold);
   }

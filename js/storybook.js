@@ -244,7 +244,7 @@ window.Book = (() => {
     const nextLine = !next ? `${sp(sid).name}의 이야기를 끝까지 읽었어요! 바인더에서 언제든 다시 볼 수 있어요.` : nx.k === 'open' ? `다음 편 「${esc(next.t)}」을 바로 읽을 수 있어요.` : `다음 편 「${esc(next.t)}」은 카드팩을 ${nx.need}개 더 뜯으면 열려요.`;
     renderPage(`<div class="sbdone"><div class="sdstamp">${first ? '읽기 완료!' : '다시 읽기 완료'}</div><h2>${n}편 「${esc(ch.t)}」</h2>
       ${lines.length ? `<ul class="rw">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${extra}<p>${nextLine}</p>
-      <div class="erbtns">${sid === 'pong' && RAID_INFO[n] ? '<button type="button" class="ego" data-raid="'+n+'">'+RAID_INFO[n].name+' 참가</button>' : ''}${ch.hook === 'forge' ? '<button type="button" class="ego" data-forge>강화실로 가기</button>' : ''}${ch.hook === 'duel' ? '<button type="button" class="ego" data-duel>친선 대결 해 보기</button>' : ''}${ch.video && s.seen && s.seen[ch.video] ? `<button type="button" class="sbk" data-video="${ch.video}">영상 다시 보기</button>` : ''}${next && nx.k === 'open' ? `<button type="button" class="ego" data-ch="${n + 1}">다음 편 읽기</button>` : ''}<button type="button" class="sbk" data-toc>목차</button><button type="button" class="sbk" data-shut>책상으로</button></div></div>`);
+      <div class="erbtns">${hasStoryRaid(sid, n) ? '<button type="button" class="ego" data-raid="'+n+'">'+RAID_INFO[n].name+' 참가</button>' : ''}${ch.hook === 'forge' ? '<button type="button" class="ego" data-forge>강화실로 가기</button>' : ''}${ch.hook === 'duel' ? '<button type="button" class="ego" data-duel>친선 대결 해 보기</button>' : ''}${ch.video && s.seen && s.seen[ch.video] ? `<button type="button" class="sbk" data-video="${ch.video}">영상 다시 보기</button>` : ''}${next && nx.k === 'open' ? `<button type="button" class="ego" data-ch="${n + 1}">다음 편 읽기</button>` : ''}<button type="button" class="sbk" data-toc>목차</button><button type="button" class="sbk" data-shut>책상으로</button></div></div>`);
     cur.view = 'done';
     if (first) { Sfx.play('rare'); U.sparks(688, 260, ['#ffd166', '#fff', '#9affc8'], 30, 260, 20); }
     U.tags(); U.idleChalk();
@@ -254,8 +254,11 @@ window.Book = (() => {
   const RAID_INFO = {
     3: { name: '안개 속의 새', file: 'fog-bird.html', gold: 100, dust: 15 },
     8: { name: '작은 먼지구름', file: 'dust-cloud.html', gold: 200, dust: 30 },
-    10: { name: '지우개 대정령 토벌', file: 'eraser-boss.html', gold: 300, dust: 40 }
+    10: { name: '지우개 대정령 달래기', file: 'eraser-boss.html', gold: 300, dust: 40 }
   };
+  function hasStoryRaid(sid, n) {
+    return sid === 'pong' ? !!RAID_INFO[n] : n === 10 && (sid === 'hwiri' || sid === 'mungge');
+  }
   // 책상에서도 바로 열 수 있는 레이드 선택 화면
   function openRaidLobby() {
     GameVoice.play('system', 'select');
@@ -299,6 +302,7 @@ window.Book = (() => {
       if (e.source === frame.contentWindow && d?.type === 'lumina-voice') { GameVoice.play(d.who, d.event); return; }
       if (e.source !== frame.contentWindow || !d || d.type !== 'lumina-raid-result' ||
           d.session !== token || Number(d.chapter) !== chapter || d.win !== true) return;
+      // 세 이야기와 로비가 같은 최초 승리 기록을 쓴다. 기존 저장 위치를 유지한다.
       const s = ensure(), book = s.story.pong;
       book.raidRewards = book.raidRewards || {};
       if (chapter === 10 && book.raidReward) return;

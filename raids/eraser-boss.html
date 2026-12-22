@@ -6,7 +6,7 @@
 <script src="../js/i18n.js?v=multilingual1"></script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>지우개 대정령 토벌</title>
+<title>지우개 대정령 달래기</title>
 <meta name="claude:search" content="루미나 정령학교 캐릭터로 하는 보스 레이드 게임 프로토타입. 콩불, 휘리, 뭉게, 퐁 중 한 정령을 골라 칠판 위 아레나에서 지우개 대정령의 돌진, 가루 탄막, 쓸기, 내려찍기 패턴을 피하며 싸운다. 장비 없이 조작만으로 하는 2D 탑다운 보스 러시 액션, Eldest Souls 같은 장르.">
 <link rel="stylesheet" href="raid-style.css">
 <style>
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .card li kbd{font:14px 'Jua';background:#2f4a3a;border-radius:6px;padding:0 6px;margin-right:6px;color:var(--chalk)}
 </style>
 <div class="ov" id="sel">
-  <h1>지우개 대정령 토벌</h1>
+  <h1>지우개 대정령 달래기</h1>
   <p class="sub">루미나 정령학교 보스 레이드 · 프로토타입</p>
   <div class="cards" id="cards"></div>
   <div class="row"><button type="button" class="big" id="go">도전 시작</button><button type="button" class="ghost" id="balBtn">밸런스 확인 (T)</button></div>
@@ -409,14 +409,14 @@ function hurt(d){
   if(p.hp<=0){p.hp=0;endGame(false)}
   return true;
 }
-function endGame(win){if(G.over)return;if(win){GameVoice.play(sel,'win');}G.over=true;G.win=win;G.overT=0;banner(win?'토벌 성공!':'쓰러졌다…',win?'#ffd166':'#ff8a7a')}
+function endGame(win){if(G.over)return;if(win){GameVoice.play(sel,'win');}G.over=true;G.win=win;G.overT=0;banner(win?'진정 성공!':'쓰러졌다…',win?'#ffd166':'#ff8a7a')}
 function showResult(){
   state='result';
   if(window.parent!==window) window.parent.postMessage({type:'lumina-raid-result',win:!!G.win,seconds:G.t,spirit:sel,session:new URLSearchParams(location.search).get('session'),chapter:Number(new URLSearchParams(location.search).get('chapter'))},'*');
   const t=G.t,r=G.win?(G.hits===0?'S':G.hits<=3?'A':G.hits<=7?'B':'C'):'—';
   let best='';
   if(G.win){try{const k='raid-best-'+sel,o=parseFloat(localStorage.getItem(k)||'0');if(!o||t<o){localStorage.setItem(k,t.toFixed(1));best='새 기록!'}else best=o.toFixed(1)+'초'}catch(e){}}
-  $('rTitle').textContent=G.win?'토벌 성공!':'쓰러졌다…';
+  $('rTitle').textContent=G.win?'진정 성공!':'쓰러졌다…';
   $('rTitle').style.color=G.win?'#ffd166':'#ff8a7a';
   $('rRank').textContent=r;
   const rows=[['정령',CLS[sel].name],['시간',t.toFixed(1)+'초'],['맞은 횟수',G.hits+'번']];
