@@ -42,11 +42,13 @@ window.Book = (() => {
     for (const id in books) s.story[id] = s.story[id] || { read: [], at: {}, clue: false };
     return s;
   }
+  // 테스트용: 내 컴퓨터에서 주소 끝에 ?stories=all 을 붙이면 모든 편을 연다. 저장된 해금 기록은 바꾸지 않는다.
+  const ALL_OPEN = typeof location !== 'undefined' && ['', 'localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('stories') === 'all';
   // 편 상태: read(다 읽음) · open(읽을 수 있음) · wait(팩을 더 뜯으면 열림) · lock(앞 편부터)
   function state(sid, n) {
     const s = ensure(), b = s.story[sid];
     if (b.read.includes(n)) return { k: 'read' };
-    if (n === 1) return { k: 'open' };
+    if (n === 1 || ALL_OPEN) return { k: 'open' };
     if (!b.read.includes(n - 1)) return { k: 'lock' };
     const need = (b.at[n - 1] || 0) + nextUnlockPacks - s.stats.packs;
     return need > 0 ? { k: 'wait', need } : { k: 'open' };
