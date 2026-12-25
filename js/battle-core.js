@@ -197,12 +197,21 @@
     });
     return out;
   }
-  // level: easy | normal | hard. habit: 플레이어가 라운드별로 낸 서열 평균 (어려움만)
+  /* 난이도 5단계. random: 아무 카드나 냄, slip: 가끔 아무 카드나 내는 비율, noise: 판단 흔들림, peek: 내 손패와 습관을 봄
+     deck: 고정 덱, min·max: 덱 서열 합 범위, stars: 기본 카드의 별, special: 앞자리 특별 카드 */
+  const LEVELS = {
+    easy:   { random: true, deck: ['pong', 'torong', 'saesun', 'kongbul', 'mungge'], stars: [0] },
+    normal: { slip: .5, noise: .25, min: 17, max: 20, stars: [0, 1] },
+    hard:   { noise: .25, min: 22, stars: [1, 2] },
+    expert: { noise: .08, min: 28, stars: [3], special: ['shiny', 'shiny'] },
+    legend: { noise: .08, min: 28, stars: [3], special: ['awake', 'shiny'], peek: true },
+  };
+  // level: LEVELS의 이름. habit: 플레이어가 라운드별로 낸 서열 평균 (peek인 상대만)
   function aiPick(st, side, level, habit) {
-    const hand = st.hands[side];
-    if (level === 'easy' || hand.length === 1) return hand[Math.floor(Math.random() * hand.length)];
-    const pool = guessPool(st, side, level === 'hard');
-    if (level === 'hard' && habit && habit[st.round]) {   // 이 라운드에 플레이어가 자주 내는 서열 근처에 무게
+    const hand = st.hands[side], L = LEVELS[level];
+    if (L.random || hand.length === 1 || (L.slip && Math.random() < L.slip)) return hand[Math.floor(Math.random() * hand.length)];
+    const pool = guessPool(st, side, !!L.peek);
+    if (L.peek && habit && habit[st.round]) {   // 이 라운드에 플레이어가 자주 내는 서열 근처에 무게
       const h = habit[st.round]; pool.forEach(x => { x.w *= 1 + 1.5 * Math.exp(-Math.abs(x.c.rank - h) / 2); });
     }
     const W = pool.reduce((a, x) => a + x.w, 0) || 1;
@@ -211,7 +220,7 @@
     for (const c of hand) {
       let v = 0; for (const x of pool) v += value(st, side, c, x.c) * x.w / W;
       v -= c.rank * (need < left ? .03 : 0);           // 여유가 있으면 큰 카드는 아낀다
-      v += (Math.random() - .5) * (level === 'normal' ? .25 : .08);
+      v += (Math.random() - .5) * L.noise;
       if (v > bv) { bv = v; best = c; }
     }
     return best;
@@ -224,12 +233,12 @@
     rec(0, [], 0); return out;
   }
   function aiHand(level) {
-    const ids = GD.SPIRITS.map(s => s.id);
-    if (level === 'easy') return ['pong', 'torong', 'saesun', 'kongbul', 'mungge'].map(id => makeCard(id, 'base', 0));
-    const all = combos(ids, 5, COST_CAP).filter(c => c.reduce((a, id) => a + SP(id).rank, 0) >= (level === 'hard' ? 28 : 22));
+    const L = LEVELS[level], ids = GD.SPIRITS.map(s => s.id);
+    if (L.deck) return L.deck.map(id => makeCard(id, 'base', L.stars[0]));
+    const all = combos(ids, 5, COST_CAP).filter(c => { const sum = c.reduce((a, id) => a + SP(id).rank, 0); return sum >= L.min && sum <= (L.max || COST_CAP); });
     const pick = all[Math.floor(Math.random() * all.length)];
-    return pick.map((id, i) => level === 'hard' ? (i === 0 ? makeCard(id, 'awake') : i === 1 ? makeCard(id, 'shiny') : makeCard(id, 'base', 3)) : makeCard(id, 'base', Math.random() < .5 ? 1 : 2));
+    return pick.map((id, i) => L.special && L.special[i] ? makeCard(id, L.special[i]) : makeCard(id, 'base', L.stars[Math.floor(Math.random() * L.stars.length)]));
   }
 
-  root.Battle = { TYPES, BEATS, COST_CAP, ROUNDS, WIN_PTS, makeCard, abilities, handCost, handOk, newBattle, startEffects, roundStart, canWind, resolve, bloomBack, recheck, aiPick, aiBloom, aiHand, bestWind, bestWelcome, clone };
+  root.Battle = { LEVELS, TYPES, BEATS, COST_CAP, ROUNDS, WIN_PTS, makeCard, abilities, handCost, handOk, newBattle, startEffects, roundStart, canWind, resolve, bloomBack, recheck, aiPick, aiBloom, aiHand, bestWind, bestWelcome, clone };
 })(typeof window !== 'undefined' ? window : globalThis);

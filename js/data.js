@@ -64,6 +64,7 @@ window.GD = (() => {
   ] };
   return {
     SPIRITS, ITEMS, SERIES, FRAMES, SCHOOL,
+    WAGER: { easy: 0, normal: 1, hard: 2, expert: 3, legend: 4 },   // 쟁탈전 단계별로 거는 카드의 별
     LOCKER: B('locker.png'),
     PACK: {
       price: 200,

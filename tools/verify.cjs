@@ -74,6 +74,44 @@ const fresh = ctx.Logic.fresh();
 const pack = ctx.Logic.openPack(false, 'pong');
 assert.equal(pack.length, 5); assert(pack.some(c => c.sid === 'pong'));
 ctx.Logic.save(fresh); assert.equal(ctx.Logic.load().gold, fresh.gold); assert(ctx.Battle);
+// 카드 대결 5단계: 단계마다 규칙에 맞는 덱을 내고 끝까지 진행되는지
+{
+  const B = ctx.Battle, ui = read('js/battle.js');
+  assert.equal(Object.keys(B.LEVELS).join(), 'easy,normal,hard,expert,legend');
+  for (const id of ['jjirit', 'sola', 'aurora']) exists('hide-and-seek/' + id + '_f.webp');
+  for (const lv of Object.keys(B.LEVELS)) {
+    assert(new RegExp('^  ' + lv + ':\\s+\\{ lv:', 'm').test(ui), lv + ' 상대 정보 없음');
+    for (let k = 0; k < 20; k++) {
+      const st = B.newBattle(B.aiHand('hard'), B.aiHand(lv));
+      assert.equal(B.handOk(st.hands[1]), B.handOk(st.hands[0]), lv + ' 덱 규칙');
+      let n = 0;
+      while (!st.over && n++ < 9) { B.roundStart(st); B.resolve(st, B.aiPick(st, 0, 'hard'), B.aiPick(st, 1, lv, { 1: 5 }), { wind: [null, null] }); }
+      assert(st.over, lv + ' 대결이 끝나지 않음');
+    }
+  }
+}
+// 카드 쟁탈전: 거는 조건, 승·패·무 정산, 중복 방지, 재접속, 깨진 기록 복구
+{
+  const L = ctx.Logic, B = ctx.Battle, W = ctx.GD.WAGER, ids = ctx.GD.SPIRITS.map(s => s.id), reload = s => { L.save(s); return L.load(); };
+  assert.deepEqual(Object.keys(W), Object.keys(B.LEVELS)); assert.deepEqual(Object.values(W), [0, 1, 2, 3, 4]);
+  const cards = s => ids.map(id => (s.binder[id] ? s.binder[id].f : [0, 0, 0, 0, 0]).join()).join('|'), battle = lv => B.newBattle(B.aiHand('hard'), B.aiHand(lv));
+  for (const [lv, f] of Object.entries(W)) {
+    const make = n => { const s = L.fresh(), b = L.binderOf(s, 'pong'); b.f[f] = n; b.shiny = 3; b.awake = 3; b.rc = [{ frame: f, shiny: false, rank: 'A' }]; return s; };
+    for (const n of [0, 1]) { const s = make(n), was = cards(s); assert(!L.startWager(s, lv, 'pong', 'hwiri', battle(lv))); assert(!s.wager); assert.equal(cards(s), was, '마지막 한 장 보호'); }
+    for (const [winner, pong, hwiri] of [[0, 1, 1], [1, 1, 0], [null, 2, 0]]) {
+      let s = make(2); const slots = L.collected(s), bad = make(2);
+      assert(!L.startWager(bad, lv, 'pong', 'pong', battle(lv)) && !L.startWager(bad, lv, 'pong', 'none', battle(lv)) && !L.startWager(bad, lv, 'hwiri', 'pong', battle(lv)));
+      assert(L.startWager(s, lv, 'pong', 'hwiri', battle(lv))); assert.equal(s.binder.pong.f[f], 1); assert.equal(L.collected(s), slots, '걸면 바인더 칸이 줄어듦');
+      assert(!L.startWager(s, lv, 'pong', 'hwiri', battle(lv)), '두 판을 동시에 걸 수 있음');
+      s = reload(s); assert.equal(s.wager.sid, 'pong'); assert.equal(s.wager.battle.hands[0].length, 5); assert.equal(s.binder.pong.f[f], 1);
+      assert(L.settleWager(s, winner)); assert.equal(L.settleWager(s, winner), null); s = reload(s); assert.equal(L.settleWager(s, winner), null);
+      assert.equal(s.binder.pong.f[f], pong); assert.equal(s.binder.hwiri ? s.binder.hwiri.f[f] : 0, hwiri); assert.equal(s.binder.pong.shiny, 3); assert.equal(s.binder.pong.awake, 3); assert.equal(s.binder.pong.rc.length, 1);
+    }
+    for (const hurt of [w => { w.battle = null; }, w => { w.stage = 'x'; }, w => { w.stage = 'play'; w.play = ['no', 'no']; }, w => { w.battle.hands[1] = [{ sid: 'none' }]; }]) {
+      let s = make(2); L.startWager(s, lv, 'pong', 'hwiri', battle(lv)); hurt(s.wager); s = reload(s); assert(!s.wager); assert.equal(s.binder.pong.f[f], 2, '깨진 쟁탈전의 카드를 돌려주지 않음');
+    }
+  }
+}
 // 학교 지도: 수집률 개방, 카드 감소·재접속 뒤 유지, 행동력, 예전 저장 호환
 {
   const L = ctx.Logic, S = ctx.GD.SCHOOL, list = x => JSON.parse(JSON.stringify(x));
@@ -164,4 +202,4 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
     assert.equal(state.gold,gold);
   }
 }
-console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 학교 지도 개방·장소 보상·예전 저장, 숨바꼭질 자료, 레이드 3종 보상·중복 방지');
+console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 대결 5단계, 쟁탈전 정산·보호·복구, 학교 지도 개방·장소 보상·예전 저장, 숨바꼭질 자료, 레이드 3종 보상·중복 방지');

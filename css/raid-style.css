@@ -93,11 +93,18 @@ html,body{background:var(--raid-bg)}
  .compact-ui #battle{position:fixed;inset:0;z-index:100;overflow:auto}
  .compact-ui .bprep{position:relative;inset:auto;display:flex;flex-direction:column;gap:14px;padding:58px 12px 16px;min-height:100%}
  .compact-ui .foes,.compact-ui .pool,.compact-ui .hand5{position:static;display:flex;flex-wrap:wrap;justify-content:center;height:auto}
- .compact-ui .foes{gap:6px}.compact-ui .foe{width:calc(33.333% - 4px);padding:6px}
- .compact-ui .foe b{font-size:15px}.compact-ui .foe span{font-size:12px;flex-wrap:wrap}
- .compact-ui .fimg{width:58px;height:58px}
+ .compact-ui .foes{gap:6px}.compact-ui .foe:has(.fimg){width:100%;padding:6px 12px;grid-template-columns:48px 1fr auto}
+ .compact-ui .foe b{font-size:17px}.compact-ui .foe:has(.fimg) span{grid-column:3;grid-row:1/3;font-size:13px}
+ .compact-ui .foe .fimg{grid-row:1/3;width:48px;height:48px}
  .compact-ui .pool{overflow:visible;gap:8px}
  .compact-ui .hand5{gap:6px}
+ .compact-ui .bmode{position:static;flex-direction:row;width:100%;order:-1}.compact-ui .bmode button{flex:1}
+ .compact-ui .bwager{position:relative;inset:auto;display:flex;flex-direction:column;gap:14px;padding:16px 14px;min-height:100%}
+ .compact-ui .bwager h2{font-size:23px;padding-right:56px}.compact-ui .wlist{flex:none;overflow:visible;gap:12px 10px;padding:8px 4px}
+ .compact-ui .wc{width:72px;height:101px}.compact-ui .wc .bc{transform:scale(.24)}
+ .compact-ui .wsum{position:sticky;bottom:0;z-index:4;flex-wrap:wrap;gap:8px 20px;margin:0 -14px -16px;padding:12px 14px 16px;background:#16261f}
+ .compact-ui .wsum>div{flex:1}.compact-ui .wsum p{flex:none;width:100%;font-size:13px}.compact-ui .wsum .ego{width:100%}
+ .compact-ui .wtag{position:static;order:9}.compact-ui .ask.quit{position:fixed;top:40%;width:max-content;max-width:92vw}
  .compact-ui .slot,.compact-ui .pool .pc{width:64px;height:90px}
  .compact-ui .slot .bc,.compact-ui .pool .bc{transform:scale(.213)}
  .compact-ui .bfield{position:relative;inset:auto;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:58px 8px 16px}
