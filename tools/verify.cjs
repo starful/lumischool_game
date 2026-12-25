@@ -11,7 +11,7 @@ const exists = f => {
   }
 };
 // 정적 HTML 경로는 저장소 하위 경로와 로컬 파일 양쪽에서 확인한다.
-for (const f of ['index.html','raids/index.html','raids/eraser-boss.html','raids/fog-bird.html','raids/dust-cloud.html']) {
+for (const f of ['index.html','raids/index.html','raids/eraser-boss.html','raids/fog-bird.html','raids/dust-cloud.html','hide-and-seek/index.html']) {
   const markup = read(f).replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1');
   for (const m of markup.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) {
     const ref = m[1];
@@ -29,7 +29,7 @@ for (const id of ['pong','hwiri','mungge','kongbul']) {
 }
 const js = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js'));
 for (const f of js) new vm.Script(read('js/' + f), { filename:f });
-for (const f of ['raids/eraser-boss.html','raids/fog-bird.html','raids/dust-cloud.html']) {
+for (const f of ['raids/eraser-boss.html','raids/fog-bird.html','raids/dust-cloud.html','hide-and-seek/index.html']) {
   const html = read(f);
   for (const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))
     new vm.Script(m[1], { filename:f });
@@ -90,21 +90,41 @@ ctx.Logic.save(fresh); assert.equal(ctx.Logic.load().gold, fresh.gold); assert(c
   assert.equal(L.schoolInfo(s).next, null);
   s.binder = {}; L.syncPlaces(s); s = reload(s);
   assert(L.schoolInfo(s).places.every(p => p.open), '카드 감소·재접속 뒤 장소가 닫힘');
-  const [a, b] = S.places.map(p => p.id);
-  assert.equal(L.visitPlace(s, a), 'home'); assert(L.goSchool(s)); assert(!L.goSchool(s));
-  for (let i = 0; i < S.ap; i++) assert.equal(L.visitPlace(s, i % 2 ? b : a), '');
-  assert.equal(L.visitPlace(s, S.ap % 2 ? a : b), 'here'); assert.equal(L.visitPlace(s, S.ap % 2 ? b : a), 'tired');
-  s = reload(s); assert.deepEqual([s.school.ap, s.school.on, s.school.day], [0, true, 1], '재접속으로 행동력이 회복됨');
-  assert(L.goHome(s)); assert(!L.goHome(s)); assert.deepEqual([s.school.ap, s.school.on, s.school.at, s.school.day], [S.ap, false, null, 2]);
-  const locked = L.fresh(); L.goSchool(locked); assert.equal(L.visitPlace(locked, b), 'locked'); assert.equal(locked.school.ap, S.ap);
+  const ids = S.places.map(p => p.id), purse = x => [x.gold, x.dust, ...x.packs], minus = (x, y) => x.map((v, i) => v - y[i]);
+  const total = Object.assign({}, ...S.rewards), full = S.rewards.length;
+  // 이동: 처음부터 교실에 있고, 잠긴 장소에는 가지 못한다
+  s = L.fresh(); assert.equal(L.schoolInfo(s).at, ids[0]); assert.equal(L.visitPlace(s, ids[0]), 'here'); assert.equal(L.visitPlace(s, ids.at(-1)), 'locked');
+  assert.equal(L.visitPlace(s, free[1]), ''); assert.equal(reload(s).school.at, free[1]); assert.equal(L.finishPlace(s, ids.at(-1)), null); assert.equal(L.finishPlace(s, 'none'), null);
+  // 보상: 장소마다 한꺼번에 한 번만. 재접속해도 다시 주지 않는다
+  fill(s, S.places.at(-1).need); L.syncPlaces(s);
+  for (const p of S.places) {
+    const p0 = purse(s), r = L.finishPlace(s, p.id), want = [total.gold, total.dust, 0, 0, 0]; want[2 + p.pack] = total.pack;
+    assert.equal(r.text, p.find); assert.deepEqual(minus(purse(s), p0), want); assert(L.schoolInfo(s).places.find(x => x.id === p.id).done);
+    s = reload(s); const p1 = purse(s); assert.equal(L.finishPlace(s, p.id), null); assert.deepEqual(purse(s), p1, '보상 중복 ' + p.id);
+    assert(ctx.GD.SERIES[p.pack], p.id + ' 카드팩 시리즈');
+  }
+  // 예전 저장: 받은 보상은 빼고 나머지만 준다. 등하교·행동력 기록은 지운다
+  const part = (school) => { const x = L.fresh(); x.school = { ...x.school, day:3, ap:2, on:false, at:null, ...school }; const y = reload(x), p0 = purse(y); L.finishPlace(y, 'classroom');
+    for (const k of ['day','ap','on','hide']) assert(!(k in y.school)); assert.equal(y.school.at, 'classroom'); return minus(purse(y), p0); };
+  assert.deepEqual(part({}), [50, 10, 1, 0, 0]); assert.deepEqual(part({ found:{ classroom:1 } }), [0, 10, 1, 0, 0]); assert.deepEqual(part({ found:{ classroom:2 } }), [0, 0, 1, 0, 0]);
+  assert.deepEqual(part({ found:{ classroom:3 } }), [0, 0, 0, 0, 0]); assert.deepEqual(part({ hide:true }), [0, 10, 1, 0, 0]); assert.deepEqual(part({ hide:true, found:{ classroom:3 } }), [0, 0, 0, 0, 0]);
   const old = L.fresh(); delete old.school; old.gold = 777; old.story = { pong:{ read:[1,2] } }; fill(old, S.places[2].need);
   const moved = reload(old); assert.equal(moved.gold, 777); assert.deepEqual(list(moved.story.pong.read), [1,2]);
   assert(list(moved.school.open).includes(S.places[2].id), '예전 저장의 수집률이 반영되지 않음');
-  const bad = L.fresh(); bad.school = { day:'x', ap:99, open:'hall', news:null, visits:[] };
-  assert.deepEqual([L.schoolOf(bad).day, L.schoolOf(bad).ap, list(L.schoolOf(bad).open)], [1, S.ap, free]);
+  const bad = L.fresh(); bad.school = { at:'hall', open:'hall', news:null, visits:[], found:{ classroom:99, library:-1 } };
+  assert.deepEqual([L.schoolOf(bad).at, list(L.schoolOf(bad).open)], [ids[0], free]); assert(S.places.every(p => bad.school.found[p.id] === 0)); assert(full === 3);
   // 새 화면의 한국어 문구는 모두 번역표에 있어야 한다
   vm.runInContext(read('js/messages.js'), ctx);
-  for (const p of S.places) for (const k of [p.name, p.text]) assert.equal(ctx.LuminaMessages[k]?.length, 3, '번역 없음 ' + k);
+  for (const p of S.places) for (const k of [p.name, p.text, p.find]) assert.equal(ctx.LuminaMessages[k]?.length, 3, '번역 없음 ' + k);
+  // 숨바꼭질: 장소 목록과 화면의 정령·배경이 맞고, 그림과 번역이 있다
+  const page = read('hide-and-seek/index.html'), seek = page.slice(page.indexOf('const PLACES='), page.indexOf('// 학교 지도에서 열었을'));
+  const hideCtx = {}; vm.createContext(hideCtx); vm.runInContext(seek.slice(0, seek.indexOf('const PLACE=')).replace('const PLACES=', 'PLACES='), hideCtx);
+  assert.deepEqual(Object.keys(hideCtx.PLACES).sort(), S.places.filter(p => p.hide).map(p => p.id).sort());
+  for (const p of S.places.filter(p => p.hide)) { const h = hideCtx.PLACES[p.id]; assert.deepEqual(Object.keys(h.spots).sort(), list(p.hide).sort()); exists('hide-and-seek/' + h.bg);
+    for (const id of p.hide) for (const end of ['','_f','_h']) exists('hide-and-seek/' + id + end + '.webp'); }
+  const lines = [...seek.replace(/\bn:'[^']*'/g, '').matchAll(/'([^']*)'/g)].map(x => x[1]).filter(x => /[가-힣]/.test(x)); assert(lines.length >= 20);
+  for (const k of [...lines, '숨바꼭질', '힌트 {0}', '지도로 돌아가기', '한 번 더 숨을 준비가 끝났대요.', '첫 완료 보상을 받았어요!', '숨은 정령 {0}명을 찾으면 보상을 받아요.', '조사하면 보상을 찾을 수 있어요.', '여기 보상은 모두 받았어요. 다른 장소로 가 봐요.'])
+    assert.equal(ctx.LuminaMessages[k]?.length, 3, '번역 없음 ' + k);
 }
 const book = read('js/storybook.js');
 const code = book.slice(book.indexOf('  const RAID_INFO ='), book.indexOf('  function playVideo('));
@@ -144,4 +164,4 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
     assert.equal(state.gold,gold);
   }
 }
-console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 학교 지도 개방·행동력, 레이드 3종 보상·중복 방지');
+console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 학교 지도 개방·장소 보상·예전 저장, 숨바꼭질 자료, 레이드 3종 보상·중복 방지');

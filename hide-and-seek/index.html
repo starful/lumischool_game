@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숨바꼭질</title>
+<script src="../js/messages.js?v=map8"></script>
+<script src="../js/i18n.js?v=multilingual1"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--ink:#22314a;--paper:#fff8ee;--lilac:#b9cbd9;--pink:#2f6db3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#cfdde6;color:var(--ink);font:17px/1.45 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#stage{outline:0}button:focus-visible,#stage.kb{outline:3px solid var(--pink);outline-offset:-3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;overflow:visible}
+.top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.top .tool{pointer-events:auto}
+.sign{margin:0;padding:8px 16px;border-radius:14px;background:var(--paper);font-size:18px;font-weight:400;box-shadow:0 3px 0 #8fa6b8}
+.tool{height:44px;min-width:44px;padding:0 14px;border-radius:14px;background:var(--paper);box-shadow:0 3px 0 #8fa6b8}
+.tool:active{transform:translateY(2px);box-shadow:0 1px 0 #8fa6b8}.tool:disabled{opacity:.55;cursor:default}
+.gap{flex:1}
+.zoom{position:fixed;right:12px;top:68px;display:grid;gap:8px}
+.zoom .tool{font-size:24px;padding:0}
+.low{position:fixed;left:0;right:0;bottom:0;padding:0 12px 14px;display:grid;justify-items:center;gap:10px;pointer-events:none}
+.say{display:flex;align-items:center;gap:12px;max-width:560px;padding:10px 20px 10px 12px;border-radius:20px;background:var(--paper);box-shadow:0 6px 18px #22314a55;animation:up .3s ease-out}
+.say img{width:60px;height:60px;object-fit:contain;flex:none}.say b{font-weight:400;color:var(--pink)}.say p{margin:0;font-size:18px}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.who{display:flex;gap:8px;padding:8px;border-radius:22px;background:#22314ae6;margin:0;list-style:none}
+.who li{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:16px;background:#3d5170;color:#e3ecf4}
+.who img{width:44px;height:44px;object-fit:contain;filter:brightness(0) opacity(.45)}
+.who li.on{background:var(--paper);color:var(--ink)}.who li.on img{filter:none}
+@media(max-width:420px){.who li{padding-right:10px;gap:5px}.who img{width:38px;height:38px}.sign{font-size:16px;padding:9px 12px}}
+@media(max-width:520px){.who.many li{flex-direction:column;gap:0;padding:4px 10px;font-size:14px}}
+@media(max-width:1100px){.who.crowd{flex-wrap:wrap;justify-content:center;max-width:400px;gap:6px}.who.crowd li{flex-direction:column;justify-content:center;gap:0;width:62px;padding:3px 2px;font-size:13px;line-height:1.2;text-align:center}.who.crowd img{width:32px;height:32px}}
+@media(max-width:360px){.who.crowd li{width:56px}}
+#card{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#22314a66}
+#card section{width:min(100%,400px);padding:24px;border-radius:26px;background:var(--paper);text-align:center;box-shadow:0 8px 0 #8fa6b8}
+#card h1{margin:0 0 8px;font-size:32px;line-height:1.15;font-weight:400}#card p{margin:0 0 18px}
+#card .trio{display:flex;justify-content:center;align-items:end;height:130px;margin-bottom:12px}#card .trio img{height:120px;margin:0 -8px}
+#card .many img{height:104px}#card .crowd{flex-wrap:wrap;height:auto;gap:4px 0}#card .crowd img{height:76px;margin:0 -3px}
+#go{width:100%;height:56px;border-radius:18px;background:var(--pink);color:#fff;font-size:21px;box-shadow:0 5px 0 #1d4a80}
+#back{width:100%;height:48px;margin-top:14px;border-radius:16px;background:#dfe9f0;font-size:18px}
+#go:active{transform:translateY(3px);box-shadow:0 2px 0 #1d4a80}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{from{transform:scale(.3)}}
+.ring{fill:none;stroke:#fff;stroke-width:4;animation:ring .5s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.3);opacity:0}}
+.hint{fill:#fff6b8;fill-opacity:.25;stroke:#ffd23f;stroke-width:5;stroke-dasharray:14 10;animation:hint 3.2s forwards}
+@keyframes hint{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
+</style>
+<main id="stage" tabindex="0" aria-label="정령들이 숨은 그림. 끌어서 둘러보고 눌러서 찾아요. 방향키로 움직이고 엔터로 가운데를 눌러요.">
+<svg id="world" viewBox="0 0 1440 810"><defs id="defs"></defs><image id="bg" width="1440" height="810"/><g id="hid"></g><g id="fx" pointer-events="none"></g></svg>
+</main>
+<div class="top"><h2 class="sign" id="round">숨바꼭질</h2><span class="gap"></span><button class="tool" id="hint">힌트 3</button></div>
+<div class="zoom"><button class="tool" id="zin" aria-label="크게 보기">+</button><button class="tool" id="zout" aria-label="작게 보기">−</button></div>
+<div class="low"><div class="say" id="say" role="status" hidden></div><ul class="who" id="who"></ul></div>
+<div id="card"><section role="dialog" aria-labelledby="ct"><div class="trio" id="trio"></div><h1 id="ct">꼭꼭 숨었어요</h1><p id="cp"><span id="intro"></span><br>그림을 끌어서 둘러보고, 보이면 눌러요.</p><button id="go">찾으러 가기</button><button id="back" hidden>지도로 돌아가기</button></section></div>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pick=a=>a[Math.random()*a.length|0];
+// 장소마다 한 판이다. 새 장소는 배경(1440×810), 소개, 숨는 자리, 정령이 아닌 것을 여기에 넣고 js/data.js의 SCHOOL에 hide를 적는다
+// 숨는 자리. x,y = 그림의 가운데와 아래, h = 높이, r = 기울기, f = 좌우 뒤집기, v = 보이는 부분(앞의 물건이 가리는 곳은 뺀다)
+// d가 있으면 x는 앞 물건의 가장자리다. 정령마다 너비가 달라도 그 오른쪽(1)이나 왼쪽(-1)으로 몸의 60%가 나온다
+const PLACES={classroom:{bg:'room.webp',intro:'퐁, 휘리, 뭉게가 교실에 숨었어요.',
+// 정령으로 착각하기 쉬운 것들: x, y, 반지름, 문장
+fake:[[40,275,42,'구름 인형이에요. 뭉게는 볼이 더 커요.'],[122,397,42,'폭신한 인형이네요. 이 애는 안 졸려 보여요.'],[1348,568,46,'인형이 웃고 있어요. 뭉게였으면 하품했을 거예요.'],[180,565,42,'연필꽂이였어요.'],[210,100,46,'전등이에요. 따뜻해요.'],[780,762,70,'카펫 무늬예요. 밟으면 폭신해요.'],[665,167,40,'양 구름이 메에 하고 울었어요.'],[808,76,36,'아기 구름이 놀라서 눈을 떴어요.']],
+spots:{
+ pong:[
+  {n:'앞 책상 뒤',x:268,y:722,h:112,v:'205,560 350,560 350,662 205,655'},
+  {n:'오른쪽 책상 뒤',x:1196,y:738,h:112,f:1,v:'1142,560 1300,560 1300,668 1142,674'},
+  {n:'창밖',x:930,y:636,h:128,v:'840,440 1020,440 1020,553 840,553'},
+  {n:'책상 아래',x:262,y:806,h:104,v:'209,702 326,692 332,810 209,810'},
+  {n:'커튼 뒤',x:304,y:572,h:112,r:14,v:'313,420 384,420 384,553 313,553'},
+  {n:'오른쪽 책상 밑',x:1128,y:742,h:108,v:'1098,634 1202,630 1202,668 1141,676 1141,760 1098,760'}],
+ hwiri:[
+  {n:'왼쪽 창문 뒤',x:528,y:524,h:120,r:10,v:'538,380 640,380 640,553 522,553'},
+  {n:'커튼 뒤',x:1262,y:474,h:124,r:-12,f:1,v:'1166,330 1246,330 1240,480 1166,480'},
+  {n:'창틀 위',x:800,y:44,h:120,r:180,v:'700,26 800,16 900,15 900,120 700,120'},
+  {n:'창밖',x:668,y:618,h:122,v:'600,440 750,440 750,553 600,553'},
+  {n:'뒤쪽 책상 아래',x:468,y:716,h:98,v:'441,640 470,634 472,720 441,720'},
+  {n:'오른쪽 창문 뒤',x:1090,y:522,h:124,r:-12,f:1,v:'980,390 1072,390 1072,550 980,550'}],
+ mungge:[
+  {n:'구름 옆',x:770,y:328,h:56},{n:'구름 위',x:945,y:374,h:62},{n:'큰 구름 뒤',x:842,y:244,h:66},
+  {n:'작은 구름 옆',x:640,y:418,h:50},{n:'책장',x:44,y:304,h:60},{n:'책장 인형 옆',x:122,y:424,h:58},
+  {n:'꽃병 앞',x:1349,y:598,h:62},{n:'카펫 위',x:780,y:786,h:62}]}},
+corridor:{bg:'corridor.webp',intro:'퐁, 휘리, 뭉게, 또롱이 복도에 숨었어요.',
+fake:[[62,500,60,'우산이에요. 아직 조금 젖어 있어요.'],[395,400,70,'겉옷만 걸려 있어요. 안에는 아무도 없어요.'],[268,145,42,'별 모양 등이에요. 반짝반짝해요.'],[450,75,75,'별 등이 살랑살랑 흔들려요.'],[1330,700,85,'돌돌 만 카펫이에요. 속은 비어 있어요.'],[205,440,60,'신발장이에요. 실내화가 들어 있어요.'],[478,320,55,'아직 아무것도 안 적힌 종이예요.']],
+spots:{
+ pong:[
+  {n:'옷장 옆',x:546,y:548,h:122,v:'430,380 550,380 550,560 430,560'},
+  {n:'상자 뒤',x:668,y:420,h:106,v:'637,280 686,280 686,350 690,366 653,366 652,400 637,402'},
+  {n:'의자 아래',x:1146,y:648,h:100,v:'1102,546 1192,581 1192,665 1102,665'},
+  {n:'겉옷 뒤',x:468,y:572,h:128,v:'453,400 469,452 466,464 452,464 464,500 440,508 419,518 419,585 560,585 560,400'},
+  {n:'가운데 커튼 뒤',x:1090,y:434,h:112,v:'1074,320 1081,347 1087,388 1093,438 1200,438 1200,300 1080,300'},
+  {n:'카펫 뒤',x:1290,y:694,h:130,v:'1200,500 1400,500 1400,650 1379,645 1350,634 1336,632 1322,640 1302,620 1269,611 1242,623 1226,650 1200,650'}],
+ hwiri:[
+  {n:'오른쪽 커튼 뒤',x:1300,y:196,h:120,r:-12,v:'1170,20 1288,20 1294,51 1309,120 1331,171 1360,206 1170,206'},
+  {n:'천장',x:690,y:62,h:120,r:180,v:'590,0 790,0 790,120 590,120'},
+  {n:'문 뒤',x:872,y:512,h:128,f:1,v:'860,330 980,330 980,520 860,508'},
+  {n:'가운데 커튼 뒤',x:1092,y:434,h:114,f:1,v:'1074,320 1081,347 1087,388 1093,438 1200,438 1200,300 1080,300'},
+  {n:'신발장 위',x:234,y:140,h:114,f:1,v:'188,0 300,0 300,104 270,104 255,125 232,125 224,93 191,76 188,76'},
+  {n:'꽃 화분 뒤',x:962,y:545,h:116,v:'860,390 972,390 974,410 964,425 968,460 981,465 983,490 1000,497 1006,552 860,552'}],
+ mungge:[
+  {n:'긴 의자 위',x:1150,y:524,h:62},{n:'창틀 위',x:1138,y:436,h:56},{n:'카펫 위',x:1282,y:622,h:60},
+  {n:'상자 위',x:672,y:370,h:50},{n:'마룻바닥',x:800,y:640,h:62},{n:'게시판 종이 앞',x:463,y:338,h:44}],
+ torong:[
+  {n:'우산꽂이 뒤',x:122,y:786,h:138,v:'110,585 240,585 240,800 100,800 108,780'},
+  {n:'문 뒤',x:868,y:512,h:124,v:'860,330 980,330 980,520 860,508'},
+  {n:'꽃 화분 뒤',x:968,y:545,h:116,v:'860,390 972,390 974,410 964,425 968,460 981,465 983,490 1000,497 1006,552 860,552'},
+  {n:'카펫 뒤',x:1262,y:690,h:128,v:'1200,500 1400,500 1400,650 1379,645 1350,634 1336,632 1322,640 1302,620 1269,611 1242,623 1226,650 1200,650'},
+  {n:'겉옷 뒤',x:470,y:572,h:128,v:'453,400 469,452 466,464 452,464 464,500 440,508 419,518 419,585 560,585 560,400'},
+  {n:'신발장 위',x:228,y:146,h:122,v:'188,0 300,0 300,104 270,104 255,125 232,125 224,93 191,76 188,76'}]}},
+library:{bg:'library.webp',intro:'퐁, 휘리, 뭉게, 또롱, 루나가 도서관에 숨었어요.',ids:['pong','hwiri','mungge','torong','luna'],
+fake:[[1076,385,62,'지구본이에요. 천천히 돌고 있어요.'],
+[1203,284,40,'시계에 바늘이 없어요. 잠깐 쉬는 중인가 봐요.'],
+[120,440,80,'독서 등이에요. 책 냄새가 나요.'],
+[255,510,60,'수국이에요. 꽃잎이 폭신해요.'],
+[570,500,42,'별 쿠션이에요. 눌러도 가만히 있어요.'],
+[1258,498,34,'수정이 반짝여요. 안에는 아무도 없어요.'],
+[330,610,75,'두꺼운 책이에요. 책갈피가 끼어 있어요.']],
+holes:[
+  {n:'오른쪽 쿠션 뒤',x:915,y:465,h:115,v:'830,300 985,300 985,345 970,400 970,425 947,411 935,424 936,400 878,398 874,406 862,409 830,410'},
+  {n:'왼쪽 쿠션 뒤',x:668,y:465,h:115,v:'610,300 760,300 760,425 738,425 736,436 729,422 683,425 696,405 632,408 630,420 624,400 612,350'},
+  {n:'왼쪽 커튼 뒤',x:668,y:325,h:115,d:1,v:'706,190 696,230 680,258 660,285 640,308 625,322 640,335 850,335 850,190'},
+  {n:'오른쪽 커튼 뒤',x:930,y:325,h:115,d:-1,v:'760,190 902,190 910,220 925,250 945,285 965,305 982,320 970,335 760,335'},
+  {n:'책 더미 뒤',x:368,y:640,h:130,v:'322,470 480,470 480,606 413,604 413,580 322,571'},
+  {n:'안락의자 뒤',x:440,y:602,h:130,d:-1,v:'290,440 434,440 436,480 446,520 452,560 455,612 290,612'},
+  {n:'책 수레 뒤',x:1117,y:702,h:135,d:-1,v:'960,540 1117,540 1117,702 1112,706 960,720'},
+  {n:'2층 난간 가운데',x:830,y:118,h:100,v:'700,0 960,0 960,84 900,77 830,74 760,76 700,82'},
+  {n:'2층 난간 왼쪽',x:556,y:150,h:105,v:'440,0 604,0 604,91 560,102 500,104 440,100'},
+  {n:'2층 난간 끝',x:386,y:142,h:105,v:'345,0 425,0 425,100 385,94 345,84'},
+  {n:'2층 난간 오른쪽',x:1132,y:145,h:105,v:'1072,0 1195,0 1195,92 1150,95 1100,94 1072,92'},
+  {n:'책장 빈칸',x:145,y:356,h:74},
+  {n:'작은 책장 칸',x:275,y:444,h:62},
+  {n:'오른쪽 책장 빈칸',x:1315,y:343,h:62}],
+soft:[
+  {n:'구름 앞',x:800,y:268,h:50},
+  {n:'러그 위',x:770,y:705,h:62},
+  {n:'안락의자 위',x:606,y:566,h:58},
+  {n:'창가 자리',x:775,y:464,h:54},
+  {n:'책상 위',x:448,y:650,h:52},
+  {n:'오른쪽 창밖 구름',x:868,y:336,h:50}]},
+stairs:{bg:'stairs.webp',intro:'퐁, 휘리, 뭉게, 또롱, 루나, 새순이 바람 계단에 숨었어요.',ids:['pong','hwiri','mungge','torong','luna','saesun'],
+fake:[[1338,480,55,'풍경이에요. 바람이 불면 맑은 소리가 나요.'],
+[1250,235,48,'진짜 구름이에요. 뭉게보다 훨씬 커요.'],
+[100,620,80,'꽃바구니예요. 향기가 솔솔 나요.'],
+[1030,220,70,'커튼이 펄럭여요. 바람뿐이에요.'],
+[705,435,34,'별 장식이에요. 단단히 붙어 있어요.'],
+[243,462,36,'등불이에요. 따뜻한 빛이 나요.'],
+[1271,290,40,'바람개비 화살이 휙 돌았어요.']],
+holes:[
+  {n:'방석 뒤',x:284,y:615,h:112,v:'205,480 322,480 318,520 314,560 313,575 295,566 260,566 236,575 228,590 205,590'},
+  {n:'작은 바구니 뒤',x:252,y:748,h:132,v:'201,600 340,600 340,705 328,702 290,694 260,696 252,682 235,677 218,685 212,703 199,702 192,670 201,645'},
+  {n:'아치 기둥 뒤',x:478,y:642,h:125,d:1,v:'478,480 660,480 660,660 480,660 480,618 474,610 474,556 478,545'},
+  {n:'계단 앞기둥 뒤',x:664,y:662,h:125,d:-1,v:'500,500 673,500 675,630 667,636 665,652 649,660 647,672 500,672'},
+  {n:'계단 첫째 화분 뒤',x:854,y:408,h:95,d:-1,v:'740,290 858,290 853,330 852,370 862,385 864,410 740,412'},
+  {n:'계단 둘째 화분 뒤',x:952,y:472,h:100,d:-1,v:'830,350 960,350 952,400 945,435 958,442 960,474 830,474'},
+  {n:'계단 셋째 화분 뒤',x:1030,y:582,h:115,d:-1,v:'880,440 1040,440 1036,480 1022,505 1022,540 1042,545 1046,587 880,587'},
+  {n:'계단 넷째 화분 뒤',x:1084,y:697,h:125,d:-1,v:'930,550 1090,550 1085,600 1077,630 1088,656 1106,660 1112,700 930,700'},
+  {n:'긴 의자 뒤',x:660,y:330,h:110,v:'590,200 740,200 735,285 700,270 660,267 610,275 590,285'},
+  {n:'위쪽 화분 뒤',x:816,y:350,h:100,d:1,v:'816,230 930,230 930,322 880,313 812,317 810,300 820,290'},
+  {n:'위층 난간 뒤',x:182,y:125,h:100,v:'86,0 245,0 245,120 200,95 150,75 86,62'},
+  {n:'계단 난간 뒤',x:290,y:212,h:105,v:'225,60 350,60 350,212 300,168 270,143 225,108'},
+  {n:'창밖',x:1222,y:470,h:115,v:'1182,300 1300,300 1300,340 1278,395 1270,421 1182,425'},
+  {n:'오른쪽 기둥 뒤',x:1278,y:742,h:130,d:1,v:'1272,560 1430,560 1430,752 1290,752 1290,682 1279,665 1272,650'}],
+soft:[
+  {n:'구름 위',x:1262,y:212,h:52},
+  {n:'러그 위',x:640,y:775,h:62},
+  {n:'둥근 창 구름 옆',x:655,y:215,h:44},
+  {n:'계단 가운데',x:820,y:592,h:58},
+  {n:'마루',x:1000,y:782,h:60},
+  {n:'등불 옆',x:290,y:497,h:46}]},
+forest:{bg:'forest.webp',intro:'정령 여덟이 안개 낀 숲에 숨었어요. 콩불과 찌릿도 왔어요.',ids:['pong','hwiri','mungge','torong','luna','saesun','kongbul','jjirit'],
+fake:[[1175,455,55,'돌 등이에요. 안개 속에서도 길을 알려 줘요.'],
+[1345,330,55,'글씨 없는 표지판이에요. 어디로 가도 괜찮대요.'],
+[765,540,36,'돌멩이예요. 물이 간질간질 지나가요.'],
+[155,555,36,'꼬마 버섯이에요. 모자가 폭신해요.'],
+[120,40,55,'꽃이 활짝 피었어요.'],
+[1390,555,55,'수국에 이슬이 맺혔어요. 또롱 눈물은 아니에요.'],
+[760,400,60,'나무다리예요. 밟으면 삐걱 소리가 나요.']],
+holes:[
+  {n:'나무 구멍',x:213,y:472,h:125,v:'163,400 165,350 178,315 195,297 210,290 230,297 248,320 259,350 263,400 263,472 190,478 172,450'},
+  {n:'통나무 속',x:386,y:714,h:92,v:'330,705 338,675 350,650 370,632 390,626 412,632 430,655 438,680 432,712 330,716'},
+  {n:'통나무 뒤',x:520,y:662,h:128,v:'430,480 760,480 760,595 740,585 702,576 660,586 600,594 430,594'},
+  {n:'둥근 덤불 뒤',x:430,y:400,h:115,v:'330,230 540,230 540,440 520,420 505,390 490,370 460,350 420,340 380,347 345,365 325,395'},
+  {n:'덤불 옆',x:520,y:496,h:115,d:1,v:'505,360 660,360 660,500 500,500 514,480 521,450 518,420 505,390'},
+  {n:'먼 나무 뒤',x:588,y:352,h:90,d:1,v:'583,240 700,240 700,355 598,355 590,330 584,300'},
+  {n:'가운데 나무 왼쪽',x:734,y:350,h:88,d:-1,v:'620,250 740,250 738,290 732,320 722,345 715,352 620,352'},
+  {n:'가운데 나무 오른쪽',x:799,y:350,h:88,d:1,v:'797,250 910,250 910,350 812,350 802,325 797,300'},
+  {n:'이끼 바위 뒤',x:986,y:430,h:105,v:'890,280 1040,280 1036,390 1025,385 1000,375 975,377 950,392 935,420 890,420'},
+  {n:'돌 등 뒤',x:1124,y:562,h:125,d:-1,v:'970,420 1136,425 1137,468 1128,475 1130,495 1118,510 1108,535 1103,567 970,567'},
+  {n:'수국 뒤',x:1214,y:346,h:120,d:-1,v:'1070,200 1222,200 1220,260 1212,295 1203,318 1198,305 1180,297 1155,300 1135,315 1130,330 1070,310'},
+  {n:'표지판 뒤',x:1388,y:356,h:116,v:'1290,180 1440,180 1440,330 1400,297 1290,303'},
+  {n:'오른쪽 수국 옆',x:1258,y:592,h:125,d:-1,v:'1120,440 1275,440 1285,480 1268,505 1264,535 1262,545 1245,545 1233,560 1233,592 1120,592'},
+  {n:'오른쪽 수국 뒤',x:1345,y:550,h:125,v:'1280,380 1440,380 1440,455 1410,449 1385,455 1368,470 1368,485 1340,490 1320,476 1280,475'},
+  {n:'큰 버섯 뒤',x:92,y:500,h:125,v:'10,330 190,330 190,480 165,458 130,438 90,431 50,438 10,455'},
+  {n:'왼쪽 고사리 뒤',x:208,y:777,h:130,d:1,v:'205,620 380,620 380,790 185,790 180,770 195,745 212,735 208,700 190,690 205,675 216,668 210,655'},
+  {n:'큰 바위 뒤',x:893,y:680,h:125,v:'780,500 1000,500 1000,665 975,655 955,632 925,618 890,614 855,622 830,640 780,640'},
+  {n:'물가 바위 뒤',x:972,y:605,h:115,v:'880,440 1060,440 1060,580 1026,565 1005,550 975,543 945,547 925,565 915,585 880,585'},
+  {n:'왼쪽 바위 뒤',x:620,y:560,h:110,v:'540,400 700,400 700,545 680,540 668,520 645,503 620,497 595,500 572,515 560,540 540,540'}],
+soft:[
+  {n:'디딤돌 위',x:446,y:576,h:54},
+  {n:'굵은 가지 위',x:350,y:84,h:54},
+  {n:'오른쪽 가지 위',x:1180,y:154,h:52},
+  {n:'하늘',x:1000,y:205,h:54},
+  {n:'길 위',x:310,y:792,h:60},
+  {n:'앞쪽 바위 위',x:792,y:722,h:58}]},
+hall:{bg:'hall.webp',intro:'정령 열이 대강당에 모두 숨었어요. 솔라와 오로라도 있어요.',ids:['pong','hwiri','mungge','torong','luna','saesun','kongbul','jjirit','sola','aurora'],
+fake:[[485,390,48,'피아노예요. 건반이 하나도 안 빠졌어요.'],
+[720,65,58,'별 등이에요. 눈이 부셔요.'],
+[205,105,55,'깃발이에요. 아직 아무 그림도 없어요.'],
+[1238,105,55,'하얀 깃발이에요. 살짝 흔들렸어요.'],
+[660,410,45,'종이 구름이에요. 뒤에 풀 자국이 있어요.'],
+[1026,515,48,'소품 상자예요. 꽉 닫혀 있어요.'],
+[420,515,48,'의상 상자예요. 반짝이가 묻어 있어요.']],
+holes:[
+  {n:'왼쪽 문 뒤',x:140,y:540,h:122,d:1,v:'140,390 270,390 270,541 140,541'},
+  {n:'오른쪽 문 뒤',x:1296,y:540,h:122,d:-1,v:'1150,390 1296,390 1296,541 1150,541'},
+  {n:'왼쪽 기둥 뒤',x:271,y:542,h:125,d:1,v:'265,400 420,400 420,546 272,546 272,465 265,445'},
+  {n:'오른쪽 기둥 뒤',x:1169,y:542,h:125,d:-1,v:'1020,400 1175,400 1172,445 1168,465 1168,546 1020,546'},
+  {n:'무대 왼쪽 꽃 뒤',x:362,y:464,h:115,d:1,v:'365,320 500,320 500,466 345,466 345,420 358,412 368,390'},
+  {n:'무대 오른쪽 꽃 뒤',x:1079,y:464,h:115,d:-1,v:'940,320 1078,320 1074,375 1080,400 1095,415 1098,466 940,466'},
+  {n:'피아노 뒤',x:574,y:457,h:115,d:1,v:'565,320 730,320 730,459 570,459 572,383 555,380 564,355'},
+  {n:'연단 뒤',x:822,y:460,h:110,d:-1,v:'690,330 828,330 819,370 824,385 824,461 690,461'},
+  {n:'북 뒤',x:972,y:430,h:115,v:'890,280 1050,280 1050,410 1015,385 1000,376 975,371 950,376 938,392 890,392'},
+  {n:'가운데 구름 뒤',x:682,y:336,h:112,v:'600,180 750,180 750,278 715,270 690,274 668,285 658,300 640,304 620,315 600,330'},
+  {n:'오른쪽 구름 뒤',x:862,y:372,h:110,v:'823,220 960,220 960,318 920,312 890,318 870,330 862,330 850,315 830,308 823,300'},
+  {n:'왼쪽 구름 뒤',x:600,y:388,h:110,v:'540,240 660,240 660,360 640,345 615,333 590,333 578,322 560,308 540,303'},
+  {n:'왼쪽 발코니 뒤',x:98,y:256,h:115,v:'28,60 165,60 165,228 130,218 100,208 60,195 28,185'},
+  {n:'오른쪽 발코니 뒤',x:1342,y:256,h:115,v:'1275,60 1412,60 1412,185 1380,195 1340,208 1275,230'},
+  {n:'왼쪽 앞 의자 뒤',x:152,y:706,h:135,v:'50,520 260,520 260,690 236,670 230,650 205,635 155,632 110,636 85,655 76,680 50,650'},
+  {n:'왼쪽 둘째 의자 뒤',x:252,y:650,h:125,v:'160,480 340,480 340,640 316,635 308,610 285,592 245,587 210,592 188,610 180,635 160,630'},
+  {n:'왼쪽 통로',x:438,y:666,h:125,d:1,v:'430,520 600,520 600,671 445,671 444,605 428,600 428,570 420,553'},
+  {n:'오른쪽 앞 의자 뒤',x:1286,y:706,h:135,v:'1180,520 1390,520 1390,650 1364,680 1355,655 1330,636 1285,632 1235,635 1210,650 1204,670 1180,690'},
+  {n:'오른쪽 둘째 의자 뒤',x:1190,y:650,h:125,v:'1100,480 1280,480 1280,630 1260,635 1252,610 1230,592 1195,587 1155,592 1132,610 1124,635 1100,640'},
+  {n:'오른쪽 통로',x:1002,y:666,h:125,d:-1,v:'840,520 1020,520 1020,553 1012,570 1012,600 996,605 995,671 840,671'},
+  {n:'앞쪽 꽃 뒤',x:76,y:545,h:115,d:1,v:'78,400 220,400 220,547 52,547 55,500 72,495 80,470'}],
+soft:[
+  {n:'무대 구름 위',x:775,y:262,h:52},
+  {n:'카펫 위',x:720,y:722,h:62},
+  {n:'무대 계단',x:720,y:508,h:52},
+  {n:'피아노 의자 위',x:454,y:430,h:44},
+  {n:'왼쪽 마루',x:500,y:774,h:60},
+  {n:'오른쪽 마루',x:950,y:774,h:60}]}};
+// 정령이 많은 장소는 숨는 자리를 함께 쓴다. holes는 뭉게를 뺀 모두, soft는 뭉게 자리다
+for(const p of Object.values(PLACES))if(p.holes)p.spots=Object.fromEntries(p.ids.map(i=>[i,i==='mungge'?p.soft:p.holes]));
+const PLACE=PLACES[new URLSearchParams(location.search).get('place')]||PLACES.classroom,SPOTS=PLACE.spots,FAKE=PLACE.fake,IDS=Object.keys(SPOTS);
+const NAME={pong:'퐁',hwiri:'휘리',mungge:'뭉게',torong:'또롱',luna:'루나',saesun:'새순',kongbul:'콩불',jjirit:'찌릿',sola:'솔라',aurora:'오로라'};
+const TALK={
+ pong:['엣… 엣취! 아, 들켰다. 숨까지 참고 있었는데.','어떻게 알았어? 나 숨소리도 안 냈는데.','조금만 늦게 찾아 주지. 여기 되게 아늑했어.','또 나부터 찾았어? 다음에는 재채기 안 할 거야.'],
+ hwiri:['야! 방금 자리 옮겼는데 어떻게 봤어?','가만히 있는 게 제일 어려워. 다리가 근질근질해!','한 번 더! 이번에는 진짜 안 움직일게. 아마도.','목도리 보였지? 다음에는 목도리도 숨겨야지.'],
+ mungge:['…벌써 아침이야?','숨은 거 아니야. 그냥 잤어.','찾았으니까, 이제 다시 자도 돼?','구름인 척하는 거 쉬워. 가만히 있으면 돼.'],
+ torong:['으앙, 들켰다! 그래도 찾아 줘서 고마워.','안 울려고 했는데… 눈물이 먼저 나왔어.','혹시 못 찾을까 봐 조금 걱정했어.','바닥이 젖어서 알았지? 닦아 놓을게.'],
+ luna:['쉿. 읽던 쪽까지만 읽고 나가려고 했어.','여기를 고른 이유는 세 가지야. 들켰으니 말 안 할래.','발소리로 네가 올 줄 알았어.','조용해서 좋았는데. 그래도 네가 와서 더 좋아.'],
+ saesun:['아함… 숨자마자 졸았어.','벌써 찾았어? 봄쯤 올 줄 알았는데.','잎사귀는 숨기기 어려워. 자꾸 햇빛 쪽으로 가.','조금만 더 있었으면 여기 뿌리내릴 뻔했어.'],
+ kongbul:['으으, 분하다! 내일 또 하자!','연기 때문에 들킨 거지? 화난 거 아니야. 진짜로!','잘 찾네. 이따 매점에서 밤 구워 줄게.','여기 좀 따뜻해졌지? 내가 오래 숨어 있어서 그래.'],
+ jjirit:['히히, 놀랐지? 아, 놀란 건 나네.','털이 자꾸 서서 숨을 수가 없어!','손 조심해. 아주 조금 따끔해!','다음에는 가짜 꼬리를 놓고 숨을 거야. 앗, 말해 버렸다.'],
+ sola:['짜잔! 찾아 줘서 고마워!','너무 빛났나? 최대한 어둡게 하고 있었는데!','숨어 있는 동안 노래 참느라 힘들었어!','관객이 왔으니 이제 나가도 되지?'],
+ aurora:['학생회장도 숨바꼭질은 합니다. 비밀로 해 주세요.','이 자리는 완벽했는데요. 머리카락만 빼고요.','시간표에 ‘쉼’이라고 적어 뒀습니다. 지금이 그 시간이에요.','한 번 더 하죠. 이번에는 제가 이깁니다.']};
+// 학교 지도에서 열었을 때만 결과를 알린다. 보상과 저장은 js/school.js와 js/logic.js가 맡는다
+const inGame=window.parent!==window,session=new URLSearchParams(location.search).get('session');
+const tell=type=>{if(inGame)window.parent.postMessage({type,session},'*')};
+let G=null,round=0,cam={x:0,y:0,s:1},timers=[],sayT;
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const RATIO={pong_h:578/695,hwiri_h:634/788,mungge_h:518/404,pong:817/695,hwiri:634/788,mungge:667/786,torong:185/420,torong_h:185/420,luna:300/420,luna_h:300/420,saesun:215/420,saesun_h:215/420,kongbul:305/420,kongbul_h:305/420,jjirit:412/420,jjirit_h:412/420,sola:274/420,sola_h:274/420,aurora:320/420,aurora_h:320/420};
+const HINTS=Math.max(3,Math.ceil(IDS.length/2));
+
+/* 화면 이동과 확대 */
+const W=1440,H=810,minS=()=>Math.max(innerWidth/W,innerHeight/H);
+function look(){const m=minS();cam.s=Math.min(Math.max(cam.s,m),m*3.2);cam.x=Math.min(0,Math.max(innerWidth-W*cam.s,cam.x));cam.y=Math.min(72,Math.max(innerHeight-Math.max(96,$('who').offsetHeight+30)-H*cam.s,cam.y));$('world').style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`}
+function zoom(k,x=innerWidth/2,y=innerHeight/2){const o=cam.s,m=minS();cam.s=Math.min(Math.max(o*k,m),m*3.2);const q=cam.s/o;cam.x=x-(x-cam.x)*q;cam.y=y-(y-cam.y)*q;look()}
+const toWorld=(x,y)=>[(x-cam.x)/cam.s,(y-cam.y)/cam.s];
+const P=new Map();let moved=0,pinch=0;const st=$('stage');
+st.addEventListener('pointerdown',e=>{st.classList.remove('kb');st.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0;else moved=99;pinch=0});
+st.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+ if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){st.classList.add('drag');cam.x+=dx;cam.y+=dy;look()}}
+ else{const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d}});
+const up=e=>{if(!P.delete(e.pointerId))return;pinch=0;if(!P.size){st.classList.remove('drag');if(e.type==='pointerup'&&moved<=8)tap(...toWorld(e.clientX,e.clientY))}};
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+st.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
+st.addEventListener('keydown',e=>{const k={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];if(k){st.classList.add('kb');cam.x+=k[0];cam.y+=k[1];look();e.preventDefault()}else if(e.key==='Enter')tap(...toWorld(innerWidth/2,innerHeight/2))});
+$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1/1.4);addEventListener('resize',look);
+
+/* 숨기 */
+function box(id,s){const h=s.h,w=h*RATIO[id+'_h'];return{w,h,cx:s.x+(s.d||0)*w*.1,cy:s.y-s.h/2}}
+function place(id,s){G.at[id]=s;G.node[id]?.remove();const b=box(id,s),g=el('g',{},$('hid'));
+ if(s.v){const c='c_'+id;document.getElementById(c)?.remove();el('polygon',{points:s.v},el('clipPath',{id:c},$('defs')));g.setAttribute('clip-path',`url(#${c})`)}
+ const y=s.y-s.h,x=b.cx;
+ el('image',{href:id+'_h.webp?v=2',x:x-b.w/2,y,width:b.w,height:b.h,transform:`rotate(${s.r||0} ${x} ${s.y-s.h/2})${s.f?` translate(${2*x} 0) scale(-1 1)`:''}`},g);G.node[id]=g}
+function visible(id){const s=G.at[id],b=box(id,s);let x0=b.cx-b.w/2,x1=b.cx+b.w/2,y0=s.y-s.h,y1=s.y;if(s.r===180){y0=s.y;y1=s.y+0;y0=s.y-s.h/2-b.h/2;y1=y0+b.h}
+ if(s.v){const p=s.v.split(' ').map(q=>q.split(',').map(Number)),X=p.map(q=>q[0]),Y=p.map(q=>q[1]);x0=Math.max(x0,Math.min(...X));x1=Math.min(x1,Math.max(...X));y0=Math.max(y0,Math.min(...Y));y1=Math.min(y1,Math.max(...Y))}
+ return{x:(x0+x1)/2,y:(y0+y1)/2,rx:(x1-x0)/2,ry:(y1-y0)/2}}
+function clash(id,s){return IDS.some(o=>o!==id&&G.at[o]&&!G.found[o]&&Math.hypot(G.at[o].x-s.x,G.at[o].y-s.y)<110)}
+const free=(id,last)=>{const a=SPOTS[id].filter(s=>s!==last&&!clash(id,s));return pick(a.length?a:SPOTS[id])};
+let last={};
+function start(){round++;timers.forEach(clearInterval);timers=[];$('hid').replaceChildren();$('fx').replaceChildren();$('defs').replaceChildren();
+ G={at:{},node:{},found:{},t:performance.now(),miss:0,hints:HINTS};
+ for(const id of IDS){const s=free(id,last[id]);place(id,s);last[id]=s}
+ $('card').hidden=true;$('say').hidden=true;hud();
+ cam.s=minS();cam.x=(innerWidth-W*cam.s)/2;cam.y=(innerHeight-H*cam.s)/2;look();st.focus({preventScroll:true});
+ timers.push(setInterval(sneeze,8000),setInterval(dash,9500),setInterval(snore,7000),...IDS.filter(i=>TRACE[i]).map((i,n)=>setInterval(()=>trace(i),6500+n*900)));}
+function hud(){$('who').innerHTML=IDS.map(i=>`<li class="${G?.found[i]?'on':''}"><img src="${i}_f.webp" alt="">${G?.found[i]?NAME[i]:'???'}</li>`).join('');$('hint').textContent='힌트 '+(G?G.hints:HINTS);$('hint').disabled=!G||!G.hints}
+function say(id,t,ms=4200){clearTimeout(sayT);$('say').hidden=false;$('say').innerHTML=(id?`<img src="${id}_f.webp" alt="">`:'')+`<p>${id?`<b>${NAME[id]}</b><br>`:''}${t}</p>`;sayT=setTimeout(()=>$('say').hidden=true,ms)}
+
+/* 성격: 퐁은 재채기, 휘리는 자리 이동, 뭉게는 코골이, 나머지는 저마다의 흔적 */
+function fly(e,frames,ms){e.animate(frames,{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}
+const live=id=>G?.at[id]&&!G.found[id]&&$('card').hidden&&!document.hidden;
+function sneeze(){if(!live('pong')||calm)return;const v=visible('pong');G.node.pong.animate([{transform:'translateY(0)'},{transform:'translateY(3px)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],{duration:500});
+ for(let i=0;i<14;i++){const e=el('ellipse',{cx:v.x,cy:v.y,rx:6,ry:3.6,fill:pick(['#f7a8c4','#ffd0de','#f9e4a0'])},$('fx')),a=-Math.PI*Math.random(),d=60+Math.random()*110;fly(e,[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.7+30}px)`,opacity:0}],1500+Math.random()*700)}}
+function dash(){if(!live('hwiri'))return;const a=visible('hwiri'),s=free('hwiri',G.at.hwiri);place('hwiri',s);last.hwiri=s;if(calm)return;const b=visible('hwiri');G.node.hwiri.animate([{opacity:0},{opacity:0,offset:.75},{opacity:1}],{duration:900});
+ const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-70,p=el('path',{d:`M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`,fill:'none',stroke:'#63cdb6','stroke-width':13,'stroke-linecap':'round','stroke-opacity':.75},$('fx')),n=p.getTotalLength();p.setAttribute('stroke-dasharray',`70 ${n+80}`);fly(p,[{strokeDashoffset:70},{strokeDashoffset:-n}],800)}
+function snore(){if(!live('mungge')||calm)return;const v=visible('mungge');for(let i=0;i<2;i++){const t=el('text',{x:v.x+v.rx*.7,y:v.y-v.ry*.6,'font-size':20+i*6,fill:'#8d7bb8','font-family':'Jua'},$('fx'));t.textContent='z';t.animate([{transform:'translate(0,0)',opacity:0},{opacity:.9,offset:.3},{transform:`translate(${16+i*14}px,${-34-i*16}px)`,opacity:0}],{duration:2200,delay:i*500,fill:'both'}).onfinish=()=>t.remove()}}
+const DROP='M0-9C4-3 6 0 6 3A6 6 0 0 1-6 3C-6 0-4-3 0-9Z',STAR='M0-9 2.6-2.8 9-2.8 4 1.4 6 8 0 4-6 8-4 1.4-9-2.8-2.6-2.8Z';
+// 모양, 색, 테두리, 방향(1은 떨어지고 -1은 떠오른다)
+const TRACE={torong:[DROP,'#8fd3f5','#4b8fc4',1],luna:[STAR,'#fff0b0','#b99a45',-1],saesun:['M0-9C7-4 7 4 0 9-7 4-7-4 0-9Z','#a9d98a','#5f9a4c',1],kongbul:[DROP,'#ff9a4d','#d9562a',-1],jjirit:['M2-10-6 2H-1L-3 10 6-3H1Z','#ffe66b','#c9971a',-1],sola:[STAR,'#ffd23f','#dd8f1c',-1],aurora:[STAR,'#e6caff','#9c80d6',1]};
+function trace(id){if(!live(id)||calm)return;const v=visible(id),[d,fill,stroke,way]=TRACE[id];for(let i=0;i<3;i++){const e=el('path',{d,fill,stroke,'stroke-width':1.2},el('g',{transform:`translate(${v.x+(i-1)*v.rx*.5} ${v.y})`},$('fx')));e.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:.2},{transform:`translateY(${way*(v.ry+26)}px)`,opacity:0}],{duration:1300,delay:i*260,easing:'ease-in',fill:'both'}).onfinish=()=>e.parentNode.remove()}}
+
+/* 찾기 */
+function tap(x,y){if(!G||!$('card').hidden)return;const pad=Math.max(8,16/cam.s);
+ for(const id of IDS){if(G.found[id])continue;const v=visible(id);if(((x-v.x)/(v.rx+pad))**2+((y-v.y)/(v.ry+pad))**2<=1.15)return found(id,v)}
+ const c=el('circle',{cx:x,cy:y,r:30,class:'ring'},$('fx'));setTimeout(()=>c.remove(),500);
+ const f=FAKE.find(q=>Math.hypot(q[0]-x,q[1]-y)<q[2]);if(f)return say('',f[3],2600);G.miss++}
+function found(id,v){G.found[id]=1;G.node[id].remove();const h=170,w=h*RATIO[id],x=Math.min(W-w/2-6,Math.max(w/2+6,v.x)),y=Math.min(H-6,Math.max(h+6,v.y+v.ry+30)),g=el('g',{class:'pop'},$('fx'));
+ el('image',{href:id+'.webp',x:x-w/2,y:y-h,width:w,height:h},g);
+ if(!calm)for(let i=0;i<16;i++){const a=i/16*6.283,e=el('path',{d:'M0-9 2.6-2.8 9-2.8 4 1.4 6 8 0 4-6 8-4 1.4-9-2.8-2.6-2.8Z',fill:pick(['#ffd23f','#fff3b0','#f7a8c4'])},el('g',{transform:`translate(${x} ${y-h/2})`},$('fx')));fly(e,[{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*130}px,${Math.sin(a)*110}px) scale(.5)`,opacity:0}],900)}
+ const T=TALK[id];say(id,T[(round-1)%T.length]);hud();
+ if(IDS.every(i=>G.found[i])){tell('lumina-hide-result');const sec=Math.round((performance.now()-G.t)/1000),me=G;setTimeout(()=>{if(G!==me)return;$('ct').textContent='모두 찾았어요!';$('cp').innerHTML=`${sec<60?`${sec}초 걸렸어요.`:`${Math.floor(sec/60)}분 ${sec%60}초 걸렸어요.`}<br>한 번 더 숨을 준비가 끝났대요.`;$('go').textContent='다시 숨기';$('back').hidden=!inGame;$('card').hidden=false;$('say').hidden=true;$('go').focus()},3000)}}
+$('hint').onclick=()=>{const id=IDS.find(i=>!G.found[i]);if(!id||!G.hints)return;G.hints--;hud();const v=visible(id),r=130,c={x:v.x+(Math.random()-.5)*110,y:v.y+(Math.random()-.5)*80};
+ cam.x=innerWidth/2-c.x*cam.s;cam.y=innerHeight/2-c.y*cam.s;look();const e=el('circle',{cx:c.x,cy:c.y,r,class:'hint'},$('fx'));setTimeout(()=>e.remove(),3200);say('',{pong:'어디선가 훌쩍이는 소리가 나요.',hwiri:'이쪽에서 바람이 불어요.',mungge:'새근새근, 숨소리가 들려요.',torong:'똑똑, 물방울 떨어지는 소리가 나요.',luna:'사각사각, 책장 넘기는 소리가 나요.',saesun:'풀 냄새가 나요. 하품 소리도요.',kongbul:'이쪽이 조금 따뜻해요.',jjirit:'파직, 작은 불꽃이 튀었어요.',sola:'누가 콧노래를 불러요.',aurora:'무지갯빛이 살짝 스쳤어요.'}[id],3000)};
+$('go').onclick=start;$('back').onclick=()=>tell('lumina-hide-close');
+$('bg').setAttribute('href',PLACE.bg+'?v=2');$('intro').textContent=PLACE.intro;for(const e of [$('trio'),$('who')])e.classList.add(IDS.length>4?'crowd':IDS.length>3?'many':'few');$('trio').innerHTML=IDS.map(i=>`<img src="${i}.webp" alt="${NAME[i]}">`).join('');
+look();hud();$('go').focus({preventScroll:true});
+}
+</script></body></html>

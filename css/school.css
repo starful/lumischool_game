@@ -7,12 +7,7 @@
 #schoolView{height:100%;display:flex;flex-direction:column;gap:10px}
 .shd{display:flex;align-items:center;gap:18px;padding-right:64px;font-size:20px}
 .shd h2{margin:0;font-size:32px;font-weight:400}
-.shd .day{padding:4px 14px;border-radius:999px;background:#2d3a6b;color:#fff7e0}
-.shd .ap{display:flex;align-items:center;gap:10px;margin-left:auto}
 .shd b,.snext b,.spot b,.sft b{font-weight:400}
-.pips{display:flex;gap:5px}
-.pips i{width:18px;height:18px;border-radius:50%;border:2px solid #a8741f;background:transparent}
-.pips i.on{background:#f0b429}
 .snext{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:18px}
 .snext b{color:#a03d28;font-size:20px}
 .snext .bar{width:180px;height:12px;border-radius:6px;background:#dcc28b;overflow:hidden}
@@ -38,19 +33,32 @@
 .sft p{margin:0;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:19px;line-height:1.35}
 .sft b{color:#a03d28}
 .sft button{flex:none;padding:0 26px}
-.sft .sbk{background:#2d3a6b;color:#fff7e0}
-.sft .call{box-shadow:0 0 0 4px #f0b429}
 html:lang(en) .spot{font-size:18px}
+.finds{display:flex;gap:4px;padding:1px 6px;border-radius:999px;background:rgba(246,230,189,.85)}
+.spot b{padding:0 6px;border-radius:8px;background:rgba(246,230,189,.7)}
+.finds svg{width:22px;height:22px}
+.finds svg.got > :not(path:nth-last-child(-n+2)){opacity:.35}
+.spot.locked .finds svg{opacity:.75}
+.sft p{flex:1}
+.sft .prize{padding:2px 12px;border-radius:999px;background:#2f6f4c;color:#fffbea}
+.sft .ego{height:52px;font-size:21px;box-shadow:0 4px 0 #9a3328}
+.sft .ego:disabled{box-shadow:none;background:#a99c80;color:#fffbea}
+.hideOverlay{background:#cfdde6}
+.hideOverlay .raidBar{background:#22314a;border-color:#3d5170;flex-wrap:nowrap}
+.hideOverlay .raidBar span{color:#fff3cf}
+.hideOverlay .raidBar button{flex:none;background:#fff8ee;color:#22314a;border-color:#b9cbd9}
 /* 작은 화면: 지도 대신 두 줄 목록 */
 .compact-ui .smap{width:min(100%,900px);height:auto;margin:auto;padding:16px 14px;animation:none}
 .compact-ui .shd{flex-wrap:wrap;gap:8px 12px;padding-right:52px;font-size:17px}
 .compact-ui .shd h2{font-size:24px}
-.compact-ui .shd .ap{margin-left:0;width:100%}
 .compact-ui .snext,.compact-ui .sft p{font-size:16px}
-.compact-ui .field{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 8px;padding:16px 8px;flex:none}
+.compact-ui .field{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:12px 4px;padding:12px 4px;flex:none}
 .compact-ui .road,.compact-ui .me{display:none}
-.compact-ui .spot{position:static;transform:none;width:auto;font-size:17px;justify-content:flex-start}
-.compact-ui .spot .pic{width:72px;height:72px;padding:11px}
-.compact-ui .sft{flex-direction:column;align-items:stretch;gap:12px}
+.compact-ui .spot{position:static;transform:none;width:auto;font-size:16px;justify-content:flex-start}
+.compact-ui .spot .pic{width:64px;height:64px;padding:10px}
+/* 버튼은 화면 아래에 붙여 스크롤하지 않아도 조사할 수 있게 한다 */
+.compact-ui .sft{position:sticky;bottom:0;z-index:4;flex-wrap:wrap;gap:8px 10px;margin:0 -14px -16px;padding:10px 14px 14px;border-radius:0 0 18px 18px;background:#f6e6bd;box-shadow:inset 4px 0 #b98a4a,inset -4px 0 #b98a4a,inset 0 -4px #b98a4a}
+.compact-ui .sft p{flex:1 0 100%;min-height:44px;align-content:flex-start}
+.compact-ui .sft button{flex:1;padding:0 10px}
 .compact-nav button{position:relative}
 .compact-nav .badge{right:-4px;top:-6px;min-width:22px;height:22px;line-height:22px;font-size:13px;padding:0 5px}

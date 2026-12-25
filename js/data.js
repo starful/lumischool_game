@@ -44,15 +44,23 @@ window.GD = (() => {
     { id:'council',   name:'학생회 시리즈', locker:'img/locker_council.png', img:'img/pack_council.png', tear:7.9, aspect:618/890 },
   ];
   const FRAMES = ['일반','희귀','영웅','전설','전설'];   // 4 = 전설 테두리 ★4 (강화로만)
-  // 학교 지도: need = 장소를 여는 데 필요한 바인더 칸 수 (60칸 기준). 장소 이름·칸 수·행동력은 모두 테스트용 임시값이다.
-  // id는 저장에 남으므로 이름을 바꿔도 id는 그대로 둔다. at = 지도 위 위치(%)
-  const SCHOOL = { ap: 5, moveCost: 1, slots: 60, places: [
-    { id:'classroom', name:'교실',        need:0,  at:[50,74], text:'내 자리와 칠판이 있는 곳이에요.' },
-    { id:'corridor',  name:'준비실 복도', need:4,  at:[25,66], text:'준비실 앞으로 길게 이어진 복도예요.' },
-    { id:'library',   name:'도서관',      need:10, at:[14,30], text:'책장이 천장까지 닿는 조용한 방이에요.' },
-    { id:'stairs',    name:'바람 계단',   need:18, at:[40,24], text:'계단을 오르면 바람이 옷자락을 당겨요.' },
-    { id:'forest',    name:'안개 낀 숲',  need:28, at:[85,28], text:'나무 사이로 옅은 안개가 흘러요.' },
-    { id:'hall',      name:'대강당',      need:32, at:[74,68], text:'넓은 마루와 높은 무대가 있어요.' },
+  // 학교 지도: need = 장소를 여는 데 필요한 바인더 칸 수 (60칸 기준). 장소 이름·칸 수·보상은 모두 테스트용 임시값이다.
+  // id는 저장에 남으므로 이름을 바꿔도 id는 그대로 둔다. at = 지도 위 위치(%), pack = 카드팩 시리즈 번호, find = 보상을 찾았을 때의 문장
+  // hide = 숨바꼭질에 나오는 정령. 그림이 준비된 장소에만 적고 hide-and-seek/index.html의 PLACES와 맞춘다. 없으면 '조사하기'로 보상을 받는다
+  // rewards = 장소를 처음 끝냈을 때 한꺼번에 받는 보상. 순서는 저장(found)에 남으므로 바꾸지 않는다
+  const SCHOOL = { slots: 60, rewards: [{ gold: 50 }, { dust: 10 }, { pack: 1 }], places: [
+    { id:'classroom', name:'교실', need:0, at:[50,74], pack:0, text:'내 자리와 칠판이 있는 곳이에요.',
+      find:'사물함 위에 카드팩 하나가 놓여 있어요.', hide:['pong','hwiri','mungge'] },
+    { id:'corridor', name:'준비실 복도', need:0, at:[25,70], pack:0, text:'준비실 앞으로 길게 이어진 복도예요.',
+      find:'오래된 상자 뒤에 카드팩이 끼어 있어요.', hide:['pong','hwiri','mungge','torong'] },
+    { id:'library', name:'도서관', need:4, at:[14,25], pack:1, text:'책장이 천장까지 닿는 조용한 방이에요.',
+      find:'맨 위 칸 책 뒤에 카드팩이 숨어 있어요.', hide:['pong','hwiri','mungge','torong','luna'] },
+    { id:'stairs', name:'바람 계단', need:10, at:[40,24], pack:1, text:'계단을 오르면 바람이 옷자락을 당겨요.',
+      find:'바람에 날아온 카드팩을 붙잡았어요.', hide:['pong','hwiri','mungge','torong','luna','saesun'] },
+    { id:'forest', name:'안개 낀 숲', need:18, at:[85,28], pack:2, text:'나무 사이로 옅은 안개가 흘러요.',
+      find:'나무 구멍 속에 카드팩이 들어 있어요.', hide:['pong','hwiri','mungge','torong','luna','saesun','kongbul','jjirit'] },
+    { id:'hall', name:'대강당', need:28, at:[74,68], pack:2, text:'넓은 마루와 높은 무대가 있어요.',
+      find:'무대 뒤 상자에서 카드팩을 찾았어요.', hide:['pong','hwiri','mungge','torong','luna','saesun','kongbul','jjirit','sola','aurora'] },
   ] };
   return {
     SPIRITS, ITEMS, SERIES, FRAMES, SCHOOL,

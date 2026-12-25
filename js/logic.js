@@ -29,8 +29,8 @@ window.Logic = (() => {
   const gradeCost = c => ECON.sell[c.frame] * ECON.gradeCost;
   const rollRank = c => ECON.ranks[pick(ECON.gradeOdds[c.mint ? '최상' : '보통'])];
 
-  // 학교 기록: day 날짜, ap 남은 행동력, on 등교 중, at 지금 장소, open 열린 장소, news 아직 지도에서 못 본 새 장소, visits 장소별 방문 수
-  const freshSchool = () => ({ day: 1, ap: SCHOOL.ap, on: false, at: null, open: SCHOOL.places.filter(p => !p.need).map(p => p.id), news: [], visits: {} });
+  // 학교 기록: at 지금 장소, open 열린 장소, news 아직 지도에서 못 본 새 장소, visits 장소별 방문 수, found 장소별로 받은 보상 수(rewards 순서)
+  const freshSchool = () => ({ at: SCHOOL.places[0].id, open: SCHOOL.places.filter(p => !p.need).map(p => p.id), news: [], visits: {}, found: {} });
   const KEY = 'lumina-gacha-v1';
   const fresh = () => ({ v: 2, gold: ECON.startGold, dust: 0, pieces: 0, packs: [1, 1, 1], boxes: [0, 0, 0], arrived: [],
     binder: {}, lost: {}, grading: [], ranked: [], cheer: {}, school: freshSchool(),
@@ -104,10 +104,13 @@ window.Logic = (() => {
   function schoolOf(st) {   // 학교 기록이 없는 예전 저장과 잘못된 값을 바로잡는다
     const d = freshSchool(), s = st.school && typeof st.school === 'object' ? st.school : (st.school = d);
     const int = (v, lo, hi, or) => Number.isInteger(v) && v >= lo && v <= hi ? v : or, ids = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))] : [];
-    s.day = int(s.day, 1, Infinity, 1); s.ap = int(s.ap, 0, SCHOOL.ap, SCHOOL.ap); s.on = s.on === true;
     s.open = ids([...d.open, ...ids(s.open)]); s.news = ids(s.news).filter(id => s.open.includes(id));
-    s.at = s.on && s.open.includes(s.at) ? s.at : null;
+    s.at = s.open.includes(s.at) ? s.at : d.at;
     if (!s.visits || typeof s.visits !== 'object' || Array.isArray(s.visits)) s.visits = {};
+    if (!s.found || typeof s.found !== 'object' || Array.isArray(s.found)) s.found = {};
+    for (const p of SCHOOL.places) s.found[p.id] = int(s.found[p.id], 0, SCHOOL.rewards.length, 0);
+    if (s.hide === true) s.found.classroom = Math.max(1, s.found.classroom);   // 시험판 숨바꼭질에서 골드를 이미 받은 저장
+    for (const k of ['day', 'ap', 'on', 'hide']) delete s[k];   // 없앤 등하교·행동력 기록
     return s;
   }
   function syncPlaces(st) {   // 이번에 새로 열린 장소 id를 돌려준다
@@ -116,16 +119,20 @@ window.Logic = (() => {
   }
   function schoolInfo(st) {
     const s = schoolOf(st), count = collected(st);
-    const places = SCHOOL.places.map(p => ({ ...p, open: s.open.includes(p.id), here: s.at === p.id, left: Math.max(0, p.need - count) }));
+    const places = SCHOOL.places.map(p => ({ ...p, open: s.open.includes(p.id), here: s.at === p.id, found: s.found[p.id], done: s.found[p.id] >= SCHOOL.rewards.length, left: Math.max(0, p.need - count) }));
     return { ...s, count, places, next: places.filter(p => !p.open).sort((a, b) => a.need - b.need)[0] || null };
   }
-  function goSchool(st) { const s = schoolOf(st); if (s.on) return false; s.on = true; s.at = null; s.ap = SCHOOL.ap; return true; }
-  function goHome(st) { const s = schoolOf(st); if (!s.on) return false; s.on = false; s.at = null; s.day++; s.ap = SCHOOL.ap; return true; }   // 하교하면 기다리지 않고 다음 날
   function visitPlace(st, id) {   // '' = 이동함, 그 밖에는 못 간 까닭
     const s = schoolOf(st);
-    if (!s.on) return 'home'; if (!SCHOOL.places.some(p => p.id === id) || !s.open.includes(id)) return 'locked';
-    if (s.at === id) return 'here'; if (s.ap < SCHOOL.moveCost) return 'tired';
-    s.ap -= SCHOOL.moveCost; s.at = id; s.visits[id] = (Number.isInteger(s.visits[id]) ? s.visits[id] : 0) + 1; return '';
+    if (!s.open.includes(id)) return 'locked'; if (s.at === id) return 'here';
+    s.at = id; s.visits[id] = (Number.isInteger(s.visits[id]) ? s.visits[id] : 0) + 1; return '';
   }
-  return { schoolOf, syncPlaces, schoolInfo, goSchool, goHome, visitPlace, binderOf, enhanceInfo, enhance, openPack, sellPrice, dustValue, gradeCost, rollRank, load, save, fresh, addToBinder, slotsOf, slotFlags, upFilled, collected };
+  function finishPlace(st, id) {   // 숨바꼭질이나 조사를 끝냈다. 아직 받지 않은 보상을 한꺼번에 주고 { text, reward }를 돌려준다. 받을 것이 없으면 null
+    const s = schoolOf(st), p = SCHOOL.places.find(x => x.id === id);
+    if (!p || !s.open.includes(id) || s.found[id] >= SCHOOL.rewards.length) return null;
+    const reward = Object.assign({}, ...SCHOOL.rewards.slice(s.found[id])); s.found[id] = SCHOOL.rewards.length;
+    st.gold += reward.gold || 0; st.dust += reward.dust || 0; st.packs[p.pack] += reward.pack || 0;
+    return { text: p.find, reward };
+  }
+  return { finishPlace, schoolOf, syncPlaces, schoolInfo, visitPlace, binderOf, enhanceInfo, enhance, openPack, sellPrice, dustValue, gradeCost, rollRank, load, save, fresh, addToBinder, slotsOf, slotFlags, upFilled, collected };
 })();
