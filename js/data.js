@@ -52,7 +52,7 @@ window.GD = (() => {
     { id:'library',   name:'도서관',      need:10, at:[14,30], text:'책장이 천장까지 닿는 조용한 방이에요.' },
     { id:'stairs',    name:'바람 계단',   need:18, at:[40,24], text:'계단을 오르면 바람이 옷자락을 당겨요.' },
     { id:'forest',    name:'안개 낀 숲',  need:28, at:[85,28], text:'나무 사이로 옅은 안개가 흘러요.' },
-    { id:'hall',      name:'대강당',      need:40, at:[74,68], text:'넓은 마루와 높은 무대가 있어요.' },
+    { id:'hall',      name:'대강당',      need:32, at:[74,68], text:'넓은 마루와 높은 무대가 있어요.' },
   ] };
   return {
     SPIRITS, ITEMS, SERIES, FRAMES, SCHOOL,
