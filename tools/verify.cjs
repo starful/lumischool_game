@@ -74,6 +74,38 @@ const fresh = ctx.Logic.fresh();
 const pack = ctx.Logic.openPack(false, 'pong');
 assert.equal(pack.length, 5); assert(pack.some(c => c.sid === 'pong'));
 ctx.Logic.save(fresh); assert.equal(ctx.Logic.load().gold, fresh.gold); assert(ctx.Battle);
+// 학교 지도: 수집률 개방, 카드 감소·재접속 뒤 유지, 행동력, 예전 저장 호환
+{
+  const L = ctx.Logic, S = ctx.GD.SCHOOL, list = x => JSON.parse(JSON.stringify(x));
+  const reload = s => { L.save(s); return L.load(); };
+  const fill = (s, n) => { s.binder = {}; for (const { id } of ctx.GD.SPIRITS) for (let f = 0; f < 4 && L.collected(s) < n; f++) L.addToBinder(s, { sid:id, frame:f }); assert.equal(L.collected(s), n); };
+  assert.equal(new Set(S.places.map(p => p.id)).size, S.places.length);
+  const free = S.places.filter(p => !p.need).map(p => p.id); assert(free.length, '처음부터 열린 장소 없음');
+  let s = L.fresh(); assert.deepEqual(list(L.schoolInfo(s).open), free); assert.deepEqual(list(L.syncPlaces(s)), []);
+  for (const p of S.places.filter(p => p.need)) {
+    fill(s, p.need - 1); assert(!list(L.syncPlaces(s)).includes(p.id), p.id + ' 일찍 열림');
+    const next = L.schoolInfo(s).next; assert.equal(next.id, p.id); assert.equal(next.left, 1);
+    fill(s, p.need); assert.deepEqual(list(L.syncPlaces(s)), [p.id]); assert.deepEqual(list(L.syncPlaces(s)), []);
+  }
+  assert.equal(L.schoolInfo(s).next, null);
+  s.binder = {}; L.syncPlaces(s); s = reload(s);
+  assert(L.schoolInfo(s).places.every(p => p.open), '카드 감소·재접속 뒤 장소가 닫힘');
+  const [a, b] = S.places.map(p => p.id);
+  assert.equal(L.visitPlace(s, a), 'home'); assert(L.goSchool(s)); assert(!L.goSchool(s));
+  for (let i = 0; i < S.ap; i++) assert.equal(L.visitPlace(s, i % 2 ? b : a), '');
+  assert.equal(L.visitPlace(s, S.ap % 2 ? a : b), 'here'); assert.equal(L.visitPlace(s, S.ap % 2 ? b : a), 'tired');
+  s = reload(s); assert.deepEqual([s.school.ap, s.school.on, s.school.day], [0, true, 1], '재접속으로 행동력이 회복됨');
+  assert(L.goHome(s)); assert(!L.goHome(s)); assert.deepEqual([s.school.ap, s.school.on, s.school.at, s.school.day], [S.ap, false, null, 2]);
+  const locked = L.fresh(); L.goSchool(locked); assert.equal(L.visitPlace(locked, b), 'locked'); assert.equal(locked.school.ap, S.ap);
+  const old = L.fresh(); delete old.school; old.gold = 777; old.story = { pong:{ read:[1,2] } }; fill(old, S.places[2].need);
+  const moved = reload(old); assert.equal(moved.gold, 777); assert.deepEqual(list(moved.story.pong.read), [1,2]);
+  assert(list(moved.school.open).includes(S.places[2].id), '예전 저장의 수집률이 반영되지 않음');
+  const bad = L.fresh(); bad.school = { day:'x', ap:99, open:'hall', news:null, visits:[] };
+  assert.deepEqual([L.schoolOf(bad).day, L.schoolOf(bad).ap, list(L.schoolOf(bad).open)], [1, S.ap, free]);
+  // 새 화면의 한국어 문구는 모두 번역표에 있어야 한다
+  vm.runInContext(read('js/messages.js'), ctx);
+  for (const p of S.places) for (const k of [p.name, p.text]) assert.equal(ctx.LuminaMessages[k]?.length, 3, '번역 없음 ' + k);
+}
 const book = read('js/storybook.js');
 const code = book.slice(book.indexOf('  const RAID_INFO ='), book.indexOf('  function playVideo('));
 for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
@@ -112,4 +144,4 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
     assert.equal(state.gold,gold);
   }
 }
-console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 레이드 3종 보상·중복 방지');
+console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 학교 지도 개방·행동력, 레이드 3종 보상·중복 방지');

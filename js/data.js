@@ -44,8 +44,18 @@ window.GD = (() => {
     { id:'council',   name:'학생회 시리즈', locker:'img/locker_council.png', img:'img/pack_council.png', tear:7.9, aspect:618/890 },
   ];
   const FRAMES = ['일반','희귀','영웅','전설','전설'];   // 4 = 전설 테두리 ★4 (강화로만)
+  // 학교 지도: need = 장소를 여는 데 필요한 바인더 칸 수 (60칸 기준). 장소 이름·칸 수·행동력은 모두 테스트용 임시값이다.
+  // id는 저장에 남으므로 이름을 바꿔도 id는 그대로 둔다. at = 지도 위 위치(%)
+  const SCHOOL = { ap: 5, moveCost: 1, slots: 60, places: [
+    { id:'classroom', name:'교실',        need:0,  at:[50,74], text:'내 자리와 칠판이 있는 곳이에요.' },
+    { id:'corridor',  name:'준비실 복도', need:4,  at:[25,66], text:'준비실 앞으로 길게 이어진 복도예요.' },
+    { id:'library',   name:'도서관',      need:8,  at:[14,30], text:'책장이 천장까지 닿는 조용한 방이에요.' },
+    { id:'stairs',    name:'바람 계단',   need:12, at:[40,24], text:'계단을 오르면 바람이 옷자락을 당겨요.' },
+    { id:'forest',    name:'안개 낀 숲',  need:18, at:[85,28], text:'나무 사이로 옅은 안개가 흘러요.' },
+    { id:'hall',      name:'대강당',      need:24, at:[74,68], text:'넓은 마루와 높은 무대가 있어요.' },
+  ] };
   return {
-    SPIRITS, ITEMS, SERIES, FRAMES,
+    SPIRITS, ITEMS, SERIES, FRAMES, SCHOOL,
     LOCKER: B('locker.png'),
     PACK: {
       price: 200,

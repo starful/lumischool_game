@@ -1,6 +1,6 @@
 /* 게임 규칙과 상태. 화면(ui.js)과 분리해 두어 Electron이나 다른 화면에서도 그대로 쓸 수 있다. */
 window.Logic = (() => {
-  const { SPIRITS, ITEMS, PACK, ECON } = GD;
+  const { SPIRITS, ITEMS, PACK, ECON, SCHOOL } = GD;
   const pick = weights => { let r = Math.random(), i = 0; for (; i < weights.length - 1; i++) { if (r < weights[i]) return i; r -= weights[i]; } return i; };
   const spiritRates = SPIRITS.map(s => s.rate);
 
@@ -29,9 +29,11 @@ window.Logic = (() => {
   const gradeCost = c => ECON.sell[c.frame] * ECON.gradeCost;
   const rollRank = c => ECON.ranks[pick(ECON.gradeOdds[c.mint ? '최상' : '보통'])];
 
+  // 학교 기록: day 날짜, ap 남은 행동력, on 등교 중, at 지금 장소, open 열린 장소, news 아직 지도에서 못 본 새 장소, visits 장소별 방문 수
+  const freshSchool = () => ({ day: 1, ap: SCHOOL.ap, on: false, at: null, open: SCHOOL.places.filter(p => !p.need).map(p => p.id), news: [], visits: {} });
   const KEY = 'lumina-gacha-v1';
   const fresh = () => ({ v: 2, gold: ECON.startGold, dust: 0, pieces: 0, packs: [1, 1, 1], boxes: [0, 0, 0], arrived: [],
-    binder: {}, lost: {}, grading: [], ranked: [], cheer: {},
+    binder: {}, lost: {}, grading: [], ranked: [], cheer: {}, school: freshSchool(),
     stats: { packs:0, chars:0, junk:0, frames:[0,0,0,0], shiny:0, mint:0, sold:0, trashed:0 } });
   function load() {
     try {
@@ -44,6 +46,7 @@ window.Logic = (() => {
         if (s.pieces) { s.dust += s.pieces * ECON.junkDust; s.pieces = 0; }   // 추억 조각은 정령 가루로 합쳤다
         s.arrived = s.arrived || []; s.cheer = s.cheer || {};
         for (const id in s.binder) { const b = s.binder[id]; while (b.f.length < 5) b.f.push(0); b.rc = b.rc || []; }
+        syncPlaces(s);
         return s;
       }
     } catch (e) {}
@@ -96,5 +99,33 @@ window.Logic = (() => {
   const slotFlags = b => { if (!b) return [false, false, false, false, false, false]; const rc = b.rc || [], fr = i => b.f[i] + (i === 3 ? b.f[4] || 0 : 0) + rc.filter(r => !r.shiny && (r.frame === i || i === 3 && r.frame === 4)).length;
     return [0, 1, 2, 3].map(i => !!(fr(i) || upFilled(b, i))).concat([!!(b.shiny + rc.filter(r => r.shiny).length), !!b.awake]); };
   const collected = st => Object.values(st.binder).reduce((a, b) => a + slotsOf(b), 0);
-  return { binderOf, enhanceInfo, enhance, openPack, sellPrice, dustValue, gradeCost, rollRank, load, save, fresh, addToBinder, slotsOf, slotFlags, upFilled, collected };
+
+  /* 학교 지도: 바인더에서 채운 칸 수로 장소를 연다. 한 번 열린 장소는 카드가 줄어도 닫지 않는다 */
+  function schoolOf(st) {   // 학교 기록이 없는 예전 저장과 잘못된 값을 바로잡는다
+    const d = freshSchool(), s = st.school && typeof st.school === 'object' ? st.school : (st.school = d);
+    const int = (v, lo, hi, or) => Number.isInteger(v) && v >= lo && v <= hi ? v : or, ids = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))] : [];
+    s.day = int(s.day, 1, Infinity, 1); s.ap = int(s.ap, 0, SCHOOL.ap, SCHOOL.ap); s.on = s.on === true;
+    s.open = ids([...d.open, ...ids(s.open)]); s.news = ids(s.news).filter(id => s.open.includes(id));
+    s.at = s.on && s.open.includes(s.at) ? s.at : null;
+    if (!s.visits || typeof s.visits !== 'object' || Array.isArray(s.visits)) s.visits = {};
+    return s;
+  }
+  function syncPlaces(st) {   // 이번에 새로 열린 장소 id를 돌려준다
+    const s = schoolOf(st), n = collected(st), add = SCHOOL.places.filter(p => n >= p.need && !s.open.includes(p.id)).map(p => p.id);
+    s.open.push(...add); s.news.push(...add); return add;
+  }
+  function schoolInfo(st) {
+    const s = schoolOf(st), count = collected(st);
+    const places = SCHOOL.places.map(p => ({ ...p, open: s.open.includes(p.id), here: s.at === p.id, left: Math.max(0, p.need - count) }));
+    return { ...s, count, places, next: places.filter(p => !p.open).sort((a, b) => a.need - b.need)[0] || null };
+  }
+  function goSchool(st) { const s = schoolOf(st); if (s.on) return false; s.on = true; s.at = null; s.ap = SCHOOL.ap; return true; }
+  function goHome(st) { const s = schoolOf(st); if (!s.on) return false; s.on = false; s.at = null; s.day++; s.ap = SCHOOL.ap; return true; }   // 하교하면 기다리지 않고 다음 날
+  function visitPlace(st, id) {   // '' = 이동함, 그 밖에는 못 간 까닭
+    const s = schoolOf(st);
+    if (!s.on) return 'home'; if (!SCHOOL.places.some(p => p.id === id) || !s.open.includes(id)) return 'locked';
+    if (s.at === id) return 'here'; if (s.ap < SCHOOL.moveCost) return 'tired';
+    s.ap -= SCHOOL.moveCost; s.at = id; s.visits[id] = (Number.isInteger(s.visits[id]) ? s.visits[id] : 0) + 1; return '';
+  }
+  return { schoolOf, syncPlaces, schoolInfo, goSchool, goHome, visitPlace, binderOf, enhanceInfo, enhance, openPack, sellPrice, dustValue, gradeCost, rollRank, load, save, fresh, addToBinder, slotsOf, slotFlags, upFilled, collected };
 })();

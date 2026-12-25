@@ -157,6 +157,8 @@ function tags() {
   layoutMat();
   compactRefresh();
   window.Book?.onTags(st);
+  const newPlaces = Logic.syncPlaces(st);
+  window.School?.onTags(newPlaces);
   Logic.save(st);
 }
 
@@ -978,11 +980,11 @@ $('#bReset').onclick = () => {
 };
 
 // 작은 화면에서는 대화상자를 무대의 확대 비율에서 분리한다.
-['#binderModal','#shopModal','#slabModal','#storyModal','#bigModal','#statsModal'].forEach(s => mountPanel($(s)));
+['#binderModal','#shopModal','#slabModal','#storyModal','#bigModal','#statsModal','#schoolModal'].forEach(s => mountPanel($(s)));
 const home = document.createElement('section'); home.id = 'compactHome';
 home.innerHTML = `<header><small>루미나 정령학교</small><h1>정령 카드 교실</h1><p id="compactWallet"></p></header>
   <nav aria-label="게임 메뉴" class="compact-nav">
-  ${[['매점','#bShop'],['바인더','#o-binder'],['이야기','#bStory'],['강화실','#bForge'],['정령 대결','#bBattle'],['레이드','#bRaid'],['감정 우편','#o-mail'],['소리 설정','#bSound'],['성우 음성 테스트','#bVoiceTest']].map(([n, id]) => `<button type="button" data-open="${id}">${n}</button>`).join('')}
+  ${[['매점','#bShop'],['바인더','#o-binder'],['이야기','#bStory'],['학교 지도','#bSchool'],['강화실','#bForge'],['정령 대결','#bBattle'],['레이드','#bRaid'],['감정 우편','#o-mail'],['소리 설정','#bSound'],['성우 음성 테스트','#bVoiceTest']].map(([n, id]) => `<button type="button" data-open="${id}">${n}</button>`).join('')}
   </nav><h2>카드팩</h2><div id="compactPacks"></div>`;
 document.body.appendChild(home);
 function compactRefresh() {

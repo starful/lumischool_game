@@ -1,0 +1,56 @@
+/* 학교 지도 */
+.schoolbtn{background:rgba(47,111,128,.88)!important;position:relative}
+.schoolbtn:hover{background:#2f6f80!important}
+.schoolbtn .badge{right:-8px;top:-8px;min-width:22px;height:22px;line-height:22px;font-size:13px;padding:0 5px}
+.smap{position:relative;width:1120px;height:700px;padding:22px 30px;border-radius:22px;background:#f6e6bd;color:#4a321c;box-shadow:inset 0 0 0 4px #b98a4a,0 20px 50px rgba(0,0,0,.5);animation:open .35s cubic-bezier(.2,1.2,.4,1)}
+.smap .close{z-index:5}
+#schoolView{height:100%;display:flex;flex-direction:column;gap:10px}
+.shd{display:flex;align-items:center;gap:18px;padding-right:64px;font-size:20px}
+.shd h2{margin:0;font-size:32px;font-weight:400}
+.shd .day{padding:4px 14px;border-radius:999px;background:#2d3a6b;color:#fff7e0}
+.shd .ap{display:flex;align-items:center;gap:10px;margin-left:auto}
+.shd b,.snext b,.spot b,.sft b{font-weight:400}
+.pips{display:flex;gap:5px}
+.pips i{width:18px;height:18px;border-radius:50%;border:2px solid #a8741f;background:transparent}
+.pips i.on{background:#f0b429}
+.snext{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:18px}
+.snext b{color:#a03d28;font-size:20px}
+.snext .bar{width:180px;height:12px;border-radius:6px;background:#dcc28b;overflow:hidden}
+.snext .bar i{display:block;height:100%;background:#3f7a5c}
+.field{position:relative;flex:1;min-height:0;border-radius:16px;background:radial-gradient(ellipse at 85% 25%,#b9d3a5 0,#cfdfae 24%,rgba(207,223,174,0) 45%),#e9d6a2;box-shadow:inset 0 0 0 2px #cfae6e}
+.road{position:absolute;inset:0;width:100%;height:100%}
+.road path{fill:none;stroke:#b98a4a;stroke-width:4;stroke-dasharray:2 11;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.spot{position:absolute;width:170px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:#4a321c;font-size:20px;line-height:1.2}
+.spot .pic{position:relative;width:92px;height:92px;padding:14px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 4px #b98a4a,0 6px 12px rgba(90,55,20,.3);transition:transform .15s}
+.spot .pic svg:first-child{display:block;width:100%;height:100%}
+.spot:hover .pic{transform:translateY(-4px)}
+.spot:focus-visible{outline:3px solid #2d3a6b;outline-offset:6px;border-radius:14px}
+.spot small{padding:2px 10px;border-radius:999px;background:#6a5136;color:#fffbea;font-size:15px}
+.spot small.new{background:#a03d28}
+.spot.here .pic{box-shadow:0 0 0 5px #2d3a6b,0 6px 12px rgba(90,55,20,.3)}
+.spot.here small{background:#2d3a6b}
+.spot.locked .pic{background:#c9b68c;box-shadow:0 0 0 4px #9c835a}
+.spot.locked .pic svg:first-child{opacity:.25;filter:grayscale(1)}
+.spot .lk{position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px #4a321c)}
+.me{position:absolute;width:26px;height:26px;margin:-74px 0 0 34px;border:4px solid #fffbea;border-radius:50% 50% 50% 0;background:#e5584a;transform:rotate(-45deg);box-shadow:0 3px 6px rgba(0,0,0,.35);transition:left .6s ease-in-out,top .6s ease-in-out;pointer-events:none}
+.me[hidden]{display:none}
+.sft{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:62px}
+.sft p{margin:0;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:19px;line-height:1.35}
+.sft b{color:#a03d28}
+.sft button{flex:none;padding:0 26px}
+.sft .sbk{background:#2d3a6b;color:#fff7e0}
+.sft .call{box-shadow:0 0 0 4px #f0b429}
+html:lang(en) .spot{font-size:18px}
+/* 작은 화면: 지도 대신 두 줄 목록 */
+.compact-ui .smap{width:min(100%,900px);height:auto;margin:auto;padding:16px 14px;animation:none}
+.compact-ui .shd{flex-wrap:wrap;gap:8px 12px;padding-right:52px;font-size:17px}
+.compact-ui .shd h2{font-size:24px}
+.compact-ui .shd .ap{margin-left:0;width:100%}
+.compact-ui .snext,.compact-ui .sft p{font-size:16px}
+.compact-ui .field{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 8px;padding:16px 8px;flex:none}
+.compact-ui .road,.compact-ui .me{display:none}
+.compact-ui .spot{position:static;transform:none;width:auto;font-size:17px;justify-content:flex-start}
+.compact-ui .spot .pic{width:72px;height:72px;padding:11px}
+.compact-ui .sft{flex-direction:column;align-items:stretch;gap:12px}
+.compact-nav button{position:relative}
+.compact-nav .badge{right:-4px;top:-6px;min-width:22px;height:22px;line-height:22px;font-size:13px;padding:0 5px}

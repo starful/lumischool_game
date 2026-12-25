@@ -31,7 +31,7 @@ window.Bgm = (() => {
     const on = id => $(id)?.classList.contains('on');
     if ($('#battle') && !$('#battle').hidden) return 'battle';
     if (on('#storyModal')) return (window.Book && Book.music()) || 'story';
-    if (on('#binderModal') || on('#shopModal') || on('#enhModal') || on('#bigModal')) return 'school';
+    if (on('#binderModal') || on('#shopModal') || on('#enhModal') || on('#bigModal') || on('#schoolModal')) return 'school';
     return 'desk';
   }
   let raf = 0;
