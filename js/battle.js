@@ -17,8 +17,11 @@ let wagerOn = false, stake = null, want = null;   // 쟁탈전: 켜짐, 걸 정�
 
 // 대결 카드 → 카드 앞면 그림
 const faceOf = c => U.face(c.kind === 'awake' ? { kind: 'awake', sid: c.sid } : { kind: 'char', sid: c.sid, frame: c.kind === 'base' ? c.star : 0, shiny: c.kind === 'shiny' });
-const typeChip = c => c.type !== c.baseType ? `<span class="tchip" style="background:${TCOL[c.type]}">${c.type}</span>` : '';
-const cardHTML = (c, cls = '') => `<div class="bc ${cls}" data-uid="${c.uid}"><div class="bf">${faceOf(c)}</div>${c.kind === 'shiny' ? '<div class="holo"></div>' : ''}${typeChip(c)}${c.rental ? '<span class="rent">빌림</span>' : ''}</div>`;
+// 대결 화면의 카드 표시: 바깥 테두리와 이름표는 지금 계열, 아래 띠는 등급, 왼쪽 위는 숫자. 원래 숫자·계열·별은 css에서 숨긴다
+const deco = c => { const grade = c.kind === 'awake' ? 'gawake' : c.kind === 'shiny' ? 'gshiny' : 'g' + c.star;
+  const label = c.kind === 'awake' ? '각성' : c.kind === 'shiny' ? '반짝이' : c.rental ? '빌림' : `${'★'.repeat(c.star)}${'☆'.repeat(4 - c.star)} <small>${FRAMES[c.star]}</small>`;
+  return `<div class="deco" style="--t:${TCOL[c.type]}"><span class="dnum">${c.rank}</span><span class="dtype ${c.type !== c.baseType ? 'chg' : ''}">${c.type}</span><span class="dgrade ${grade}">${label}</span></div>`; };
+const cardHTML = (c, cls = '') => `<div class="bc dk k${c.kind} ${cls}" data-uid="${c.uid}"><div class="bf">${faceOf(c)}</div>${c.kind === 'shiny' ? '<div class="holo"></div>' : ''}${deco(c)}</div>`;
 
 /* ---------- 내가 가진 대결 카드 (정령마다 가장 좋은 기본 카드, 반짝이, 각성) + 없는 정령은 빌린 일반 카드 ---------- */
 function myCards() {
@@ -42,7 +45,7 @@ let pool = [];
 const root = document.createElement('div'); root.id = 'battle'; root.hidden = true; U.stage.appendChild(root); U.mountPanel(root);
 function open() {
   if (U.phase !== 'idle') { U.chalk('카드를 다 정리한 뒤에 대결할 수 있어요'); return; }
-  U.phase = 'battle'; root.hidden = false; if (U.st.wager) return resumeWager(); pool = myCards(); pick = []; drawPrep(); Sfx.play('pick');
+  U.phase = 'battle'; root.hidden = false; if (U.st.wager) return resumeWager(); pool = myCards(); pick = []; drawPrep(); Sfx.play('pick'); if (!guideSeen().duel) openGuide([0, 1, 2, 3], 'duel');
 }
 function close() { root.hidden = true; root.innerHTML = ''; bs = null; U.phase = 'idle'; U.tags(); U.idleChalk(); badge(); }
 // 끝나지 않은 쟁탈전이 있으면 대결 버튼에 표시한다
@@ -51,14 +54,55 @@ $('#bBattle').onclick = open;
 // 이야기책 6편 "친선 대결 해 보기"에서 쓴다: 상대를 정해서 연다
 window.BattleUI = { open: lv => { if (lv && FOES[lv]) level = lv; open(); } };
 
+/* ---------- 규칙 안내: 상성표, 라운드 결과의 까닭, 첫 안내와 ? 버튼 ---------- */
+const chip = t => `<em style="background:${TCOL[t]}">${t}</em>`;
+const BEAT_TEXT = { '물': '물이 불을 이겨요', '불': '불이 자연을 이겨요', '자연': '자연이 물을 이겨요' };
+const triHTML = () => `<div class="tri" id="tri"><small>상성</small>${B.TYPES.map(t => `<div data-beat="${t}">${chip(t)}<i>▶</i>${chip(B.BEATS[t])}</div>`).join('')}</div>`;
+// 판정한 까닭 한 줄. 규칙은 battle-core.js의 resolve와 같아야 한다
+function reasonOf(res, pc, oc) {
+  if (res.r !== res.raw) {
+    const e = res.ev.find(x => /로 바꿈$/.test(x.text) && (x.side === 0 ? res.r > res.raw : res.r < res.raw));
+    return { html: `${e ? `<b>${U.esc(e.name)}</b> ` : ''}<span>능력으로 결과가 바뀌었어요</span>` };
+  }
+  if (res.byType) { const t = res.r > 0 ? pc.type : oc.type; return { html: `<span>${BEAT_TEXT[t]}</span>`, beat: t }; }
+  const num = (c, side) => c.rank + res.ev.filter(e => e.side === side && ['luna:b', 'luna:s', 'kongbul:b'].includes(e.key)).reduce((a, e) => a + B.abilities(c).find(x => x.key === e.key).N, 0);
+  const a = num(pc, 0), b = num(oc, 1), hi = Math.max(a, b), lo = Math.min(a, b);
+  return { html: `<span>${a === b ? `숫자가 같아 비겼어요 · ${a} = ${b}` : pc.type === oc.type ? `같은 계열이라 큰 숫자가 이겨요 · ${hi} &gt; ${lo}` : `상성 대신 숫자로 겨뤘어요 · ${hi} &gt; ${lo}`}</span>` };
+}
+const GUIDE = [
+  { t: '카드 5장을 골라요', p: '왼쪽 위 숫자(서열)를 모두 더해 30까지 넣을 수 있어요. 없는 카드는 빌려 써요', v: () => ['pong', 'torong', 'luna', 'sola', 'aurora'].map(id => starCard(id, 0)).join('') + '<strong>1 + 2 + 8 + 9 + 10 = 30</strong>' },
+  { t: '계열을 먼저 겨뤄요', p: '물은 불을, 불은 자연을, 자연은 물을 이겨요', v: () => `<div class="big">${chip('물')}<i>▶</i>${chip('불')}<i>▶</i>${chip('자연')}<i>▶</i>${chip('물')}</div>` },
+  { t: '같은 계열은 숫자로 겨뤄요', p: '숫자가 큰 쪽이 이겨요. 카드 능력으로 결과가 바뀌기도 해요', v: () => `${starCard('sola', 0)}<strong>9 &gt; 4</strong>${starCard('kongbul', 0)}` },
+  { t: '먼저 3점을 얻으면 이겨요', p: '카드는 한 장씩 다섯 번 내요. 다섯 번이 끝나면 점수가 높은 쪽이 이겨요', v: () => `<div class="big">${U.STAR('#ffd166').repeat(3)}</div>` },
+  { t: '쟁탈전은 카드를 걸어요', p: '이기면 고른 카드를 받고, 지면 건 카드를 잃어요. 이겨도 건 카드는 돌아오지 않아요', v: () => `${starCard('pong', 0)}<strong>▶</strong>${starCard('hwiri', 0)}` },
+];
+const guideKey = 'lumina-duel-guide', guideSeen = () => { try { return JSON.parse(localStorage.getItem(guideKey)) || {}; } catch { return {}; } };
+// pages: GUIDE 번호 목록, mark: 다 봤다고 적을 이름 (다음부터 저절로 열지 않는다)
+function openGuide(pages, mark) {
+  root.querySelector('.bguide')?.remove();
+  const back = document.activeElement, d = document.createElement('div'); let i = 0;
+  d.className = 'bguide'; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '대결 규칙');
+  const done = () => { d.remove(); if (mark) try { localStorage.setItem(guideKey, JSON.stringify({ ...guideSeen(), [mark]: 1 })); } catch {} if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  const draw = () => { const g = GUIDE[pages[i]], last = i === pages.length - 1;
+    d.innerHTML = `<div class="gbox"><div class="gvis">${g.v()}</div><h3>${g.t}</h3><p>${g.p}</p><div class="gdots">${pages.length > 1 ? pages.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') : ''}</div>
+      <div class="gbtns">${last ? '' : '<button type="button" class="sbk" data-skip>건너뛰기</button>'}${i ? '<button type="button" class="sbk" data-prev>앞 장</button>' : ''}<button type="button" class="ego" data-next>${last ? '알겠어요' : '다음 장'}</button></div></div>`; };
+  d.addEventListener('click', e => { e.stopPropagation(); const t = e.target;
+    if (t.closest('[data-skip]')) done(); else if (t.closest('[data-prev]')) { i--; Sfx.play('flip'); draw(); d.querySelector('[data-next]').focus(); } else if (t.closest('[data-next]')) { Sfx.play('flip'); if (++i >= pages.length) done(); else { draw(); d.querySelector('[data-next]').focus(); } } });
+  d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') return done();
+    if (e.key === 'Tab') { const b = [...d.querySelectorAll('button')], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } });
+  root.appendChild(d); draw(); d.querySelector('[data-next]').focus({ preventScroll: true });
+}
+const helpBtn = '<button type="button" class="bhelp" data-help aria-label="대결 규칙">?</button>';
+root.addEventListener('click', e => { if (e.target.closest('[data-help]')) { Sfx.play('pick'); openGuide([0, 1, 2, 3, 4]); } });
+
 /* ---------- 1) 손패 고르기 ---------- */
 function drawPrep() {
   const cost = B.handCost(pick), why = B.handOk(pick), star = GD.WAGER[level];
   root.innerHTML = `<div class="bprep ${wagerOn ? 'wager' : ''}">
-    <button type="button" class="close" data-x aria-label="닫기">×</button>
+    <button type="button" class="close" data-x aria-label="닫기">×</button>${helpBtn}
     <div class="foes">${Object.entries(FOES).map(([k, f]) => `<button type="button" class="foe ${k === level ? 'on' : ''}" data-lv="${k}" style="--fc:${f.col}"><img class="fimg" src="${f.img}" alt=""><small>${f.lv}</small><b>${f.name}</b><span>${U.STAR('#ffd166')}${wagerOn ? `★${GD.WAGER[k]} 카드 걸기` : `${f.reward} + ${GD.SERIES[f.pack].name.replace(' 시리즈', '')} 팩`}</span></button>`).join('')}</div>
     <div class="pool">${pool.map(c => { const inHand = pick.some(x => x.uid === c.uid), other = pick.some(x => x.sid === c.sid && x.uid !== c.uid), over = !inHand && cost + c.rank > B.COST_CAP;
-      return `<button type="button" class="pc ${inHand ? 'in' : ''} ${(other || over || (!inHand && pick.length >= 5)) ? 'off' : ''}" data-p="${c.uid}">${cardHTML(c)}<i>${c.rank}</i></button>`; }).join('')}</div>
+      return `<button type="button" class="pc ${inHand ? 'in' : ''} ${(other || over || (!inHand && pick.length >= 5)) ? 'off' : ''}" data-p="${c.uid}">${cardHTML(c)}</button>`; }).join('')}</div>
     <div class="bmode"><button type="button" class="${wagerOn ? '' : 'on'}" data-mode="" aria-pressed="${!wagerOn}">친선 대결</button><button type="button" class="${wagerOn ? 'on' : ''}" data-mode="1" aria-pressed="${wagerOn}">쟁탈전</button></div>
     <div class="hand5">${[0, 1, 2, 3, 4].map(i => pick[i] ? `<button type="button" class="slot full" data-un="${pick[i].uid}">${cardHTML(pick[i])}</button>` : '<div class="slot"></div>').join('')}
       <div class="costm"><div class="cbar"><i style="width:${Math.min(100, cost / B.COST_CAP * 100)}%;background:${cost > B.COST_CAP ? '#e5584a' : '#ffd166'}"></i></div><b>${cost}</b><small>/ ${B.COST_CAP}</small></div>
@@ -77,12 +121,12 @@ root.addEventListener('click', e => {
   }
   const un = t.closest('[data-un]'); if (un) { pick = pick.filter(x => x.uid !== un.dataset.un); Sfx.play('flip'); return drawPrep(); }
   if (t.closest('[data-auto]')) { pick = autoPick(); Sfx.play('deal'); return drawPrep(); }
-  const m = t.closest('[data-mode]'); if (m) { wagerOn = !!m.dataset.mode; Sfx.play('tick'); return drawPrep(); }
+  const m = t.closest('[data-mode]'); if (m) { wagerOn = !!m.dataset.mode; Sfx.play('tick'); drawPrep(); if (wagerOn && !guideSeen().wager) openGuide([4], 'wager'); return; }
   if (t.closest('[data-go]') && !B.handOk(pick)) { if (wagerOn) { Sfx.play('pick'); return drawWager(); } return startBattle(); }
 });
 
 /* ---------- 1-2) 쟁탈전: 걸 카드와 받고 싶은 카드 고르기 ---------- */
-const starCard = (sid, star) => `<div class="bc"><div class="bf">${U.face({ kind: 'char', sid, frame: star, shiny: false })}</div></div>`;
+const starCard = (sid, star) => cardHTML(B.makeCard(sid, 'base', star));
 function drawWager() {
   const { frame, stakes } = Logic.wagerInfo(U.st, level), have = id => (U.st.binder[id] ? U.st.binder[id].f[frame] : 0);
   if (!stakes.includes(stake)) stake = null; if (want === stake) want = null;
@@ -155,7 +199,8 @@ function drawBoard() {
     <div class="dis o" id="disO"></div><div class="dis p" id="disP"></div>
     <div class="phand" id="phand"></div>
     <div class="btip" id="btip"></div>
-    <button type="button" class="close" data-quit aria-label="그만두기">×</button>
+    ${triHTML()}<div class="rwhy" id="rwhy"></div>
+    <button type="button" class="close" data-quit aria-label="그만두기">×</button>${helpBtn}
     ${w ? `<div class="wtag"><div><small>건 카드</small>${starCard(w.sid, w.frame)}</div><div><small>받을 카드</small>${starCard(w.want, w.frame)}</div></div>` : ''}
   </div>`;
   drawField();
@@ -220,7 +265,7 @@ async function play(uid, foeUid) {
   const oc = foeUid ? st.hands[1].find(c => c.uid === foeUid) : B.aiPick(st, 1, level, B.LEVELS[level].peek ? loadHabit() : null);
   keep('play', [pc.uid, oc.uid]);   // 공개하기 전에 저장해 새로고침으로 무를 수 없게 한다
   // 내 카드는 앞면으로, 상대 카드는 뒷면으로 가운데에 놓인다
-  $('#slotP').innerHTML = cardHTML(pc, 'drop'); $('#slotO').innerHTML = `<div class="bc drop flipper"><div class="bf back">${U.BACK}</div><div class="bf front">${faceOf(oc)}</div>${typeChip(oc)}</div>`;
+  $('#slotP').innerHTML = cardHTML(pc, 'drop'); $('#slotO').innerHTML = `<div class="bc dk k${oc.kind} drop flipper"><div class="bf back">${U.BACK}</div><div class="bf front">${faceOf(oc)}</div>${deco(oc)}</div>`;
   st.hands[0] = st.hands[0].filter(c => c.uid !== uid); const oHandBefore = st.hands[1]; st.hands[1] = st.hands[1].filter(c => c.uid !== oc.uid);
   drawField(); st.hands[0].push(pc); st.hands[1] = oHandBefore;   // 판정은 resolve가 손패에서 뺀다
   Sfx.play('deal'); tip('공개!');
@@ -237,9 +282,11 @@ async function play(uid, foeUid) {
   const c = res.r > 0 ? { t: '승리!', cls: 'win', s: 'hero' } : res.r < 0 ? { t: '패배', cls: 'lose', s: 'thud' } : { t: '무승부', cls: 'draw', s: 'tick' };
   const stamp = document.createElement('div'); stamp.className = 'rstamp ' + c.cls; stamp.innerHTML = c.t + (res.pts[0] > 1 ? ` <small>+${res.pts[0]}</small>` : res.pts[1] > 1 ? ` <small>상대 +${res.pts[1]}</small>` : '');
   root.querySelector('.bfield').appendChild(stamp); Sfx.play(c.s);
+  const why = reasonOf(res, pc, oc); $('#btip').innerHTML = ''; $('#rwhy').innerHTML = why.html; $('#rwhy').className = 'rwhy on ' + c.cls;
+  $$('#tri [data-beat]').forEach(x => x.classList.toggle('on', x.dataset.beat === why.beat));
   if (res.r > 0) { U.sparks(828, 320, ['#ffd166', '#fff'], 24, 200); $('#slotP .bc').classList.add('won'); $('#slotO .bc')?.classList.add('lost'); }
   else if (res.r < 0) { U.sparks(548, 320, ['#ff8a7a', '#fff'], 18, 160); $('#slotO .bc').classList.add('won'); $('#slotP .bc')?.classList.add('lost'); }
-  await U.wait(1300); stamp.remove();
+  await U.wait(2100); stamp.remove(); if (bs !== st) return; $('#rwhy').className = 'rwhy';
   // 만개
   if (res.bloom[0] && st.discard[0].length) { const u2 = await askDiscard(); if (u2) B.bloomBack(st, 0, u2); B.recheck(st); }
   if (res.bloom[1]) { const c2 = B.aiBloom(st, 1); if (c2) B.bloomBack(st, 1, c2.uid); B.recheck(st); }

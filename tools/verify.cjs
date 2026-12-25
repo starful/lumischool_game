@@ -154,6 +154,10 @@ ctx.Logic.save(fresh); assert.equal(ctx.Logic.load().gold, fresh.gold); assert(c
   // 새 화면의 한국어 문구는 모두 번역표에 있어야 한다
   vm.runInContext(read('js/messages.js'), ctx);
   for (const p of S.places) for (const k of [p.name, p.text, p.find]) assert.equal(ctx.LuminaMessages[k]?.length, 3, '번역 없음 ' + k);
+  {   // 대결 규칙 안내와 라운드 결과의 까닭
+    const src = read('js/battle.js'), part = src.slice(src.indexOf('const BEAT_TEXT'), src.indexOf('const helpBtn')), keys = [...part.matchAll(/\b[tp]: '([^']*[가-힣][^']*)'/g), ...part.matchAll(/: '([^']+이겨요)'/g)].map(m => m[1]);
+    assert(keys.length >= 13, '대결 안내 문구'); for (const k of keys) assert.equal(ctx.LuminaMessages[k]?.length, 3, '번역 없음 ' + k);
+  }
   // 숨바꼭질: 장소 목록과 화면의 정령·배경이 맞고, 그림과 번역이 있다
   const page = read('hide-and-seek/index.html'), seek = page.slice(page.indexOf('const PLACES='), page.indexOf('// 학교 지도에서 열었을'));
   const hideCtx = {}; vm.createContext(hideCtx); vm.runInContext(seek.slice(0, seek.indexOf('const PLACE=')).replace('const PLACES=', 'PLACES='), hideCtx);
@@ -202,4 +206,4 @@ for (const [chapter, gold, dust] of [[3,100,15],[8,200,30],[10,300,40]]) {
     assert.equal(state.gold,gold);
   }
 }
-console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 대결 5단계, 쟁탈전 정산·보호·복구, 학교 지도 개방·장소 보상·예전 저장, 숨바꼭질 자료, 레이드 3종 보상·중복 방지');
+console.log('통과 · JS/레이드 문법, 데이터 경로 ' + assets.size + '개, 미디어 경로, 팩·저장, 대결 5단계, 쟁탈전 정산·보호·복구, 대결 안내 번역, 학교 지도 개방·장소 보상·예전 저장, 숨바꼭질 자료, 레이드 3종 보상·중복 방지');

@@ -96,26 +96,37 @@ html,body{background:var(--raid-bg)}
  .compact-ui .foes{gap:6px}.compact-ui .foe:has(.fimg){width:100%;padding:6px 12px;grid-template-columns:48px 1fr auto}
  .compact-ui .foe b{font-size:17px}.compact-ui .foe:has(.fimg) span{grid-column:3;grid-row:1/3;font-size:13px}
  .compact-ui .foe .fimg{grid-row:1/3;width:48px;height:48px}
- .compact-ui .pool{overflow:visible;gap:8px}
- .compact-ui .hand5{gap:6px}
+ .compact-ui .pool{overflow:visible;gap:12px}
+ .compact-ui .hand5{gap:10px}
+ .compact-ui .bhelp,.compact-ui .bfield .bhelp{width:42px;height:42px;right:74px;top:16px}
+ .compact-ui .tri{position:static;order:0;flex-direction:row;gap:4px;padding:4px 8px}.compact-ui .tri small{display:none}.compact-ui .tri>div{gap:3px;padding:2px 3px}
+ .compact-ui .tri em{min-width:0;padding:1px 6px;font-size:12px}.compact-ui .tri i{font-size:9px}
+ .compact-ui .rstamp{position:fixed;left:50%;top:calc(50% - 20px);font-size:46px;white-space:nowrap}
+ .compact-ui .rwhy{position:fixed;top:calc(50% + 74px);width:max-content;max-width:94vw;white-space:normal;border-radius:16px;font-size:17px;text-align:center}
+ .compact-ui .bguide{position:fixed}.compact-ui .gbox{padding:20px 16px}.compact-ui .gvis{min-height:130px;gap:9px}.compact-ui .gvis .bc{zoom:.18}
+ .compact-ui .gvis .big{gap:6px}.compact-ui .gvis .big em{min-width:56px;font-size:19px}.compact-ui .gvis .big i{font-size:14px}.compact-ui .gvis .big svg{width:54px;height:54px}.compact-ui .gvis strong{font-size:22px}
+ .compact-ui .gbox h3{font-size:22px}.compact-ui .gbox p{font-size:16px}.compact-ui .gbtns{gap:6px}.compact-ui .gbtns button{min-width:0;flex:1;height:48px;padding:0 6px;font-size:16px}
  .compact-ui .bmode{position:static;flex-direction:row;width:100%;order:-1}.compact-ui .bmode button{flex:1}
  .compact-ui .bwager{position:relative;inset:auto;display:flex;flex-direction:column;gap:14px;padding:16px 14px;min-height:100%}
- .compact-ui .bwager h2{font-size:23px;padding-right:56px}.compact-ui .wlist{flex:none;overflow:visible;gap:12px 10px;padding:8px 4px}
+ .compact-ui .bwager h2{font-size:23px;padding-right:56px}.compact-ui .wlist{flex:none;overflow:visible;gap:34px 12px;padding:8px 4px 26px}
  .compact-ui .wc{width:72px;height:101px}.compact-ui .wc .bc{transform:scale(.24)}
  .compact-ui .wsum{position:sticky;bottom:0;z-index:4;flex-wrap:wrap;gap:8px 20px;margin:0 -14px -16px;padding:12px 14px 16px;background:#16261f}
  .compact-ui .wsum>div{flex:1}.compact-ui .wsum p{flex:none;width:100%;font-size:13px}.compact-ui .wsum .ego{width:100%}
  .compact-ui .wtag{position:static;order:9}.compact-ui .ask.quit{position:fixed;top:40%;width:max-content;max-width:92vw}
- .compact-ui .slot,.compact-ui .pool .pc{width:64px;height:90px}
- .compact-ui .slot .bc,.compact-ui .pool .bc{transform:scale(.213)}
+ .compact-ui .slot,.compact-ui .pool .pc{width:60px;height:84px}
+ .compact-ui .slot .bc,.compact-ui .pool .bc{transform:scale(.2)}
  .compact-ui .bfield{position:relative;inset:auto;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:58px 8px 16px}
  .compact-ui .bfield .who,.compact-ui .rounds,.compact-ui .ohand,.compact-ui .slotbox,.compact-ui .vs,.compact-ui .phand,.compact-ui .btip,.compact-ui .dis{position:static;transform:none}
- .compact-ui .rounds,.compact-ui .phand,.compact-ui .ohand{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}
+ .compact-ui .rounds,.compact-ui .phand,.compact-ui .ohand{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}.compact-ui .phand{gap:10px}
  .compact-ui .bfield .who.foe{order:1}.compact-ui .rounds{order:0}.compact-ui .ohand{order:2}
  .compact-ui .slotbox.o{order:3}.compact-ui .vs{order:4}.compact-ui .slotbox.p{order:5}
  .compact-ui .who.me{order:6}.compact-ui .phand{order:7}.compact-ui .btip{order:8;font-size:19px}
  .compact-ui .dis{display:none}
  .compact-ui .slotbox{width:120px;height:168px}.compact-ui .slotbox .bc{transform:scale(.4)}
  .compact-ui .hc{width:60px;height:84px}.compact-ui .hc .bc{transform:scale(.2)}
+ .compact-ui .dnum,.compact-ui .dtype{font-size:78px;padding:2px 16px 8px}.compact-ui .dgrade{height:80px;font-size:50px}.compact-ui .dgrade small{display:none}
+ .compact-ui .slotbox .dnum,.compact-ui .slotbox .dtype,.compact-ui .bprize .dnum,.compact-ui .bprize .dtype{font-size:52px;padding:7px 14px}.compact-ui .slotbox .dgrade,.compact-ui .bprize .dgrade{height:50px;font-size:34px}
+ html[lang=en] .compact-ui .dtype{font-size:60px;padding-top:9px}
  .compact-ui .hc.sel{transform:translateY(-4px)}
  .compact-ui .oc{width:42px;height:59px}.compact-ui .oc .bc{transform:scale(.14)}
  .compact-ui .oc .tband{font-size:10px;left:0;right:0;bottom:0}
