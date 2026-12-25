@@ -49,10 +49,10 @@ window.GD = (() => {
   const SCHOOL = { ap: 5, moveCost: 1, slots: 60, places: [
     { id:'classroom', name:'교실',        need:0,  at:[50,74], text:'내 자리와 칠판이 있는 곳이에요.' },
     { id:'corridor',  name:'준비실 복도', need:4,  at:[25,66], text:'준비실 앞으로 길게 이어진 복도예요.' },
-    { id:'library',   name:'도서관',      need:8,  at:[14,30], text:'책장이 천장까지 닿는 조용한 방이에요.' },
-    { id:'stairs',    name:'바람 계단',   need:12, at:[40,24], text:'계단을 오르면 바람이 옷자락을 당겨요.' },
-    { id:'forest',    name:'안개 낀 숲',  need:18, at:[85,28], text:'나무 사이로 옅은 안개가 흘러요.' },
-    { id:'hall',      name:'대강당',      need:24, at:[74,68], text:'넓은 마루와 높은 무대가 있어요.' },
+    { id:'library',   name:'도서관',      need:10, at:[14,30], text:'책장이 천장까지 닿는 조용한 방이에요.' },
+    { id:'stairs',    name:'바람 계단',   need:18, at:[40,24], text:'계단을 오르면 바람이 옷자락을 당겨요.' },
+    { id:'forest',    name:'안개 낀 숲',  need:28, at:[85,28], text:'나무 사이로 옅은 안개가 흘러요.' },
+    { id:'hall',      name:'대강당',      need:40, at:[74,68], text:'넓은 마루와 높은 무대가 있어요.' },
   ] };
   return {
     SPIRITS, ITEMS, SERIES, FRAMES, SCHOOL,

@@ -40,7 +40,8 @@ window.School = (() => {
     if (U.phase !== 'idle') { U.chalk('카드를 다 정리한 뒤에 학교 지도를 펼 수 있어요'); return; }
     document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
     const s = Logic.schoolOf(U.st); showNew = s.news.slice(); s.news = [];
-    note = ''; from = null; modal.classList.add('on'); draw('[data-day]'); U.tags(); Sfx.play('pick');
+    note = ''; from = null; U.tags();   // tags()가 열린 지도를 다시 그리면 포커스가 풀리므로 창을 열기 전에 부른다
+    modal.classList.add('on'); draw('[data-day]'); Sfx.play('pick');
   }
   view.addEventListener('click', e => {
     const st = U.st, place = e.target.closest('[data-place]'); note = '';
